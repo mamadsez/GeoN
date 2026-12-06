@@ -1,7 +1,0 @@
-    Checking geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
-    Checking geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
-    Checking geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
-    Checking geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
-    Checking geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.45s
-exit=0

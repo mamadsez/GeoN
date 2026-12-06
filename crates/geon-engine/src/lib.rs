@@ -34,21 +34,12 @@ pub fn spatial_function_names() -> Vec<String> {
     geon_spatial::udf::function_names()
 }
 
-/// Display spelling of a registered function name: `st_area` → `ST_Area`.
+/// Display spelling of a registered function name: `st_dwithin` → `ST_DWITHIN`.
 ///
-/// SQL is case-insensitive, but documentation and `\functions` output should
-/// show the name the way users write it.
+/// SQL is case-insensitive, but `\functions` output should show the name the way
+/// users write it. Every name is upper-cased: `st_area` → `ST_AREA`. That is not
+/// PostGIS's exact mixed-case spelling (`ST_Area`), and GeoN documents this
+/// rather than carrying a rename table that would drift as functions are added.
 pub fn display_function_name(name: &str) -> String {
-    let mut out = String::with_capacity(name.len());
-    for (i, part) in name.split('_').enumerate() {
-        if i > 0 {
-            out.push('_');
-        }
-        let mut chars = part.chars();
-        if let Some(c) = chars.next() {
-            out.extend(c.to_uppercase());
-            out.push_str(chars.as_str());
-        }
-    }
-    out
+    name.to_uppercase()
 }

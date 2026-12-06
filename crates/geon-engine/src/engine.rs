@@ -340,8 +340,8 @@ mod tests {
             names.iter().all(|n| !n.chars().any(char::is_uppercase)),
             "DataFusion resolves lowercase identifiers, so every registered name must be lowercase: {names:?}"
         );
-        assert_eq!(crate::display_function_name("st_dwithin"), "ST_Dwithin");
-        assert_eq!(crate::display_function_name("st_srid"), "ST_Srid");
+        assert_eq!(crate::display_function_name("st_area"), "ST_AREA");
+        assert_eq!(crate::display_function_name("st_dwithin"), "ST_DWITHIN");
     }
 
     #[tokio::test]

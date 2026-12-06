@@ -250,8 +250,10 @@ impl StGeomFromText {
     /// Creates the function.
     pub fn new() -> Self {
         Self {
-            signature: Signature::uniform(
-                2,
+            // Positional: WKT text then SRID. Signature::uniform would mean
+            // "either argument may be either type", which lets the planner
+            // coerce the integer literal 4326 to Utf8 and match the wrong slot.
+            signature: Signature::exact(
                 vec![DataType::Utf8, DataType::Int32],
                 Volatility::Immutable,
             ),
@@ -311,8 +313,8 @@ impl StGeomFromWkb {
     /// Creates the function.
     pub fn new() -> Self {
         Self {
-            signature: Signature::uniform(
-                2,
+            // Positional: WKB bytes then SRID.
+            signature: Signature::exact(
                 vec![DataType::Binary, DataType::Int32],
                 Volatility::Immutable,
             ),
@@ -504,8 +506,8 @@ impl StSetSrid {
     /// Creates the function.
     pub fn new() -> Self {
         Self {
-            signature: Signature::uniform(
-                2,
+            // Positional: geometry then the new SRID.
+            signature: Signature::exact(
                 vec![GEOMETRY_ARROW_TYPE, DataType::Int32],
                 Volatility::Immutable,
             ),
@@ -713,7 +715,11 @@ impl StDWithin {
     /// Creates the function.
     pub fn new() -> Self {
         Self {
-            signature: Signature::uniform(3, vec![GEOMETRY_ARROW_TYPE], Volatility::Immutable),
+            // Two geometries then a numeric distance. The arity is fixed but the
+            // types are checked in `invoke_with_args`, because the distance may
+            // arrive as Float64, Int64 or a Decimal depending on how the literal
+            // was parsed, and SQL users reasonably write `ST_DWithin(a, b, 0)`.
+            signature: Signature::variadic_any(Volatility::Immutable),
         }
     }
 }
@@ -729,6 +735,14 @@ impl ScalarUDFImpl for StDWithin {
         Ok(DataType::Boolean)
     }
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> DfResult<ColumnarValue> {
+        // The signature is variadic so the distance may be any numeric type, so
+        // the arity has to be checked here rather than by the planner.
+        if args.args.len() != 3 {
+            return Err(DataFusionError::Plan(format!(
+                "ST_DWithin(a, b, distance) takes 3 arguments, got {}",
+                args.args.len()
+            )));
+        }
         let n = args.number_rows;
         let a = to_array(&args.args[0], n)?;
         let b = to_array(&args.args[1], n)?;

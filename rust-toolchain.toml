@@ -1,4 +1,7 @@
 [toolchain]
-channel = "1.85.0"
+# GeoN tracks current stable Rust. The floor is set by our dependency stack:
+# DataFusion 56 requires 1.95, arrow-rs 60 requires 1.88.
+# GeoN's own code is written to be MSRV-friendly, but the analytical core is not.
+channel = "stable"
 components = ["rustfmt", "clippy"]
 profile = "minimal"

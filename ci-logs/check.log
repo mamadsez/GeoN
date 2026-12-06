@@ -1,120 +1,120 @@
-    Checking i_key_sort v0.6.0
-    Checking i_overlay v4.0.7
-    Checking geo-types v0.7.21
-    Checking rand v0.8.8
-    Checking datafusion-sql v56.0.0
-    Checking datafusion-session v56.0.0
-    Checking datafusion-datasource v56.0.0
-    Checking datafusion-pruning v56.0.0
-    Checking datafusion-catalog v56.0.0
-    Checking datafusion-datasource-parquet v56.0.0
-    Checking datafusion-catalog-listing v56.0.0
-    Checking datafusion-functions-table v56.0.0
-    Checking datafusion-physical-optimizer v56.0.0
-    Checking datafusion-datasource-arrow v56.0.0
-    Checking datafusion-datasource-csv v56.0.0
-    Checking datafusion-datasource-json v56.0.0
-    Checking datafusion-optimizer v56.0.0
-    Checking geographiclib-rs v0.2.7
-    Checking sif-itree v0.4.1
-    Checking robust v1.2.0
-    Checking float_next_after v1.0.0
-    Checking geo v0.32.0
-    Checking datafusion v56.0.0
-    Checking geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
-error[E0432]: unresolved import `geon_core::decode_wkb_with_srid`
-  --> crates/geon-formats/src/parquet_file.rs:21:17
    |
-21 | use geon_core::{decode_wkb_with_srid, GeoNError, Geometry, GeometryValue, Result, Srid};
-   |                 ^^^^^^^^^^^^^^^^^^^^ no `decode_wkb_with_srid` in the root
+13 |     Area, BoundingRect, Contains, Covers, EuclideanDistance, EuclideanLength, Intersects, Relate,
+   |                                                              ^^^^^^^^^^^^^^^
 
-error[E0425]: cannot find value `encode_wkb` in crate `geon_core`
-   --> crates/geon-formats/src/geojson.rs:156:57
+error[E0277]: the trait bound `GenericByteArray<GenericBinaryType<i32>>: From<Vec<std::option::Option<Vec<u8>>>>` is not satisfied
+   --> crates/geon-formats/src/geojson.rs:158:42
     |
-156 |             .map(|f| f.geometry.as_ref().map(geon_core::encode_wkb))
-    |                                                         ^^^^^^^^^^ not found in `geon_core`
-
-warning: unused import: `ArrayRef`
-  --> crates/geon-formats/src/parquet_file.rs:19:26
-   |
-19 | use arrow_array::{Array, ArrayRef, RecordBatch};
-   |                          ^^^^^^^^
-   |
-   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
-
-warning: unused import: `Geometry`
-  --> crates/geon-formats/src/parquet_file.rs:21:50
-   |
-21 | use geon_core::{decode_wkb_with_srid, GeoNError, Geometry, GeometryValue, Result, Srid};
-   |                                                  ^^^^^^^^
-
-error[E0599]: `&RowGroupMetaData` is not an iterator
-   --> crates/geon-formats/src/parquet_file.rs:122:14
+158 |         columns.push(std::sync::Arc::new(arrow_array::BinaryArray::from(wkb)) as ArrayRef);
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^ the trait `From<Vec<std::option::Option<Vec<u8>>>>` is not implemented for `GenericByteArray<GenericBinaryType<i32>>`
     |
-120 |         self.metadata
-121 |             .row_group(rg)
-122 |             .map(|g| g.num_rows())
-    |              ^^^ `&RowGroupMetaData` is not an iterator
-    |
-   ::: /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/parquet-60.2.0/src/file/metadata/mod.rs:708:1
-    |
-708 | pub struct RowGroupMetaData {
-    | --------------------------- doesn't satisfy `RowGroupMetaData: Iterator`
-    |
-    = note: the following trait bounds were not satisfied:
-            `&RowGroupMetaData: Iterator`
-            which is required by `&mut &RowGroupMetaData: Iterator`
-            `RowGroupMetaData: Iterator`
-            which is required by `&mut RowGroupMetaData: Iterator`
-
-error[E0277]: `?` couldn't convert the error to `GeoNError`
-   --> crates/geon-formats/src/parquet_file.rs:133:69
-    |
-133 |         let builder = ParquetRecordBatchReaderBuilder::try_new(file)?;
-    |                       ----------------------------------------------^ the trait `From<parquet::errors::ParquetError>` is not implemented for `GeoNError`
-    |                       |
-    |                       this can't be annotated with `?` because it has type `Result<_, parquet::errors::ParquetError>`
-    |
-    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
-help: the trait `From<parquet::errors::ParquetError>` is not implemented for `GeoNError`
-      but trait `From<std::io::Error>` is implemented for it
-   --> crates/geon-core/src/error.rs:76:1
-    |
- 76 | impl From<std::io::Error> for GeoNError {
-    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    = help: for that trait implementation, expected `std::io::Error`, found `parquet::errors::ParquetError`
-
-error[E0277]: `?` couldn't convert the error to `GeoNError`
-   --> crates/geon-formats/src/parquet_file.rs:143:69
-    |
-143 |         let builder = ParquetRecordBatchReaderBuilder::try_new(file)?;
-    |                       ----------------------------------------------^ the trait `From<parquet::errors::ParquetError>` is not implemented for `GeoNError`
-    |                       |
-    |                       this can't be annotated with `?` because it has type `Result<_, parquet::errors::ParquetError>`
-    |
-    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
-help: the trait `From<parquet::errors::ParquetError>` is not implemented for `GeoNError`
-      but trait `From<std::io::Error>` is implemented for it
-   --> crates/geon-core/src/error.rs:76:1
-    |
- 76 | impl From<std::io::Error> for GeoNError {
-    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    = help: for that trait implementation, expected `std::io::Error`, found `parquet::errors::ParquetError`
+    = help: the following other types implement trait `From<T>`:
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `From<GenericByteArray<GenericStringType<OffsetSize>>>`
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `From<Vec<&[u8]>>`
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `From<Vec<std::option::Option<&[u8]>>>`
+              `GenericByteArray<GenericBinaryType<T>>` implements `From<GenericListArray<T>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `From<GenericByteArray<GenericBinaryType<OffsetSize>>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `From<GenericListArray<OffsetSize>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `From<Vec<&str>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `From<Vec<std::option::Option<&str>>>`
+            and 3 others
 
 error[E0277]: can't compare `std::string::String` with `&std::string::String`
-   --> crates/geon-formats/src/parquet_file.rs:313:71
+   --> crates/geon-formats/src/parquet_file.rs:321:71
     |
-313 |             if let Some(gc) = geometry_columns.iter().find(|g| g.name == f.name()) {
+321 |             if let Some(gc) = geometry_columns.iter().find(|g| g.name == f.name()) {
     |                                                                       ^^ no implementation for `std::string::String == &std::string::String`
     |
     = help: the trait `PartialEq<&std::string::String>` is not implemented for `std::string::String`
 help: consider dereferencing here
     |
-313 |             if let Some(gc) = geometry_columns.iter().find(|g| g.name == *f.name()) {
+321 |             if let Some(gc) = geometry_columns.iter().find(|g| g.name == *f.name()) {
     |                                                                          +
 
-Some errors have detailed explanations: E0277, E0425, E0432, E0599.
-For more information about an error, try `rustc --explain E0277`.
-warning: `geon-formats` (lib) generated 2 warnings
-error: could not compile `geon-formats` (lib) due to 6 previous errors; 2 warnings emitted
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `geon-formats` (lib) due to 2 previous errors
 warning: build failed, waiting for other jobs to finish...
+error[E0277]: the trait bound `GenericByteArray<GenericBinaryType<i32>>: std::convert::From<Vec<Option<Vec<u8>>>>` is not satisfied
+   --> crates/geon-spatial/src/udf.rs:272:22
+    |
+272 |             Arc::new(BinaryArray::from(out)) as ArrayRef
+    |                      ^^^^^^^^^^^ the trait `std::convert::From<Vec<Option<Vec<u8>>>>` is not implemented for `GenericByteArray<GenericBinaryType<i32>>`
+    |
+    = help: the following other types implement trait `std::convert::From<T>`:
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericStringType<OffsetSize>>>`
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<&[u8]>>`
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<Option<&[u8]>>>`
+              `GenericByteArray<GenericBinaryType<T>>` implements `std::convert::From<GenericListArray<T>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericBinaryType<OffsetSize>>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericListArray<OffsetSize>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<&str>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<Option<&str>>>`
+            and 3 others
+
+error[E0277]: the trait bound `GenericByteArray<GenericBinaryType<i32>>: std::convert::From<Vec<Option<Vec<u8>>>>` is not satisfied
+   --> crates/geon-spatial/src/udf.rs:328:22
+    |
+328 |             Arc::new(BinaryArray::from(out)) as ArrayRef
+    |                      ^^^^^^^^^^^ the trait `std::convert::From<Vec<Option<Vec<u8>>>>` is not implemented for `GenericByteArray<GenericBinaryType<i32>>`
+    |
+    = help: the following other types implement trait `std::convert::From<T>`:
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericStringType<OffsetSize>>>`
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<&[u8]>>`
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<Option<&[u8]>>>`
+              `GenericByteArray<GenericBinaryType<T>>` implements `std::convert::From<GenericListArray<T>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericBinaryType<OffsetSize>>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericListArray<OffsetSize>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<&str>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<Option<&str>>>`
+            and 3 others
+
+error[E0277]: the trait bound `GenericByteArray<GenericBinaryType<i32>>: std::convert::From<Vec<Option<Vec<u8>>>>` is not satisfied
+   --> crates/geon-spatial/src/udf.rs:520:22
+    |
+520 |             Arc::new(BinaryArray::from(out)) as ArrayRef
+    |                      ^^^^^^^^^^^ the trait `std::convert::From<Vec<Option<Vec<u8>>>>` is not implemented for `GenericByteArray<GenericBinaryType<i32>>`
+    |
+    = help: the following other types implement trait `std::convert::From<T>`:
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericStringType<OffsetSize>>>`
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<&[u8]>>`
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<Option<&[u8]>>>`
+              `GenericByteArray<GenericBinaryType<T>>` implements `std::convert::From<GenericListArray<T>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericBinaryType<OffsetSize>>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericListArray<OffsetSize>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<&str>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<Option<&str>>>`
+            and 3 others
+
+error[E0277]: the trait bound `GenericByteArray<GenericBinaryType<i32>>: std::convert::From<Vec<Option<Vec<u8>>>>` is not satisfied
+   --> crates/geon-spatial/src/udf.rs:793:22
+    |
+793 |             Arc::new(BinaryArray::from(out)) as ArrayRef
+    |                      ^^^^^^^^^^^ the trait `std::convert::From<Vec<Option<Vec<u8>>>>` is not implemented for `GenericByteArray<GenericBinaryType<i32>>`
+    |
+    = help: the following other types implement trait `std::convert::From<T>`:
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericStringType<OffsetSize>>>`
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<&[u8]>>`
+              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<Option<&[u8]>>>`
+              `GenericByteArray<GenericBinaryType<T>>` implements `std::convert::From<GenericListArray<T>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericBinaryType<OffsetSize>>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericListArray<OffsetSize>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<&str>>`
+              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<Option<&str>>>`
+            and 3 others
+
+warning: unused import: `EuclideanDistance`
+  --> crates/geon-spatial/src/ops.rs:13:43
+   |
+13 |     Area, BoundingRect, Contains, Covers, EuclideanDistance, EuclideanLength, Intersects, Relate,
+   |                                           ^^^^^^^^^^^^^^^^^
+
+warning: unused import: `EuclideanLength`
+  --> crates/geon-spatial/src/ops.rs:13:62
+   |
+13 |     Area, BoundingRect, Contains, Covers, EuclideanDistance, EuclideanLength, Intersects, Relate,
+   |                                                              ^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0106, E0277, E0432.
+For more information about an error, try `rustc --explain E0106`.
+warning: `geon-spatial` (lib) generated 5 warnings
+error: could not compile `geon-spatial` (lib) due to 6 previous errors; 5 warnings emitted

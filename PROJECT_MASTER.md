@@ -521,17 +521,48 @@ Full records live in `docs/adr/`. Summary:
 
 ## H. Project Progress
 
-### r1 — 2026-12-06 — Phase 0 complete, Phase 1 prototype landed
+### r2 — 2026-12-06 — Phase 1 green end to end
+
+**What changed:** the prototype went from "written" to "verified". The whole
+pipeline (`kernel → fmt → clippy → test → release → e2e → write-back`) is green
+on one commit, and the spatial answers are cross-checked against Shapely.
+
+Bugs the first real builds exposed, all fixed:
+
+| Bug | Why it mattered |
+|---|---|
+| `rust-toolchain.toml` pinned 1.85; DataFusion 56 needs 1.95 | nothing compiled at all |
+| `Cargo.lock` was truncated to 7 lines by a bad manifest edit | every `--locked` job aborted before compiling |
+| `parquet` declared a `std` feature that does not exist | workspace failed to resolve |
+| UDFs registered in UPPER CASE | DataFusion resolves lowercase, so **every** `ST_*` call failed |
+| `Signature::uniform` used where `exact` was meant | the SRID literal `4326` was coerced to Utf8 |
+| SRID slot typed `Int32` | SQL integer literals are `Int64`, so coercion failed |
+| `Handle::block_on` inside `#[tokio::main]` | CLI panicked at runtime on any query |
+| `format.rs` returned `"?"` for every integer cell | query results were unreadable |
+| readers registered as tables named `read_geoparquet('path')` | `FROM read_geoparquet(...)` could never resolve |
+| `crs: null` collapsed into "absent" | an unknown CRS silently became EPSG:4326 on rewrite |
+
+**Tests:** 166 passing (core 81, engine 35, formats 29, spatial 16, cli 5).
+
+**Correctness gate:** 11/11 Shapely cross-checks on 20 000 points.
+
+**Benchmarks:** recorded per commit in `benchmarks/results/`; methodology and
+caveats in `benchmarks/BASELINE.md`.
+
+**Limitations:** as listed in §E (8 items, each assigned to a phase).
+
+**Next recommended task:** T-101 (bbox pre-filter + geometry cache), because the
+STRtree exists and is 2036× faster than brute force but nothing calls it yet.
+
+---
+
+### r1 — 2026-12-06 — Phase 0 complete, Phase 1 prototype authored
 
 **What changed:** created the full documentation set, ADRs, Rust workspace with
 5 crates, spatial UDF layer over DataFusion, GeoParquet/GeoJSON readers, `geon`
-CLI, benchmark harness, and CI.
+CLI, benchmark harness, and CI. None of it had been compiled yet.
 
-**Files:** see `git show --stat <r1 commit>`.
-
-**Tests:** unit + integration across all crates; run in CI on Ubuntu.
-
-**Benchmarks:** kernel microbench + end-to-end SQL smoke.
+**Tests:** written but unrun.
 
 **Limitations:** as listed in §E.
 

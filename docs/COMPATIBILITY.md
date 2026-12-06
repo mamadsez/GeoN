@@ -9,7 +9,7 @@ does not support. Status reflects `0.1.0-dev`.
 |---|---|---|
 | **GeoParquet 1.0 / 1.1** | ✅ supported | `geo` metadata, WKB geometry, `EPSG:` and PROJJSON CRS, column bbox |
 | **Parquet** | ✅ supported | any Parquet file; geometry columns optional |
-| **GeoJSON (RFC 7946)** | ✅ supported | FeatureCollection, Feature, bare Geometry; properties typed by inference |
+| **GeoJSON (RFC 7946)** | ✅ supported | FeatureCollection, Feature, bare Geometry; properties typed by inference; **column order is alphabetical** (ADR-0011) |
 | GeoParquet `point` encoding | ❌ not supported | struct-of-doubles encoding is reported as `NotImplemented`, never mis-read |
 | WKB / EWKB | ✅ supported | OGC + PostGIS EWKB including SRID, Z/M flags |
 | WKT | ✅ supported | seven OGC types, `SRID=n;` prefix, `Z`/`M`/`ZM`, `EMPTY` (except `POINT EMPTY`) |
@@ -40,7 +40,7 @@ does not support. Status reflects `0.1.0-dev`.
 | `INSERT`/`UPDATE`/`DELETE` | ⬜ Phase 2 |
 | `BEGIN`/`COMMIT`/`ROLLBACK` | ⬜ Phase 2 |
 | `COPY ... FROM` | ⬜ Phase 3 |
-| Table functions `read_geoparquet`, `read_geojson` | ✅ |
+| Table functions `read_geoparquet`, `read_geojson` | ✅ path must be a string literal; whole file is read into memory (Phase 3 makes it streaming) |
 
 ## Spatial functions
 

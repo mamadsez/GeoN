@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
       - name: Refresh lockfile
-        run: cp Cargo.lock /tmp/Cargo.lock.before 2>/dev/null || true
+        run: cargo metadata --format-version 1 > /dev/null 2>&1 || true
       - name: Clippy
         run: |
           cargo metadata --format-version 1 > /dev/null 2>&1 || true
@@ -22,7 +22,8 @@ jobs:
         run: |
           mkdir -p ci-logs && cp /tmp/clippy.log ci-logs/ 2>/dev/null || true
           git config user.name geon-ci; git config user.email ci@geon.invalid
-          git add -A ci-logs && git commit -m "ci: diag clippy [skip ci]" || echo none
+          git add -A Cargo.lock ci-logs
+          git commit -m "ci: refresh Cargo.lock and diag logs [skip ci]" || echo none
           git pull --rebase --autostash -q || true; git push || true
   test:
     runs-on: ubuntu-latest

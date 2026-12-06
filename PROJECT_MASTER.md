@@ -4,7 +4,7 @@
 > Read this document **before** starting any development work.
 > Update it **after** every meaningful milestone.
 >
-> Last updated: 2026-12-06 · Revision: `r1` (Phase 0 foundation laid; Phase 1 prototype landed)
+> Last updated: 2026-12-06 · Revision: `r2` (Phase 0 documents complete; Phase 1 prototype **green in CI**: 166 tests, clippy clean, release binary verified end-to-end)
 
 ---
 
@@ -396,35 +396,49 @@ tools, packaging, ops tooling, hardening.
 
 ### Implemented (working, tested in CI)
 
+**CI evidence (2026-12-06):** `cargo test --workspace` → **166 passed, 0 failed**
+(geon-core 81, geon-engine 35, geon-formats 29, geon-spatial 16, geon-cli 5);
+`cargo clippy --workspace --all-targets -- -D warnings` → clean;
+`cargo build --release -p geon-cli` → 71 s; the built binary answers
+`SELECT ST_Area(ST_GeomFromText('POLYGON((0 0,0 2,2 2,2 0,0 0))',4326))` → `4.0`.
+
 - **Workspace**: 5 crates — `geon-core`, `geon-spatial`, `geon-formats`,
-  `geon-engine`, `geon-cli`.
-- **`geon-core`**: error types, ID types, `Srid`, `BBox`, version constants,
-  geometry/CRS metadata model.
-- **`geon-spatial`**: geometry model wrapper over `geo-types`; WKB/WKT
-  parse+serialize; SRID handling; bbox computation; predicates
-  (`intersects`, `contains`, `within`, `covers`, `touches`, `crosses`,
-  `overlaps`), measures (`area`, `length`, `distance`, `dwithin`), bbox
-  distance; `ST_*` scalar UDFs registered into DataFusion.
-- **`geon-formats`**: GeoParquet reader (geo metadata parsing, WKB geometry decode,
-  bbox column handling), GeoJSON reader, WKT/WKB helpers, Arrow schema mapping.
-- **`geon-engine`**: session/catalog facade over DataFusion, workload classification,
-  execution-mode switching, `EXPLAIN`, table registration, `geon` SQL functions
-  (`read_geoparquet`, `read_geojson`), result formatting.
-- **`geon-cli`**: `geon` binary — REPL, `--sql`, `--file`, `--format table|json|csv`,
-  `--version`, `--help`; startup banner includes build info and maturity warning.
-- **Benchmarks**: microbench suite for geometry kernels + end-to-end SQL benchmarks
-  against PostGIS/DuckDB templates.
-- **CI**: fmt, clippy, build, test, bench-smoke on `ubuntu-latest`.
+  `geon-engine`, `geon-cli`. Rust 1.95+ (DataFusion 56 floor).
+- **`geon-core`** (dependency-free, ADR-0009): error types, `Srid`, `BBox`,
+  geometry model, strict WKB **and** WKT codecs, STRtree spatial index, version
+  constants. Benchmarked: STRtree build 279 ms / query 1.55 µs on 1 M boxes,
+  38.7 B per entry.
+- **`geon-spatial`**: GeoN↔`geo` conversion, SRID reconciliation (mismatch is an
+  error, never a guess), 22 `ST_*` scalar UDFs — `ST_GeomFromText`,
+  `ST_GeomFromWKB`, `ST_AsText`, `ST_AsBinary`, `ST_SRID`, `ST_SetSRID`,
+  `ST_Intersects`, `ST_Contains`, `ST_Within`, `ST_Covers`, `ST_Touches`,
+  `ST_Crosses`, `ST_Overlaps`, `ST_Area`, `ST_Length`, `ST_Distance`,
+  `ST_DWithin`, `ST_Envelope`, `ST_XMin`, `ST_YMin`, `ST_XMax`, `ST_YMax`.
+- **`geon-formats`**: GeoParquet 1.0/1.1 metadata model (three-state CRS,
+  EPSG/PROJJSON, per-column bbox), `ParquetFile` reader (footer metadata +
+  WKB cell decode + SRID reconciliation), GeoJSON reader.
+- **`geon-engine`**: `Session` over DataFusion, workload classification
+  (Auto/Transactional/Analytical), `SET`/`SHOW execution_mode`, `EXPLAIN`
+  annotated with the chosen engine, `read_geoparquet()`/`read_geojson()` table
+  functions, table/JSON/CSV renderers.
+- **`geon-cli`**: `geon` binary — REPL (`\help \mode \functions \q`),
+  `--sql`, `--file`, `--format table|json|csv`, `--mode`, `--batch-size`,
+  exit codes 0/1/2.
+- **CI** (`ubuntu-latest`): dependency-free kernel job (fails if `geon-core`
+  gains a dependency), rustfmt, clippy `-D warnings`, workspace tests, release
+  build + SQL smoke test, GeoParquet end-to-end with a Shapely cross-check, and
+  result write-back.
 
 ### Partial
 
 | Area | What exists | What is missing |
 |---|---|---|
-| Spatial indexes | BBox column pushdown only | Real R-Tree/STRtree index structures |
-| ST_* functions | 7 predicates + 4 measures | ~30 more from the spec list |
-| CRS | SRID stored and validated as metadata | Actual coordinate transformation (PROJ) |
-| SQL surface | DataFusion's SQL + UDFs | `CREATE DATABASE`, DDL on GeoN catalog, `SET execution_mode` fully enforced in the planner |
-| Persistence | DataFusion reads external files | GeoN-owned storage pool (Phase 2/3) |
+| Spatial indexes | STRtree in `geon-core` with microbenchmarks | Not wired into query planning; scans prefilter on bbox only |
+| ST_* functions | 6 predicates + 4 measures + 4 bbox accessors + 4 constructors/converters | ~30 more from the spec list (`ST_Buffer`, `ST_Union`, `ST_Transform`, …) |
+| CRS | SRID stored, validated, mismatches rejected | Coordinate transformation (PROJ) — Phase 4 |
+| SQL surface | DataFusion SQL + UDFs; `SET`/`SHOW` | `CREATE DATABASE`, DDL, `INSERT`/`UPDATE`/`DELETE`, transactions |
+| Persistence | Reads external Parquet/GeoParquet/GeoJSON | GeoN-owned storage pool (Phase 2/3) |
+| GeoJSON column order | Alphabetical (serde_json `BTreeMap`), documented | Document order (would need `indexmap`; ADR-0011) |
 
 ### Not implemented (explicitly)
 
@@ -438,10 +452,17 @@ distributed execution, CRS transformation, raster support.
 1. No durable GeoN-owned storage yet — the prototype queries external
    Parquet/GeoParquet/GeoJSON files.
 2. `ST_Intersects` etc. run per-row on WKB-decoded geometry: correct but not yet
-   index-accelerated at scale.
+   index-accelerated at scale. Measured single-threaded throughput is the Phase 2
+   baseline task.
 3. No concurrency control beyond what DataFusion provides for file scans.
 4. Geometry support is 2D; Z/M coordinates are read but not used in predicates.
 5. `SET execution_mode` is parsed and stored; plan-level routing is a Phase 3 task.
+   Phase 1 always executes on the analytical engine and says so on stderr.
+6. `ST_Area`/`ST_Length`/`ST_Distance` are **planar**; on EPSG:4326 data the units
+   are square degrees / degrees. Geodesic measures are Phase 4.
+7. GeoJSON property columns come out alphabetically, not in document order (ADR-0011).
+8. `execute()` requires DataFusion's `SessionContext`, so `geon-engine` is not
+   embeddable in a `no_std` or single-threaded context; async is mandatory.
 
 ### Current benchmark results
 

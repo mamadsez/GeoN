@@ -252,7 +252,7 @@ async fn repl(session: &mut Session, fmt: OutputFormat, quiet: bool) -> ExitCode
                 continue;
             }
             "\\functions" => {
-                let names = geon_spatial::udf::function_names();
+                let names = geon_engine::spatial_function_names();
                 println!("{} spatial functions:", names.len());
                 for chunk in names.chunks(4) {
                     println!("  {}", chunk.join("  "));
@@ -274,7 +274,7 @@ async fn repl(session: &mut Session, fmt: OutputFormat, quiet: bool) -> ExitCode
             continue;
         }
 
-        match execute(session, &sql) {
+        match execute(session, &sql).await {
             Ok(out) => {
                 match out.render(fmt) {
                     Ok(s) => print!("{s}"),

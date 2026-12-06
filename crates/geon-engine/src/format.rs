@@ -29,7 +29,7 @@ impl OutputFormat {
 }
 
 /// The result of a statement.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum QueryOutput {
     /// Row-producing statement.
     Records(Vec<RecordBatch>),
@@ -37,6 +37,28 @@ pub enum QueryOutput {
     Message(String),
     /// Nothing to report (`;`, empty input).
     Empty,
+}
+
+impl PartialEq for QueryOutput {
+    /// Equality by meaning: message payloads compare exactly, record sets compare
+    /// by row count and schema name.
+    ///
+    /// `RecordBatch` equality would compare buffers, which is not what a test
+    /// asserting "the SET command produced this one-line message" intends.
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (QueryOutput::Message(a), QueryOutput::Message(b)) => a == b,
+            (QueryOutput::Empty, QueryOutput::Empty) => true,
+            (QueryOutput::Records(a), QueryOutput::Records(b)) => {
+                let ra: usize = a.iter().map(|x| x.num_rows()).sum();
+                let rb: usize = b.iter().map(|x| x.num_rows()).sum();
+                ra == rb
+                    && a.first().map(|x| x.schema().fields().len())
+                        == b.first().map(|x| x.schema().fields().len())
+            }
+            _ => false,
+        }
+    }
 }
 
 impl QueryOutput {

@@ -535,7 +535,7 @@ mod tests {
         let items = grid(317); // 100489 entries
         let (t, _) = StrTree::build(&items);
         let d = t.depth();
-        assert!(d >= 3 && d <= 8, "unexpected depth {d}");
+        assert!((3..=8).contains(&d), "unexpected depth {d}");
         assert!(t.node_count() > 0);
     }
 

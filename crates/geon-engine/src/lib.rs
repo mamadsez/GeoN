@@ -23,3 +23,12 @@ pub mod tables;
 pub use classify::{ExecutionMode, StatementKind, Workload};
 pub use engine::{Session, SessionConfig};
 pub use format::{OutputFormat, QueryOutput};
+
+/// Names of every spatial function this build registers.
+///
+/// The CLI's `\functions` command uses this; going through the engine keeps
+/// `geon-cli` free of a direct `geon-spatial` dependency, so the set of crates
+/// the binary links is exactly the engine's dependency closure.
+pub fn spatial_function_names() -> Vec<String> {
+    geon_spatial::udf::function_names()
+}

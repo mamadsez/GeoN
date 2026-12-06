@@ -60,10 +60,20 @@ fn binary_array_from(v: Vec<Option<Vec<u8>>>) -> BinaryArray {
 
 /// Reads a scalar f64 argument.
 fn scalar_f64(v: &ColumnarValue, func: &str, position: usize) -> DfResult<f64> {
+    use datafusion::scalar::ScalarValue as S;
     match v {
-        ColumnarValue::Scalar(datafusion::scalar::ScalarValue::Float64(Some(x))) => Ok(*x),
+        ColumnarValue::Scalar(S::Float64(Some(x))) => Ok(*x),
+        ColumnarValue::Scalar(S::Float32(Some(x))) => Ok(*x as f64),
+        ColumnarValue::Scalar(S::Int64(Some(x))) => Ok(*x as f64),
+        ColumnarValue::Scalar(S::Int32(Some(x))) => Ok(*x as f64),
+        ColumnarValue::Scalar(S::Null) => Err(DataFusionError::Plan(format!(
+            "{func}: argument {position} is NULL but must be a number"
+        ))),
+        ColumnarValue::Array(_) => Err(DataFusionError::Plan(format!(
+            "{func}: argument {position} must be a constant, not a column"
+        ))),
         other => Err(DataFusionError::Plan(format!(
-            "{func}: argument {position} must be a constant Float64, found {other:?}"
+            "{func}: argument {position} must be a number, found {other:?}"
         ))),
     }
 }
@@ -724,23 +734,7 @@ impl ScalarUDFImpl for StDWithin {
         let b = to_array(&args.args[1], n)?;
         let a = as_binary_array(&a, "ST_DWithin", 0)?;
         let b = as_binary_array(&b, "ST_DWithin", 1)?;
-        let d = match &args.args[2] {
-            ColumnarValue::Scalar(s) => match s {
-                datafusion::scalar::ScalarValue::Float64(Some(x)) => *x,
-                datafusion::scalar::ScalarValue::Float32(Some(x)) => *x as f64,
-                datafusion::scalar::ScalarValue::Int64(Some(x)) => *x as f64,
-                _ => {
-                    return Err(DataFusionError::Plan(
-                        "ST_DWithin: distance argument must be a number".into(),
-                    ))
-                }
-            },
-            _ => {
-                return Err(DataFusionError::Plan(
-                    "ST_DWithin: distance argument must be a constant".into(),
-                ))
-            }
-        };
+        let d = scalar_f64(&args.args[2], "ST_DWithin", 2)?;
         let mut out = BooleanArray::builder(n);
         for i in 0..n {
             if a.is_null(i) || b.is_null(i) {

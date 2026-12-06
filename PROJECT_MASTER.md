@@ -406,9 +406,9 @@ tools, packaging, ops tooling, hardening.
   `geon-engine`, `geon-cli`. Rust 1.95+ (DataFusion 56 floor).
 - **`geon-core`** (dependency-free, ADR-0009): error types, `Srid`, `BBox`,
   geometry model, strict WKB **and** WKT codecs, STRtree spatial index, version
-  constants. Benchmarked on commit `d5948e2`: build 242 ms / window query 1.21 µs
-  on 1 M boxes (1148× over brute force), 38.7 B per entry. Raw output in
-  `benchmarks/results/`.
+  constants. Benchmarked on commit `95492ef`: window query 1.27 µs vs 2017 µs
+  brute force on 1 M boxes (**1582×**), build 191.5 ms, 38.7 B per entry. Raw
+  output in `benchmarks/results/kernel-95492ef.txt`.
 - **`geon-spatial`**: GeoN↔`geo` conversion, SRID reconciliation (mismatch is an
   error, never a guess), 22 `ST_*` scalar UDFs — `ST_GeomFromText`,
   `ST_GeomFromWKB`, `ST_AsText`, `ST_AsBinary`, `ST_SRID`, `ST_SetSRID`,

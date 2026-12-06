@@ -39,19 +39,19 @@ put a 40-crate benchmark framework into the crate that must stay buildable
 offline. The trade-off is that there is no statistical analysis — timings are
 means over a fixed iteration count, printed to stdout.
 
-Measured on commit `d5948e2`; raw output in
-`benchmarks/results/kernel-d5948e2.txt`.
+Measured on commit `95492ef`; raw output in
+`benchmarks/results/kernel-95492ef.txt`.
 
-| n | build | query (window) | brute force | speedup | kNN (k=10) |
+| n | build | index query | brute-force scan | speedup | kNN (k=10) |
 |---|---|---|---|---|---|
-| 10 000 | 1.1 ms | 0.20 µs | — | 68× | 2.75 µs |
-| 100 000 | 13.1 ms | 0.23 µs | — | 645× | 4.73 µs |
-| 1 000 000 | 242.2 ms | **1.21 µs** | — | **1148×** | 5.41 µs |
+| 10 000 | 1.0 ms | 0.18 µs | 18.35 µs | 102× | 2.22 µs |
+| 100 000 | 15.5 ms | 0.27 µs | 204.46 µs | 769× | 3.94 µs |
+| 1 000 000 | 191.5 ms | **1.27 µs** | **2 017 µs** | **1582×** | 4.44 µs |
 
 | Segment build (the sizes GeoN writes) | build | index size |
 |---|---|---|
-| 65 536 boxes | 9.5 ms | 2 534 056 B (38.7 B/entry) |
-| 1 048 576 boxes | 253.3 ms | 40 544 936 B (38.7 B/entry) |
+| 65 536 boxes | 8.3 ms | 2 534 056 B (38.7 B/entry) |
+| 1 048 576 boxes | 194.6 ms | 40 544 936 B (38.7 B/entry) |
 
 **Reading these honestly:**
 
@@ -61,13 +61,14 @@ Measured on commit `d5948e2`; raw output in
   built per segment rather than per table.
 - The 38.7 B/entry figure is `node_count()*40 + n*4 + n*32`, an estimate from the
   layout, not a memory-profiler measurement.
-- The `brute=` column printed `0.0` on this run because the value was in seconds
-  and formatted with one decimal place — a display bug, fixed in the same commit
-  that added this note. The speedup ratio was computed from the raw seconds and
-  is unaffected.
-- Earlier revisions of this document quoted 279.5 ms / 1.55 µs / 2036× from a
-  pre-verification run. The numbers above replace them because they are the ones
-  a reader can open in `benchmarks/results/`.
+- Earlier revisions quoted 279.5 ms / 1.55 µs / 2036×, then 242 ms / 1.21 µs /
+  1148×. Neither was reproducible from a committed file: the first was a
+  pre-verification run, and the second came from a report where the brute-force
+  column still printed `0.0` because a seconds value was formatted with one
+  decimal. The table above is the first set a reader can open and check.
+- Run-to-run variance on this shared runner is real: 1 M build took 242 ms, then
+  191 ms, across commits that did not change the index. Compare ratios, not
+  absolute milliseconds.
 
 Input is deterministic (an LCG with a fixed seed), and the work is CPU-bound with
 no I/O, so these are the most stable numbers in this document. They are still

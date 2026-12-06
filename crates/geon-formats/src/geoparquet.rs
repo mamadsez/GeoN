@@ -128,8 +128,14 @@ impl GeoParquetMetadata {
     }
 
     /// Serializes the document for writing into Parquet metadata.
-    pub fn to_json(&self) -> String {
-        serde_json::to_string(self).expect("GeoParquetMetadata is always serializable")
+    ///
+    /// Returns `Result` rather than panicking: serialization of a
+    /// `#[derive(Serialize)]` struct only fails for non-string map keys or
+    /// non-finite floats in a map, which this type does not contain today — but
+    /// a future field should not turn a bad write into a process abort.
+    pub fn to_json(&self) -> Result<String> {
+        serde_json::to_string(self)
+            .map_err(|e| GeoNError::Decode(format!("cannot serialize GeoParquet metadata: {e}")))
     }
 
     /// Resolves the SRID declared for a column.
@@ -327,7 +333,7 @@ mod tests {
     #[test]
     fn roundtrip_serialization() {
         let md = GeoParquetMetadata::single_wkb_column("geom", Srid(3857));
-        let back = GeoParquetMetadata::parse(&md.to_json()).unwrap();
+        let back = GeoParquetMetadata::parse(&md.to_json().unwrap()).unwrap();
         assert_eq!(back, md);
         assert_eq!(back.srid_for("geom").unwrap(), Srid(3857));
     }

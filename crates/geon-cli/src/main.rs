@@ -340,7 +340,10 @@ fn split_statements(text: &str) -> Vec<String> {
             if c == '\'' {
                 // Handle escaped quote '' as a literal.
                 if chars.peek() == Some(&'\'') {
-                    cur.push(chars.next().unwrap());
+                    // peek() just established that the next item exists.
+                    if let Some(quote) = chars.next() {
+                        cur.push(quote);
+                    }
                 } else {
                     in_str = false;
                 }

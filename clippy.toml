@@ -1,2 +1,7 @@
-avoid-breaking-exported-api = false
+# GeoN lint policy (see docs/CONTRIBUTING.md).
+#
+# The floor is set by CI's stable toolchain, not by the DataFusion MSRV: the
+# workspace manifest keeps rust-version low so the dependency-free kernel still
+# builds on older toolchains (ADR-0009).
 msrv = "1.85"
+avoid-breaking-exported-api = false

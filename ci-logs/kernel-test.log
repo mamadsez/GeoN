@@ -1,5 +1,5 @@
    Compiling geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.46s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.57s
      Running unittests src/lib.rs (target/debug/build/geon-core/723dec7f3612998e/out/geon_core-723dec7f3612998e)
 
 running 81 tests
@@ -11,15 +11,15 @@ test bbox::tests::enlargement_matches_rstar_definition ... ok
 test bbox::tests::expand_grows_symmetrically ... ok
 test bbox::tests::extend_point_ignores_nan ... ok
 test bbox::tests::intersection_of_disjoint_is_none ... ok
-test bbox::tests::new_normalizes_corner_order ... ok
 test bbox::tests::intersects_is_inclusive_of_touching ... ok
+test bbox::tests::new_normalizes_corner_order ... ok
 test bbox::tests::new_rejects_non_finite ... ok
 test bbox::tests::point_has_zero_area ... ok
 test bbox::tests::union_grows ... ok
 test bbox::tests::width_height_area ... ok
 test error::tests::display_is_actionable ... ok
-test error::tests::not_implemented_names_the_roadmap ... ok
 test geometry::tests::bbox_of_empty_collection_is_empty ... ok
+test error::tests::not_implemented_names_the_roadmap ... ok
 test geometry::tests::big_endian_wkb_decodes ... ok
 test geometry::tests::coord_count_is_recursive ... ok
 test geometry::tests::curve_types_report_not_implemented ... ok

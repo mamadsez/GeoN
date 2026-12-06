@@ -136,7 +136,10 @@ jobs:
 
   write-back:
     name: publish results
-    needs: [kernel, test]
+    # Runs only when everything passed, so the committed numbers always describe a
+    # green commit. `needs` includes e2e because a benchmark of a build that
+    # cannot answer a spatial query would be meaningless.
+    needs: [kernel, test, clippy, e2e, build-release]
     if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.ref_name)
     runs-on: ubuntu-latest
     steps:
@@ -169,7 +172,7 @@ jobs:
                   "cargo": sh("cargo --version"),
                   "geon": sh("grep -m1 '^version' crates/geon-core/Cargo.toml"),
                   "datafusion": sh("grep -m1 '^datafusion' Cargo.toml"),
-                  "arrow": sh("grep -m1 '^arrow =' Cargo.toml"),
+                  "arrow": sh("grep -m1 '^arrow-array =' Cargo.toml"),
               },
               "commit": sh("git rev-parse HEAD"),
               "commit_short": sh("git rev-parse --short HEAD"),
@@ -181,9 +184,6 @@ jobs:
       - name: Kernel benchmark results
         run: |
           cargo bench --locked -p geon-core | tee benchmarks/results/kernel-$(git rev-parse --short HEAD).txt
-      - name: Test summary
-        run: |
-          cargo test --locked --workspace 2>&1 | tee benchmarks/results/tests-$(git rev-parse --short HEAD).txt | tail -20
       - name: Commit results
         run: |
           git config user.name "geon-ci"

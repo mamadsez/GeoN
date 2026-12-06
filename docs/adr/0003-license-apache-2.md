@@ -40,9 +40,12 @@ LGPL GEOS linkage needs either optional/dynamic linkage or a documented build fl
 job (`dependency licenses`) runs `cargo deny check licenses advisories bans sources`
 on every push. A dependency with a license outside the allowlist fails the build.
 
-**Allowlist:** Apache-2.0, Apache-2.0 WITH LLVM-exception, MIT, BSD-2-Clause,
-BSD-3-Clause, ISC, Unicode-3.0, Unicode-DFS-2016, Zlib, MPL-2.0, CC0-1.0,
-Unlicense.
+**Allowlist (8):** Apache-2.0, Apache-2.0 WITH LLVM-exception, MIT,
+BSD-2-Clause, BSD-3-Clause, Unicode-3.0, Zlib, Unlicense.
+
+The list contains only licenses that appear in the current graph. `cargo-deny`
+warns when an allowed license is never encountered, so dead entries are pruned
+rather than left as future permissions. Adding an entry is a review step.
 
 **Banned outright:** `geos-sys`, `libgeos-sys`, `geos`. GEOS is LGPL-2.1; linking
 it into the distributed binary would impose LGPL obligations on GeoN's users.
@@ -55,7 +58,9 @@ change to this file.
 
 ### Status of the audit
 
-- Last full check: 2026-12-06, `Cargo.lock` with 276 resolved packages.
+- Last full check: 2026-12-06, `Cargo.lock` with 276 resolved packages,
+  result **`advisories ok, bans ok, licenses ok, sources ok`**. The report is
+  committed to `docs/reports/dependency-licenses.txt` on every run.
 - Direct dependencies and their licenses: `datafusion` 56 (Apache-2.0),
   `arrow-array`/`arrow-schema`/`parquet` 60 (Apache-2.0), `geo` 0.32
   (MIT/Apache-2.0 dual), `tokio` 1.54 (MIT), `serde`/`serde_json` (MIT/Apache-2.0

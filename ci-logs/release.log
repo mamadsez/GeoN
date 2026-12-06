@@ -276,8 +276,13 @@
    Compiling geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
    Compiling geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
    Compiling geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
-    Finished `release` profile [optimized] target(s) in 1m 18s
+    Finished `release` profile [optimized] target(s) in 1m 27s
 exit=0
 GeoN 0.1.0-dev (experimental — not for production data)
 sql dialect 0.1
-geon: invalid argument: Error during planning: Failed to coerce arguments to satisfy a call to 'st_geomfromtext' function: coercion from Utf8, Int64 to the signature Exact(Utf8, Int32) failed. No function matches the given name and argument types 'st_geomfromtext(Utf8, Int64)'. You might need to add explicit type casts. 	Candidate functions: 	st_geomfromtext(Utf8, Int32)
++---+------+
+| x | area |
++---+------+
+| 1 | 4.0  |
++---+------+
+1 row

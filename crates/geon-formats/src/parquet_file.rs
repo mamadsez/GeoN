@@ -49,6 +49,16 @@ pub struct ParquetFile {
     num_rows: i64,
 }
 
+impl std::fmt::Debug for ParquetFile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ParquetFile")
+            .field("path", &self.path)
+            .field("num_rows", &self.num_rows())
+            .field("geometry_columns", &self.geometry_columns.len())
+            .finish()
+    }
+}
+
 impl ParquetFile {
     /// Opens a file and resolves GeoParquet metadata.
     ///
@@ -331,6 +341,7 @@ pub fn schema_with_geometry(base: &Schema, geometry_columns: &[GeometryColumn]) 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use geon_core::Geometry;
 
     #[test]
     fn geometry_field_carries_srid_metadata() {

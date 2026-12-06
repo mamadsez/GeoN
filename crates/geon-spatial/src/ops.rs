@@ -9,7 +9,7 @@
 //! Implementations delegate to `geo` (ADR-0007) and are validated against
 //! committed expectations in `tests/ogc_semantics.rs`.
 
-use geo::line_measures::{Distance, Length};
+use geo::line_measures::Distance;
 use geo::{Area, BoundingRect, Contains, Covers, Euclidean, Intersects, Relate, Within};
 use geon_core::{BBox, GeoNError, Geometry, GeometryValue, Result, Srid};
 
@@ -109,15 +109,34 @@ pub fn area(g: &GeometryValue) -> Result<f64> {
 }
 
 /// Planar length. See [`area`] for the CRS caveat.
-///
-/// `geo` 0.32 routes measurement through metric spaces: `Euclidean` is the
-/// planar one. Points and polygons have zero length in OGC terms (a polygon's
-/// perimeter is `ST_Perimeter`, deliberately a separate function).
 pub fn length(g: &GeometryValue) -> Result<f64> {
-    Ok(match to_geo(&g.geom) {
-        geo::Geometry::Point(_) | geo::Geometry::Polygon(_) | geo::Geometry::MultiPolygon(_) => 0.0,
-        other => Euclidean.length(&other),
-    })
+    Ok(planar_length(&g.geom))
+}
+
+/// Sum of the planar segment lengths of the linear parts of `g`.
+///
+/// Defined here rather than delegated to `geo`, whose length traits changed
+/// shape in 0.32 (`LengthMeasurable`/`LineMeasure`) and are not implemented for
+/// the `Geometry` enum. The definition is the OGC one and is what PostGIS does
+/// for `ST_Length`: linear inputs measure their full length, polygonal inputs
+/// measure 0 (their perimeter is `ST_Perimeter`), collections measure the sum of
+/// their members.
+fn planar_length(g: &Geometry) -> f64 {
+    fn seg(a: &geon_core::Coord, b: &geon_core::Coord) -> f64 {
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        dx.hypot(dy)
+    }
+    fn ring_len(r: &[geon_core::Coord]) -> f64 {
+        r.windows(2).map(|w| seg(&w[0], &w[1])).sum()
+    }
+    match g {
+        Geometry::Point(_) | Geometry::MultiPoint(_) => 0.0,
+        Geometry::Polygon(_) | Geometry::MultiPolygon(_) => 0.0,
+        Geometry::LineString(pts) => ring_len(pts),
+        Geometry::MultiLineString(lines) => lines.iter().map(|l| ring_len(l)).sum(),
+        Geometry::GeometryCollection(parts) => parts.iter().map(planar_length).sum(),
+    }
 }
 
 /// Planar minimum distance between two geometries.

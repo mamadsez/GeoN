@@ -1,70 +1,120 @@
-error: rustc 1.85.0 is not supported by the following packages:
-  arrow@60.2.0 requires rustc 1.88
-  arrow-arith@60.2.0 requires rustc 1.88
-  arrow-array@60.2.0 requires rustc 1.88
-  arrow-buffer@60.2.0 requires rustc 1.88
-  arrow-cast@60.2.0 requires rustc 1.88
-  arrow-cmp@60.2.0 requires rustc 1.88
-  arrow-csv@60.2.0 requires rustc 1.88
-  arrow-data@60.2.0 requires rustc 1.88
-  arrow-ipc@60.2.0 requires rustc 1.88
-  arrow-json@60.2.0 requires rustc 1.88
-  arrow-ord@60.2.0 requires rustc 1.88
-  arrow-row@60.2.0 requires rustc 1.88
-  arrow-schema@60.2.0 requires rustc 1.88
-  arrow-select@60.2.0 requires rustc 1.88
-  arrow-string@60.2.0 requires rustc 1.88
-  atoi@3.1.1 requires rustc 1.86.0
-  comfy-table@8.0.1 requires rustc 1.88
-  datafusion@56.0.0 requires rustc 1.95.0
-  datafusion-catalog@56.0.0 requires rustc 1.95.0
-  datafusion-catalog-listing@56.0.0 requires rustc 1.95.0
-  datafusion-common@56.0.0 requires rustc 1.95.0
-  datafusion-common-runtime@56.0.0 requires rustc 1.95.0
-  datafusion-datasource@56.0.0 requires rustc 1.95.0
-  datafusion-datasource-arrow@56.0.0 requires rustc 1.95.0
-  datafusion-datasource-csv@56.0.0 requires rustc 1.95.0
-  datafusion-datasource-json@56.0.0 requires rustc 1.95.0
-  datafusion-datasource-parquet@56.0.0 requires rustc 1.95.0
-  datafusion-doc@56.0.0 requires rustc 1.95.0
-  datafusion-doc@56.0.0 requires rustc 1.95.0
-  datafusion-execution@56.0.0 requires rustc 1.95.0
-  datafusion-expr@56.0.0 requires rustc 1.95.0
-  datafusion-expr-common@56.0.0 requires rustc 1.95.0
-  datafusion-functions@56.0.0 requires rustc 1.95.0
-  datafusion-functions-aggregate@56.0.0 requires rustc 1.95.0
-  datafusion-functions-aggregate-common@56.0.0 requires rustc 1.95.0
-  datafusion-functions-nested@56.0.0 requires rustc 1.95.0
-  datafusion-functions-table@56.0.0 requires rustc 1.95.0
-  datafusion-functions-window@56.0.0 requires rustc 1.95.0
-  datafusion-functions-window-common@56.0.0 requires rustc 1.95.0
-  datafusion-macros@56.0.0 requires rustc 1.95.0
-  datafusion-optimizer@56.0.0 requires rustc 1.95.0
-  datafusion-physical-expr@56.0.0 requires rustc 1.95.0
-  datafusion-physical-expr-adapter@56.0.0 requires rustc 1.95.0
-  datafusion-physical-expr-common@56.0.0 requires rustc 1.95.0
-  datafusion-physical-optimizer@56.0.0 requires rustc 1.95.0
-  datafusion-physical-plan@56.0.0 requires rustc 1.95.0
-  datafusion-session@56.0.0 requires rustc 1.95.0
-  datafusion-sql@56.0.0 requires rustc 1.95.0
-  icu_collections@2.4.0 requires rustc 1.88
-  icu_locale_core@2.4.0 requires rustc 1.88
-  icu_normalizer@2.4.0 requires rustc 1.88
-  icu_normalizer_data@2.4.0 requires rustc 1.88
-  icu_normalizer_data@2.4.0 requires rustc 1.88
-  icu_normalizer_data@2.4.0 requires rustc 1.88
-  icu_properties@2.4.0 requires rustc 1.88
-  icu_properties_data@2.4.0 requires rustc 1.88
-  icu_properties_data@2.4.0 requires rustc 1.88
-  icu_properties_data@2.4.0 requires rustc 1.88
-  icu_provider@2.4.0 requires rustc 1.88
-  idna_adapter@1.2.2 requires rustc 1.86
-  lock_api@0.5.0 requires rustc 1.95
-  parking_lot@0.13.0 requires rustc 1.95
-  parking_lot_core@0.10.0 requires rustc 1.95
-  parquet@60.2.0 requires rustc 1.88
-  uuid@1.29.3 requires rustc 1.89.0
-Either upgrade rustc or select compatible dependency versions with
-`cargo update <name>@<current-ver> --precise <compatible-ver>`
-where `<compatible-ver>` is the latest version supporting rustc 1.85.0
+    Checking i_key_sort v0.6.0
+    Checking i_overlay v4.0.7
+    Checking geo-types v0.7.21
+    Checking rand v0.8.8
+    Checking datafusion-sql v56.0.0
+    Checking datafusion-session v56.0.0
+    Checking datafusion-datasource v56.0.0
+    Checking datafusion-pruning v56.0.0
+    Checking datafusion-catalog v56.0.0
+    Checking datafusion-datasource-parquet v56.0.0
+    Checking datafusion-catalog-listing v56.0.0
+    Checking datafusion-functions-table v56.0.0
+    Checking datafusion-physical-optimizer v56.0.0
+    Checking datafusion-datasource-arrow v56.0.0
+    Checking datafusion-datasource-csv v56.0.0
+    Checking datafusion-datasource-json v56.0.0
+    Checking datafusion-optimizer v56.0.0
+    Checking geographiclib-rs v0.2.7
+    Checking sif-itree v0.4.1
+    Checking robust v1.2.0
+    Checking float_next_after v1.0.0
+    Checking geo v0.32.0
+    Checking datafusion v56.0.0
+    Checking geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
+error[E0432]: unresolved import `geon_core::decode_wkb_with_srid`
+  --> crates/geon-formats/src/parquet_file.rs:21:17
+   |
+21 | use geon_core::{decode_wkb_with_srid, GeoNError, Geometry, GeometryValue, Result, Srid};
+   |                 ^^^^^^^^^^^^^^^^^^^^ no `decode_wkb_with_srid` in the root
 
+error[E0425]: cannot find value `encode_wkb` in crate `geon_core`
+   --> crates/geon-formats/src/geojson.rs:156:57
+    |
+156 |             .map(|f| f.geometry.as_ref().map(geon_core::encode_wkb))
+    |                                                         ^^^^^^^^^^ not found in `geon_core`
+
+warning: unused import: `ArrayRef`
+  --> crates/geon-formats/src/parquet_file.rs:19:26
+   |
+19 | use arrow_array::{Array, ArrayRef, RecordBatch};
+   |                          ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `Geometry`
+  --> crates/geon-formats/src/parquet_file.rs:21:50
+   |
+21 | use geon_core::{decode_wkb_with_srid, GeoNError, Geometry, GeometryValue, Result, Srid};
+   |                                                  ^^^^^^^^
+
+error[E0599]: `&RowGroupMetaData` is not an iterator
+   --> crates/geon-formats/src/parquet_file.rs:122:14
+    |
+120 |         self.metadata
+121 |             .row_group(rg)
+122 |             .map(|g| g.num_rows())
+    |              ^^^ `&RowGroupMetaData` is not an iterator
+    |
+   ::: /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/parquet-60.2.0/src/file/metadata/mod.rs:708:1
+    |
+708 | pub struct RowGroupMetaData {
+    | --------------------------- doesn't satisfy `RowGroupMetaData: Iterator`
+    |
+    = note: the following trait bounds were not satisfied:
+            `&RowGroupMetaData: Iterator`
+            which is required by `&mut &RowGroupMetaData: Iterator`
+            `RowGroupMetaData: Iterator`
+            which is required by `&mut RowGroupMetaData: Iterator`
+
+error[E0277]: `?` couldn't convert the error to `GeoNError`
+   --> crates/geon-formats/src/parquet_file.rs:133:69
+    |
+133 |         let builder = ParquetRecordBatchReaderBuilder::try_new(file)?;
+    |                       ----------------------------------------------^ the trait `From<parquet::errors::ParquetError>` is not implemented for `GeoNError`
+    |                       |
+    |                       this can't be annotated with `?` because it has type `Result<_, parquet::errors::ParquetError>`
+    |
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: the trait `From<parquet::errors::ParquetError>` is not implemented for `GeoNError`
+      but trait `From<std::io::Error>` is implemented for it
+   --> crates/geon-core/src/error.rs:76:1
+    |
+ 76 | impl From<std::io::Error> for GeoNError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for that trait implementation, expected `std::io::Error`, found `parquet::errors::ParquetError`
+
+error[E0277]: `?` couldn't convert the error to `GeoNError`
+   --> crates/geon-formats/src/parquet_file.rs:143:69
+    |
+143 |         let builder = ParquetRecordBatchReaderBuilder::try_new(file)?;
+    |                       ----------------------------------------------^ the trait `From<parquet::errors::ParquetError>` is not implemented for `GeoNError`
+    |                       |
+    |                       this can't be annotated with `?` because it has type `Result<_, parquet::errors::ParquetError>`
+    |
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+help: the trait `From<parquet::errors::ParquetError>` is not implemented for `GeoNError`
+      but trait `From<std::io::Error>` is implemented for it
+   --> crates/geon-core/src/error.rs:76:1
+    |
+ 76 | impl From<std::io::Error> for GeoNError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for that trait implementation, expected `std::io::Error`, found `parquet::errors::ParquetError`
+
+error[E0277]: can't compare `std::string::String` with `&std::string::String`
+   --> crates/geon-formats/src/parquet_file.rs:313:71
+    |
+313 |             if let Some(gc) = geometry_columns.iter().find(|g| g.name == f.name()) {
+    |                                                                       ^^ no implementation for `std::string::String == &std::string::String`
+    |
+    = help: the trait `PartialEq<&std::string::String>` is not implemented for `std::string::String`
+help: consider dereferencing here
+    |
+313 |             if let Some(gc) = geometry_columns.iter().find(|g| g.name == *f.name()) {
+    |                                                                          +
+
+Some errors have detailed explanations: E0277, E0425, E0432, E0599.
+For more information about an error, try `rustc --explain E0277`.
+warning: `geon-formats` (lib) generated 2 warnings
+error: could not compile `geon-formats` (lib) due to 6 previous errors; 2 warnings emitted
+warning: build failed, waiting for other jobs to finish...

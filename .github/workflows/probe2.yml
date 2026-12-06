@@ -1,0 +1,25 @@
+name: probe2
+on: push
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref }}" }
+      - name: Clippy full
+        run: |
+          cargo clippy --locked --workspace --all-targets -- -D warnings > /tmp/clippy.log 2>&1 || true
+          tail -200 /tmp/clippy.log
+      - name: Test full
+        run: |
+          cargo test --locked --workspace --no-run > /tmp/testbuild.log 2>&1 || true
+          tail -150 /tmp/testbuild.log
+      - name: Commit
+        if: always()
+        run: |
+          mkdir -p ci-logs
+          cp /tmp/clippy.log /tmp/testbuild.log ci-logs/ 2>/dev/null || true
+          git config user.name geon-ci; git config user.email ci@geon.invalid
+          git add -A; git commit -m "ci: diagnostics [skip ci]" || echo none; git push || true

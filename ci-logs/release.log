@@ -272,11 +272,11 @@
       Adding zstd-safe v8.4.0
       Adding zstd-sys v2.2.0+zstd.1.6.0
    Compiling geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
-   Compiling geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
    Compiling geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
+   Compiling geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
    Compiling geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
    Compiling geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
-    Finished `release` profile [optimized] target(s) in 1m 27s
+    Finished `release` profile [optimized] target(s) in 1m 11s
 exit=0
 GeoN 0.1.0-dev (experimental — not for production data)
 sql dialect 0.1

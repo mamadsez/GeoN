@@ -1,37 +1,37 @@
    Compiling proc-macro2 v1.0.107
-   Compiling unicode-ident v1.0.27
    Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
    Compiling libm v0.2.16
    Compiling libc v0.2.191
    Compiling syn v3.0.10
-   Compiling autocfg v1.5.1
     Checking cfg-if v1.0.5
+   Compiling autocfg v1.5.1
    Compiling num-traits v0.2.19
    Compiling syn v2.0.119
     Checking memchr v2.8.4
    Compiling zerocopy v0.8.66
     Checking bytes v1.12.2
    Compiling serde_core v1.0.229
-    Checking once_cell v1.21.4
     Checking stable_deref_trait v1.2.1
+    Checking once_cell v1.21.4
     Checking itoa v1.0.19
-   Compiling zerocopy-derive v0.8.66
     Checking num-integer v0.1.47
+   Compiling zerocopy-derive v0.8.66
    Compiling synstructure v0.14.0
-   Compiling zmij v1.0.23
    Compiling getrandom v0.4.3
+   Compiling zmij v1.0.23
    Compiling serde_json v1.0.154
    Compiling zerofrom-derive v0.1.8
-    Checking allocator-api2 v0.2.22
-   Compiling version_check v0.9.5
-    Checking siphasher v1.0.4
     Checking equivalent v1.0.3
-    Checking iana-time-zone v0.1.65
+    Checking siphasher v1.0.4
     Checking foldhash v0.2.0
+   Compiling version_check v0.9.5
+    Checking iana-time-zone v0.1.65
+    Checking allocator-api2 v0.2.22
     Checking hashbrown v0.17.2
     Checking chrono v0.4.45
-    Checking phf_shared v0.12.1
    Compiling ahash v0.8.16
+    Checking phf_shared v0.12.1
     Checking zerofrom v0.1.8
    Compiling yoke-derive v0.8.4
     Checking half v2.7.1
@@ -48,23 +48,23 @@
     Checking zerovec v0.11.9
    Compiling displaydoc v0.2.7
    Compiling jobserver v0.1.35
-    Checking arrow-array v60.2.0
-   Compiling find-msvc-tools v0.1.17
    Compiling shlex v2.0.1
     Checking pin-project-lite v0.2.19
+   Compiling find-msvc-tools v0.1.17
    Compiling cc v1.13.0
-    Checking arrow-cmp v60.2.0
+    Checking arrow-array v60.2.0
     Checking tinystr v0.8.5
+    Checking utf_types v1.0.0
+    Checking arrow-cmp v60.2.0
+    Checking futures-sink v0.3.34
    Compiling pkg-config v0.3.34
     Checking litemap v0.8.3
     Checking futures-core v0.3.34
     Checking writeable v0.6.4
-    Checking utf_types v1.0.0
-    Checking futures-sink v0.3.34
     Checking icu_locale_core v2.4.0
-    Checking utf8_iter v1.1.0
    Compiling zstd-sys v2.2.0+zstd.1.6.0
     Checking arrow-select v60.2.0
+    Checking utf8_iter v1.1.0
     Checking zerotrie v0.2.5
     Checking potential_utf v0.1.6
    Compiling icu_normalizer_data v2.4.0
@@ -72,19 +72,19 @@
    Compiling icu_properties_data v2.4.0
     Checking icu_collections v2.4.0
     Checking icu_provider v2.4.0
-    Checking lexical-util v1.0.7
     Checking scopeguard v1.2.0
    Compiling semver v1.0.28
+    Checking lexical-util v1.0.7
    Compiling rustc_version v0.4.1
     Checking futures-channel v0.3.34
-   Compiling futures-macro v0.3.34
    Compiling tokio-macros v2.7.2
-    Checking futures-task v0.3.34
+   Compiling futures-macro v0.3.34
    Compiling thiserror v2.0.21
    Compiling parking_lot_core v0.9.12
     Checking slab v0.4.12
    Compiling zstd-safe v8.4.0
     Checking futures-io v0.3.34
+    Checking futures-task v0.3.34
     Checking futures-util v0.3.34
     Checking tokio v1.54.1
     Checking icu_properties v2.4.0
@@ -95,35 +95,37 @@
    Compiling cfg_aliases v0.2.2
    Compiling nix v0.31.4
     Checking idna_adapter v1.2.2
-    Checking lock_api v0.4.14
     Checking lexical-parse-integer v1.0.6
     Checking lexical-write-integer v1.0.6
+    Checking lock_api v0.4.14
     Checking twox-hash v2.1.5
     Checking alloc-no-stdlib v3.0.0
     Checking percent-encoding v2.3.2
+    Checking lz4_flex v0.14.2
     Checking form_urlencoded v1.2.3
     Checking alloc-stdlib v0.3.0
-    Checking lz4_flex v0.14.2
     Checking lexical-write-float v1.0.6
     Checking lexical-parse-float v1.0.6
+    Checking zstd v0.14.5
     Checking idna v1.1.0
     Checking futures-executor v0.3.34
    Compiling tracing-attributes v0.1.31
     Checking tracing-core v0.1.36
     Checking aho-corasick v1.1.5
-    Checking ryu v1.0.23
-    Checking unicode-width v0.2.3
     Checking same-file v1.0.6
     Checking regex-syntax v0.8.12
     Checking either v1.19.0
    Compiling snap v1.1.2
-    Checking simdutf8 v0.1.5
     Checking unicode-segmentation v1.13.3
+    Checking simdutf8 v0.1.5
+    Checking ryu v1.0.23
+    Checking unicode-width v0.2.3
     Checking comfy-table v8.0.1
     Checking itertools v0.15.0
     Checking regex-automata v0.4.19
     Checking walkdir v2.5.1
     Checking tracing v0.1.44
+    Checking arrow-ipc v60.2.0
     Checking futures v0.3.34
     Checking url v2.5.9
     Checking lexical-core v1.0.6
@@ -131,12 +133,10 @@
     Checking parking_lot v0.12.5
     Checking arrow-ord v60.2.0
     Checking http v1.6.0
-    Checking zstd v0.14.5
-    Checking arrow-ipc v60.2.0
    Compiling async-trait v0.1.92
     Checking atoi v3.1.1
-    Checking zlib-rs v0.6.9
     Checking humantime v2.4.0
+    Checking zlib-rs v0.6.9
     Checking object_store v0.14.2
     Checking flate2 v1.1.11
     Checking arrow-cast v60.2.0
@@ -172,22 +172,22 @@
     Checking foldhash v0.1.5
     Checking hashbrown v0.15.5
     Checking rand_core v0.9.5
-    Checking linux-raw-sys v0.12.1
     Checking fixedbitset v0.5.9
-    Checking petgraph v0.8.3
+    Checking linux-raw-sys v0.12.1
     Checking datafusion-common v56.0.0
+    Checking petgraph v0.8.3
     Checking rand_chacha v0.9.0
     Checking tokio-util v0.7.20
+    Checking fastrand v2.5.0
     Checking hashbrown v0.14.5
     Checking datafusion-expr-common v56.0.0
-    Checking fastrand v2.5.0
-    Checking tempfile v3.27.0
-   Compiling datafusion-macros v56.0.0
-    Checking datafusion-physical-expr-common v56.0.0
     Checking dashmap v6.2.1
+    Checking tempfile v3.27.0
+    Checking datafusion-physical-expr-common v56.0.0
+   Compiling datafusion-macros v56.0.0
     Checking rand v0.9.5
-    Checking datafusion-functions-window-common v56.0.0
     Checking datafusion-functions-aggregate-common v56.0.0
+    Checking datafusion-functions-window-common v56.0.0
     Checking hex v0.4.3
     Checking datafusion-common-runtime v56.0.0
     Checking glob v0.3.4
@@ -206,16 +206,16 @@
     Checking datafusion-functions v56.0.0
     Checking datafusion-functions-aggregate v56.0.0
     Checking datafusion-functions-window v56.0.0
+    Checking i_shape v1.14.0
     Checking datafusion-physical-plan v56.0.0
     Checking datafusion-physical-expr-adapter v56.0.0
     Checking datafusion-functions-nested v56.0.0
-    Checking i_shape v1.14.0
     Checking rstar v0.12.2
     Checking rand_chacha v0.3.1
     Checking tokio-stream v0.1.19
     Checking approx v0.5.1
-    Checking i_key_sort v0.6.0
     Checking i_tree v0.16.0
+    Checking i_key_sort v0.6.0
     Checking i_overlay v4.0.7
     Checking geo-types v0.7.21
     Checking rand v0.8.8
@@ -224,79 +224,23 @@
     Checking datafusion-session v56.0.0
     Checking datafusion-datasource v56.0.0
     Checking geographiclib-rs v0.2.7
-    Checking sif-itree v0.4.1
     Checking robust v1.2.0
-    Checking datafusion-pruning v56.0.0
+    Checking float_next_after v1.0.0
+    Checking sif-itree v0.4.1
+    Checking geo v0.32.0
     Checking datafusion-catalog v56.0.0
+    Checking datafusion-pruning v56.0.0
     Checking datafusion-physical-optimizer v56.0.0
+    Checking datafusion-datasource-parquet v56.0.0
     Checking datafusion-catalog-listing v56.0.0
     Checking datafusion-functions-table v56.0.0
-    Checking datafusion-datasource-parquet v56.0.0
     Checking datafusion-datasource-arrow v56.0.0
     Checking datafusion-datasource-csv v56.0.0
     Checking datafusion-datasource-json v56.0.0
-    Checking float_next_after v1.0.0
-    Checking geo v0.32.0
-    Checking datafusion v56.0.0
     Checking geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
+    Checking datafusion v56.0.0
     Checking geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
     Checking geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
-error: unused import: `int_cell`
-   --> crates/geon-engine/src/format.rs:190:5
-    |
-190 | use int_cell;
-    |     ^^^^^^^^
-    |
-    = note: `-D unused-imports` implied by `-D warnings`
-    = help: to override `-D warnings` add `#[allow(unused_imports)]`
-
-error: useless use of `format!`
-   --> crates/geon-engine/src/engine.rs:135:53
-    |
-135 |             .map_err(|e| GeoNError::InvalidArgument(format!("{}", root_cause(&e))))?;
-    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `.to_string()`: `root_cause(&e).to_string()`
-    |
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_format
-    = note: `-D clippy::useless-format` implied by `-D warnings`
-    = help: to override `-D warnings` add `#[allow(clippy::useless_format)]`
-
-error: useless use of `format!`
-   --> crates/geon-engine/src/engine.rs:139:53
-    |
-139 |             .map_err(|e| GeoNError::InvalidArgument(format!("{}", root_cause(&e))))?;
-    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `.to_string()`: `root_cause(&e).to_string()`
-    |
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_format
-
-error: useless use of `format!`
-   --> crates/geon-engine/src/engine.rs:153:53
-    |
-153 |             .map_err(|e| GeoNError::InvalidArgument(format!("{}", root_cause(&e))))?;
-    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `.to_string()`: `root_cause(&e).to_string()`
-    |
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_format
-
-error: useless use of `format!`
-   --> crates/geon-engine/src/engine.rs:157:53
-    |
-157 |             .map_err(|e| GeoNError::InvalidArgument(format!("{}", root_cause(&e))))?;
-    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `.to_string()`: `root_cause(&e).to_string()`
-    |
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#useless_format
-
-error: this match could be replaced by its body itself
-  --> crates/geon-engine/src/tables.rs:74:54
-   |
-74 |                   return Err(GeoNError::NotImplemented(match func {
-   |  ______________________________________________________^
-75 | |                     _ => "this table function",
-76 | |                 }))
-   | |_________________^ help: consider using the match body instead: `"this table function"`
-   |
-   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#match_single_binding
-   = note: `-D clippy::match-single-binding` implied by `-D warnings`
-   = help: to override `-D warnings` add `#[allow(clippy::match_single_binding)]`
-
-error: could not compile `geon-engine` (lib) due to 6 previous errors
-warning: build failed, waiting for other jobs to finish...
-error: could not compile `geon-engine` (lib test) due to 6 previous errors
+    Checking geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 48s
+exit=0

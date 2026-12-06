@@ -1,0 +1,28 @@
+name: probe
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref }}" }
+      - name: Build kernel
+        run: |
+          cargo build -p geon-core --locked 2>&1 | tail -40 > /tmp/kernel.log || true
+          cat /tmp/kernel.log
+      - name: Cargo metadata
+        run: |
+          cargo metadata --no-deps --format-version 1 > /tmp/meta.json 2>&1 || true
+      - name: Save logs
+        if: always()
+        run: |
+          mkdir -p ci-logs
+          cp /tmp/kernel.log ci-logs/ 2>/dev/null || echo "no kernel log" > ci-logs/kernel.log
+          cp /tmp/meta.json ci-logs/ 2>/dev/null || true
+          git config user.name geon-ci
+          git config user.email ci@geon.invalid
+          git add -A ci-logs
+          git commit -m "ci: probe logs [skip ci]" || true
+          git push || true

@@ -5,4 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: rustc --version && cargo --version
+      - name: Print versions
+        run: |
+          rustc --version
+          cargo --version
+          echo "RUSTC_VERSION_JSON=$(rustc --version)" >> $GITHUB_OUTPUT
+        id: v
+      - name: Print again
+        run: rustc --version --verbose

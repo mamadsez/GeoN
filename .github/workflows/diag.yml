@@ -1,0 +1,28 @@
+name: diag
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kernel
+        run: |
+          { cargo build --locked -p geon-core
+            cargo test --locked -p geon-core --lib
+          } > /tmp/kernel.log 2>&1 || true
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings > /tmp/clippy.log 2>&1 || true
+      - name: Tests
+        run: cargo test --locked --workspace --no-run > /tmp/tests.log 2>&1 || true
+      - name: Release
+        run: cargo build --locked --release -p geon-cli > /tmp/release.log 2>&1 || true
+      - name: Commit
+        if: always()
+        run: |
+          mkdir -p ci-logs
+          for f in kernel clippy tests release; do cp /tmp/$f.log ci-logs/$f.log 2>/dev/null || true; done
+          git config user.name geon-ci; git config user.email ci@geon.invalid
+          git add -A ci-logs; git commit -m "ci: diag [skip ci]" || echo none
+          git push || true

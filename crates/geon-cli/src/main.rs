@@ -132,7 +132,7 @@ async fn main() -> ExitCode {
     };
 
     if let Some(sql) = args.sql {
-        return run_one(&mut session, &sql, args.format);
+        return run_one(&mut session, &sql, args.format).await;
     }
 
     if let Some(path) = args.file {
@@ -148,7 +148,7 @@ async fn main() -> ExitCode {
             if stmt.trim().is_empty() {
                 continue;
             }
-            if run_one(&mut session, &stmt, args.format) != ExitCode::SUCCESS {
+            if run_one(&mut session, &stmt, args.format).await != ExitCode::SUCCESS {
                 failed = true;
                 break;
             }
@@ -160,12 +160,11 @@ async fn main() -> ExitCode {
         };
     }
 
-    repl(&mut session, args.format, args.quiet)
+    repl(&mut session, args.format, args.quiet).await
 }
 
-fn run_one(session: &mut Session, sql: &str, fmt: OutputFormat) -> ExitCode {
-    let rt = execute(session, sql);
-    match rt {
+async fn run_one(session: &mut Session, sql: &str, fmt: OutputFormat) -> ExitCode {
+    match execute(session, sql).await {
         Ok(out) => {
             match out.render(fmt) {
                 Ok(s) => print!("{s}"),
@@ -185,18 +184,19 @@ fn run_one(session: &mut Session, sql: &str, fmt: OutputFormat) -> ExitCode {
 }
 
 /// Executes a statement, materializing any `read_*` table functions first.
-fn execute(session: &mut Session, sql: &str) -> Result<QueryOutput, geon_core::GeoNError> {
-    let rt = tokio::runtime::Handle::current();
-    rt.block_on(async {
-        if tables::needs_materialization(sql) {
-            let ctx = session.context().clone();
-            tables::materialize_table_functions(&ctx, sql).await?;
-        }
-        session.execute(sql).await
-    })
+///
+/// This is deliberately `async` and awaited from `main`: calling
+/// `Handle::block_on` from inside the `#[tokio::main]` runtime would panic
+/// ("Cannot block the current thread from within a runtime").
+async fn execute(session: &mut Session, sql: &str) -> Result<QueryOutput, geon_core::GeoNError> {
+    if tables::needs_materialization(sql) {
+        let ctx = session.context().clone();
+        tables::materialize_table_functions(&ctx, sql).await?;
+    }
+    session.execute(sql).await
 }
 
-fn repl(session: &mut Session, fmt: OutputFormat, quiet: bool) -> ExitCode {
+async fn repl(session: &mut Session, fmt: OutputFormat, quiet: bool) -> ExitCode {
     if !quiet {
         println!(
             "{PRODUCT_NAME} {BUILD_VERSION} — {MATURITY}\n\

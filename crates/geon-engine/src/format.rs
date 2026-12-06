@@ -151,6 +151,22 @@ fn truncate(s: &str, w: usize) -> String {
     }
 }
 
+/// Renders one integer cell of a known Arrow primitive type.
+///
+/// A macro rather than a generic fn: Arrow's primitive arrays have no common
+/// trait that exposes `value(i)` in the public API, so the downcast has to be
+/// written out per type. A wrong downcast is a programming error, not user data,
+/// but it still must not panic the process — it renders as `<type mismatch>`.
+macro_rules! int_cell {
+    ($a:expr, $r:expr, $ty:ty) => {
+        $a.as_any()
+            .downcast_ref::<$ty>()
+            .map(|x| x.value($r).to_string())
+            .unwrap_or_else(|| String::from("<type mismatch>"))
+    };
+}
+use int_cell;
+
 fn cell_to_string(a: &dyn Array, r: usize) -> String {
     if a.is_null(r) {
         return "NULL".to_string();
@@ -161,14 +177,14 @@ fn cell_to_string(a: &dyn Array, r: usize) -> String {
             .downcast_ref::<arrow_array::BooleanArray>()
             .map(|x| x.value(r).to_string())
             .unwrap_or_default(),
-        DataType::Int8 => int_cell::<arrow_array::Int8Array>(a, r),
-        DataType::Int16 => int_cell::<arrow_array::Int16Array>(a, r),
-        DataType::Int32 => int_cell::<arrow_array::Int32Array>(a, r),
-        DataType::Int64 => int_cell::<arrow_array::Int64Array>(a, r),
-        DataType::UInt8 => int_cell::<arrow_array::UInt8Array>(a, r),
-        DataType::UInt16 => int_cell::<arrow_array::UInt16Array>(a, r),
-        DataType::UInt32 => int_cell::<arrow_array::UInt32Array>(a, r),
-        DataType::UInt64 => int_cell::<arrow_array::UInt64Array>(a, r),
+        DataType::Int8 => int_cell!(a, r, arrow_array::Int8Array),
+        DataType::Int16 => int_cell!(a, r, arrow_array::Int16Array),
+        DataType::Int32 => int_cell!(a, r, arrow_array::Int32Array),
+        DataType::Int64 => int_cell!(a, r, arrow_array::Int64Array),
+        DataType::UInt8 => int_cell!(a, r, arrow_array::UInt8Array),
+        DataType::UInt16 => int_cell!(a, r, arrow_array::UInt16Array),
+        DataType::UInt32 => int_cell!(a, r, arrow_array::UInt32Array),
+        DataType::UInt64 => int_cell!(a, r, arrow_array::UInt64Array),
         DataType::Float32 => a
             .as_any()
             .downcast_ref::<arrow_array::Float32Array>()
@@ -193,18 +209,6 @@ fn cell_to_string(a: &dyn Array, r: usize) -> String {
     }
 }
 
-fn int_cell<T: arrow_array::PrimitiveArrayOps>(a: &dyn Array, r: usize) -> String
-where
-    T: 'static,
-{
-    // Safe fallback: render via Debug of the typed value when the downcast works.
-    if let Some(x) = a.as_any().downcast_ref::<T>() {
-        let _ = x;
-    }
-    // Generic primitive rendering is handled by the concrete match arms above;
-    // this function exists only for the macro branches that need a value.
-    String::from("?")
-}
 
 fn fmt_f64(v: f64) -> String {
     if v == v.trunc() && v.abs() < 1e15 {

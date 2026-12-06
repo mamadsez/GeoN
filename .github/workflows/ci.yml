@@ -1,9 +1,20 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: write
 jobs:
-  toolchain-check:
+  probe:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          echo "RUSTC: $(rustc --version)"
-          echo "CARGO: $(cargo --version)"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Write result back
+        run: |
+          mkdir -p benchmarks/results
+          echo "{\"rustc\": \"$(rustc --version)\", \"cargo\": \"$(cargo --version)\", \"runner\": \"$RUNNER_OS $$(nproc)cpu\"}" > benchmarks/results/_probe.json
+          git config user.name "geon-ci"
+          git config user.email "ci@geon.local"
+          git add benchmarks/results/_probe.json
+          git commit -m "ci: probe writeback [skip ci]" || echo "nothing to commit"
+          git push

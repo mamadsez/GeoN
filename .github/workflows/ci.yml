@@ -78,7 +78,15 @@ jobs:
       - name: Check licenses, advisories and bans
         # Every dependency must be on the ADR-0003 allowlist; GEOS bindings are
         # banned outright because they are LGPL-2.1 (ADR-0007).
-        run: cargo deny --all-features check licenses advisories bans sources
+        run: |
+          cargo deny --all-features check licenses advisories bans sources \
+            2>&1 | tee /tmp/deny.log
+      - name: Upload license report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: license-report
+          path: /tmp/deny.log
 
   build-release:
     name: release build

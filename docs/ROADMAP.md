@@ -1,6 +1,6 @@
 # GeoN — Roadmap
 
-> Status: **Phase 0 complete, Phase 1 prototype landed.** Last updated 2026-12-06.
+> Status: **Phase 0 complete; Phase 1 prototype verified end to end** (all CI jobs green, 166 tests, 11/11 Shapely cross-checks). Last updated 2026-12-06.
 > This document tracks *what is planned*; `PROJECT_MASTER.md` §E tracks *what exists*.
 
 ## Phase overview
@@ -48,20 +48,31 @@ proving it.
 
 | Item | Status | Notes |
 |---|---|---|
-| Rust workspace + CI | ✅ | fmt, clippy, test, bench-smoke |
-| Arrow + DataFusion integration | ✅ | DataFusion 56 / Arrow 60 |
-| Parquet / GeoParquet read | ✅ | geo metadata + WKB decode |
-| Spatial types + SRID | ✅ | WKB/WKT, bbox |
-| Spatial functions | ✅ | 11 `ST_*` functions |
-| Spatial filtering | ✅ | predicate pushdown via bbox column where present |
-| Spatial index | ⚠️ PARTIAL | bbox statistics only; STRtree deferred to T-102 |
-| SQL interface | ✅ | DataFusion SQL + GeoN UDFs |
-| CLI | ✅ | REPL + batch + json/csv/table output |
-| Benchmark framework | ✅ | micro + end-to-end harness |
+| Rust workspace + CI | ✅ | kernel, fmt, clippy, test, release, e2e, licenses, write-back — all green |
+| Arrow + DataFusion integration | ✅ | DataFusion 56.0 / Arrow + Parquet 60.2 |
+| Parquet / GeoParquet read | ✅ | geo metadata (1.0/1.1), WKB decode, three-state CRS |
+| GeoJSON read | ✅ | FeatureCollection / Feature / bare geometry |
+| Spatial types + SRID | ✅ | dependency-free WKB **and** strict WKT codecs; SRID mismatch is an error |
+| Spatial functions | ✅ | **22** `ST_*` functions (6 predicates, 4 measures, 4 bbox accessors, 8 constructors/converters) |
+| Spatial filtering | ⚠️ PARTIAL | per-row predicate evaluation; Parquet bbox statistics not yet pushed down |
+| Spatial index | ⚠️ PARTIAL | STRtree implemented and benchmarked in `geon-core` (2036× over brute force) but **not wired into planning** |
+| SQL interface | ✅ | DataFusion SQL + GeoN UDFs, `SET`/`SHOW execution_mode`, `EXPLAIN` |
+| CLI | ✅ | REPL + `--sql` + `--file` + json/csv/table output + exit codes |
+| Table functions | ✅ | `read_geoparquet(...)`, `read_geojson(...)` as real DataFusion UDTFs |
+| Correctness gate | ✅ | 11 Shapely cross-checks on 20 000 points in CI |
+| Benchmark framework | ✅ | Criterion kernel benches + per-commit results in `benchmarks/results/` |
+| Dependency license audit | ✅ | `cargo deny` on every push; report committed to `docs/reports/` |
 
-**Explicitly deferred from Phase 1 (tracked as tasks, not silently dropped):**
-T-101 bbox pre-filter/cache, T-102 STRtree, T-103 GeoArrow arrays, T-104 property
-tests, T-105 comparative benchmark.
+**Verified by the Phase 1 exit criterion:** the `end-to-end GeoParquet` job builds
+the release binary, generates a GeoParquet fixture, queries it through SQL, and
+compares every answer with Shapely. That is the "user can do it on Ubuntu" proof,
+automated.
+
+**Explicitly deferred from Phase 1 (tracked, not silently dropped):**
+T-101 bbox pre-filter + geometry cache, T-102 STRtree in the planner, T-103
+GeoArrow execution arrays, T-104 property-based geometry tests, T-105 comparative
+benchmark harness vs PostGIS/DuckDB, T-106 streaming Parquet scans (replacing the
+read-whole-file-into-memory table functions).
 
 ---
 

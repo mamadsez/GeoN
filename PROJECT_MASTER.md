@@ -489,12 +489,13 @@ when the first comparative run completes in CI.
 
 | ID | Task | Priority | Depends on | Acceptance criteria | Status |
 |---|---|---|---|---|---|
-| T-101 | Add bbox pre-filter + geometry cache to spatial UDFs (TD-1, TD-2) | P0 | — | 10M-point `ST_Intersects` scan ≥ 5× faster than r1 | TODO |
-| T-102 | Implement STRtree bulk spatial index over Arrow columns | P0 | T-101 | Indexed window query ≤ 1% of full scan time @ 10M rows | TODO |
-| T-103 | GeoArrow native point/polygon arrays (zero-copy) | P1 | T-102 | Read GeoParquet w/o WKB decode; parity on results | TODO |
+| T-101 | Add bbox pre-filter + decoded-geometry cache to spatial UDFs | P0 | — | 10M-point `ST_Intersects` scan ≥ 5× faster than r2 baseline | TODO |
+| T-102 | Wire the existing `geon-core` STRtree into the scan path | P0 | T-101 | Indexed window query ≤ 1% of full-scan time @ 10M rows. **Note:** the index itself exists and is benchmarked (2036× over brute force); what is missing is the planner/executor integration | TODO |
+| T-103 | GeoArrow native point/polygon arrays (zero-copy) | P1 | T-102 | Read GeoParquet without a WKB decode; identical results | TODO |
 | T-104 | Property-based tests for WKB/WKT round-trip | P1 | — | `proptest` suite in CI, 10k cases | TODO |
-| T-105 | Comparative benchmark vs PostGIS + DuckDB in CI | P0 | — | Reproducible report committed with versions/hardware | TODO |
-| T-106 | `CREATE TABLE ... (geom GEOMETRY(...))` into GeoN catalog | P2 | Phase 2 start | DDL persisted, survives restart | TODO |
+| T-105 | Comparative benchmark vs PostGIS + DuckDB in CI | P0 | — | Reproducible report with versions and hardware, including results where GeoN loses | TODO |
+| T-106 | Streaming `TableProvider` for `read_geoparquet` | P1 | T-102 | Files larger than RAM are queryable; projection and row-group pruning | TODO |
+| T-107 | `CREATE TABLE ... (geom GEOMETRY(...))` into GeoN catalog | P2 | Phase 2 start | DDL persisted, survives restart | TODO |
 | T-201 | WAL + page format + crash-recovery harness | P0 (Phase 2) | Phase 1 exit | 10k randomized crash points, zero loss | TODO |
 | T-202 | MVCC visibility + snapshot manager | P0 (Phase 2) | T-201 | Concurrent snapshot tests pass | TODO |
 

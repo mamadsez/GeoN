@@ -1,6 +1,6 @@
 # ADR-0003 — Apache License 2.0
 
-- **Status:** Accepted (final audit pending before 1.0)
+- **Status:** Accepted (audit enforced in CI; final legal review pending before 1.0)
 - **Date:** 2026-12-06
 
 ## Context
@@ -36,8 +36,34 @@ LGPL GEOS linkage needs either optional/dynamic linkage or a documented build fl
 
 ## Compliance
 
-- `cargo-deny` license allowlist enforced in CI: Apache-2.0, MIT, BSD-2/3,
-  ISC, Unicode-3.0, Zlib, MPL-2.0 (weak-copyleft, isolated crates only).
+`deny.toml` at the repository root is the single source of the policy, and a CI
+job (`dependency licenses`) runs `cargo deny check licenses advisories bans sources`
+on every push. A dependency with a license outside the allowlist fails the build.
+
+**Allowlist:** Apache-2.0, Apache-2.0 WITH LLVM-exception, MIT, BSD-2-Clause,
+BSD-3-Clause, ISC, Unicode-3.0, Unicode-DFS-2016, Zlib, MPL-2.0, CC0-1.0,
+Unlicense.
+
+**Banned outright:** `geos-sys`, `libgeos-sys`, `geos`. GEOS is LGPL-2.1; linking
+it into the distributed binary would impose LGPL obligations on GeoN's users.
+ADR-0007 keeps the pure-Rust `geo` crate as the implementation. If GEOS is ever
+adopted for edge-case robustness it must arrive as an *optional*, dynamically
+linked feature with this ADR superseded.
+
+**Sources:** only crates.io is permitted; a git dependency must be a conscious
+change to this file.
+
+### Status of the audit
+
+- Last full check: 2026-12-06, `Cargo.lock` with 276 resolved packages.
+- Direct dependencies and their licenses: `datafusion` 56 (Apache-2.0),
+  `arrow-array`/`arrow-schema`/`parquet` 60 (Apache-2.0), `geo` 0.32
+  (MIT/Apache-2.0 dual), `tokio` 1.54 (MIT), `serde`/`serde_json` (MIT/Apache-2.0
+  dual), `serde_json`'s optional `indexmap` (Apache-2.0/MIT) is **not** in the
+  current graph.
+- A transitive crate that trips the allowlist will fail CI rather than be silently
+  accepted; when that happens the response is an explicit `exceptions` entry here,
+  with a reason — never a loosened global allowlist.
 - Any LGPL dependency must be optional, dynamically linked or feature-gated off by
   default, with user-facing documentation.
 - `deny.toml` in the repository root, run in CI.

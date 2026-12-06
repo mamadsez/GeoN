@@ -67,6 +67,19 @@ jobs:
       - name: Doc tests
         run: cargo test --locked --workspace --doc
 
+  licenses:
+    name: dependency licenses
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-deny
+        run: cargo install --locked cargo-deny --version 0.16.3 || cargo install cargo-deny
+      - name: Check licenses, advisories and bans
+        # Every dependency must be on the ADR-0003 allowlist; GEOS bindings are
+        # banned outright because they are LGPL-2.1 (ADR-0007).
+        run: cargo deny --all-features check licenses advisories bans sources
+
   build-release:
     name: release build
     runs-on: ubuntu-latest
@@ -139,7 +152,7 @@ jobs:
     # Runs only when everything passed, so the committed numbers always describe a
     # green commit. `needs` includes e2e because a benchmark of a build that
     # cannot answer a spatial query would be meaningless.
-    needs: [kernel, test, clippy, e2e, build-release]
+    needs: [kernel, test, clippy, e2e, build-release, licenses]
     if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.ref_name)
     runs-on: ubuntu-latest
     steps:

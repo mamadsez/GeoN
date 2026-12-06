@@ -117,11 +117,11 @@ pub fn area(g: &GeometryValue) -> Result<f64> {
 pub fn length(g: &GeometryValue) -> Result<f64> {
     use geo::Geometry as G;
     Ok(match to_geo(&g.geom) {
-        G::Line(l) => EuclideanLength::length(&l),
-        G::LineString(ls) => EuclideanLength::length(&ls),
-        G::MultiLineString(mls) => EuclideanLength::length(&mls),
-        G::Triangle(t) => EuclideanLength::length(&t),
-        G::Rect(r) => EuclideanLength::length(&r),
+        G::Line(l) => l.length(),
+        G::LineString(ls) => ls.length(),
+        G::MultiLineString(mls) => mls.length(),
+        G::Triangle(t) => t.length(),
+        G::Rect(r) => r.length(),
         _ => 0.0,
     })
 }
@@ -140,25 +140,25 @@ pub fn distance(a: &GeometryValue, b: &GeometryValue) -> Result<f64> {
 fn planar_distance(a: &geo::Geometry<f64>, b: &geo::Geometry<f64>) -> f64 {
     use geo::Geometry as G;
     match (a, b) {
-        (G::Point(x), G::Point(y)) => EuclideanDistance::distance(x, y),
-        (G::Point(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
-        (G::LineString(x), G::Point(y)) => EuclideanDistance::distance(x, y),
-        (G::Point(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
-        (G::Polygon(x), G::Point(y)) => EuclideanDistance::distance(x, y),
-        (G::LineString(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
-        (G::LineString(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
-        (G::Polygon(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
-        (G::Polygon(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
-        (G::Point(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
-        (G::MultiPoint(x), G::Point(y)) => EuclideanDistance::distance(x, y),
-        (G::Point(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
-        (G::MultiPolygon(x), G::Point(y)) => EuclideanDistance::distance(x, y),
-        (G::MultiPoint(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
-        (G::Polygon(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
-        (G::MultiPolygon(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
-        (G::Polygon(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
-        (G::MultiPoint(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
-        (G::MultiPolygon(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
+        (G::Point(x), G::Point(y)) => x.distance(y),
+        (G::Point(x), G::LineString(y)) => x.distance(y),
+        (G::LineString(x), G::Point(y)) => x.distance(y),
+        (G::Point(x), G::Polygon(y)) => x.distance(y),
+        (G::Polygon(x), G::Point(y)) => x.distance(y),
+        (G::LineString(x), G::LineString(y)) => x.distance(y),
+        (G::LineString(x), G::Polygon(y)) => x.distance(y),
+        (G::Polygon(x), G::LineString(y)) => x.distance(y),
+        (G::Polygon(x), G::Polygon(y)) => x.distance(y),
+        (G::Point(x), G::MultiPoint(y)) => x.distance(y),
+        (G::MultiPoint(x), G::Point(y)) => x.distance(y),
+        (G::Point(x), G::MultiPolygon(y)) => x.distance(y),
+        (G::MultiPolygon(x), G::Point(y)) => x.distance(y),
+        (G::MultiPoint(x), G::Polygon(y)) => x.distance(y),
+        (G::Polygon(x), G::MultiPoint(y)) => x.distance(y),
+        (G::MultiPolygon(x), G::Polygon(y)) => x.distance(y),
+        (G::Polygon(x), G::MultiPolygon(y)) => x.distance(y),
+        (G::MultiPoint(x), G::MultiPoint(y)) => x.distance(y),
+        (G::MultiPolygon(x), G::MultiPolygon(y)) => x.distance(y),
         // GeometryCollection and rect/triangle mixes: no direct impl in `geo`.
         // The bbox distance is an exact lower bound and ST_DWithin only needs a
         // bound to reject, so callers that can tolerate it use the bbox path.

@@ -190,9 +190,9 @@ impl GeoJsonTable {
                         .collect::<Vec<Option<String>>>(),
                 )),
                 other => {
-                    return Err(GeoNError::NotImplemented(match other {
-                        _ => "this GeoJSON property type",
-                    }))
+                    return Err(GeoNError::NotImplemented(format!(
+                        "GeoJSON property type {other:?} in Arrow conversion"
+                    )))
                 }
             };
             columns.push(col);

@@ -187,7 +187,7 @@ macro_rules! int_cell {
             .unwrap_or_else(|| String::from("<type mismatch>"))
     };
 }
-use int_cell;
+
 
 fn cell_to_string(a: &dyn Array, r: usize) -> String {
     if a.is_null(r) {

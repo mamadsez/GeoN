@@ -71,9 +71,9 @@ pub async fn materialize_table_functions(ctx: &SessionContext, sql: &str) -> Res
             "read_geoparquet" => register_geoparquet(ctx, &name, &path).await?,
             "read_geojson" => register_geojson(ctx, &name, &path).await?,
             _ => {
-                return Err(GeoNError::NotImplemented(match func {
-                    _ => "this table function",
-                }))
+                // find_file_functions only yields the two names above, so this
+                // arm exists to keep the match exhaustive if a third is added.
+                return Err(GeoNError::NotImplemented("this table function"));
             }
         }
         registered.push(name);

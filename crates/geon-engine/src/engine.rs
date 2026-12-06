@@ -132,11 +132,11 @@ impl Session {
             .ctx
             .sql(trimmed)
             .await
-            .map_err(|e| GeoNError::InvalidArgument(format!("{}", root_cause(&e))))?;
+            .map_err(|e| GeoNError::InvalidArgument(root_cause(&e).to_string()))?;
         let batches: Vec<RecordBatch> = df
             .collect()
             .await
-            .map_err(|e| GeoNError::InvalidArgument(format!("{}", root_cause(&e))))?;
+            .map_err(|e| GeoNError::InvalidArgument(root_cause(&e).to_string()))?;
         Ok(QueryOutput::Records(batches))
     }
 
@@ -150,11 +150,11 @@ impl Session {
             .ctx
             .sql(&explain_sql)
             .await
-            .map_err(|e| GeoNError::InvalidArgument(format!("{}", root_cause(&e))))?;
+            .map_err(|e| GeoNError::InvalidArgument(root_cause(&e).to_string()))?;
         let batches = df
             .collect()
             .await
-            .map_err(|e| GeoNError::InvalidArgument(format!("{}", root_cause(&e))))?;
+            .map_err(|e| GeoNError::InvalidArgument(root_cause(&e).to_string()))?;
         Ok(QueryOutput::Records(batches))
     }
 

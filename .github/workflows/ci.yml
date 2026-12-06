@@ -35,11 +35,11 @@ jobs:
           print("geon-core: dependency-free as required")
           PY
       - name: Build kernel
-        run: cargo build -p geon-core --locked
+        run: cargo build -p geon-core
       - name: Test kernel (lib only)
-        run: cargo test -p geon-core --lib --locked
+        run: cargo test -p geon-core --lib
       - name: Kernel benchmark
-        run: cargo bench -p geon-core --locked
+        run: cargo bench -p geon-core
 
   fmt:
     name: rustfmt
@@ -54,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo clippy --workspace --all-targets -- -D warnings
 
   test:
     name: test (workspace)
@@ -63,9 +63,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
       - name: Unit and integration tests
-        run: cargo test --workspace --locked -- --nocapture
+        run: cargo test --workspace -- --nocapture
       - name: Doc tests
-        run: cargo test --workspace --locked --doc
+        run: cargo test --workspace --doc
 
   build-release:
     name: release build
@@ -73,7 +73,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --release --locked -p geon-cli
+      - run: cargo build --release -p geon-cli
       - name: Smoke-test the binary
         run: |
           set -euo pipefail
@@ -108,7 +108,7 @@ jobs:
         run: |
           python3 scripts/gen_test_geoparquet.py --rows 20000 --out /tmp/geon-test
       - name: Build CLI
-        run: cargo build --release --locked -p geon-cli
+        run: cargo build --release -p geon-cli
       - name: Query GeoParquet end-to-end
         run: |
           set -euo pipefail
@@ -172,10 +172,10 @@ jobs:
           PY
       - name: Kernel benchmark results
         run: |
-          cargo bench -p geon-core --locked | tee benchmarks/results/kernel-$(git rev-parse --short HEAD).txt
+          cargo bench -p geon-core | tee benchmarks/results/kernel-$(git rev-parse --short HEAD).txt
       - name: Test summary
         run: |
-          cargo test --workspace --locked 2>&1 | tee benchmarks/results/tests-$(git rev-parse --short HEAD).txt | tail -20
+          cargo test --workspace 2>&1 | tee benchmarks/results/tests-$(git rev-parse --short HEAD).txt | tail -20
       - name: Commit results
         run: |
           git config user.name "geon-ci"

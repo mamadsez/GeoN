@@ -55,12 +55,12 @@ proving it.
 | Spatial types + SRID | ✅ | dependency-free WKB **and** strict WKT codecs; SRID mismatch is an error |
 | Spatial functions | ✅ | **22** `ST_*` functions (6 predicates, 4 measures, 4 bbox accessors, 8 constructors/converters) |
 | Spatial filtering | ⚠️ PARTIAL | per-row predicate evaluation; Parquet bbox statistics not yet pushed down |
-| Spatial index | ⚠️ PARTIAL | STRtree implemented and benchmarked in `geon-core` (2036× over brute force) but **not wired into planning** |
+| Spatial index | ⚠️ PARTIAL | STRtree implemented and benchmarked in `geon-core` (1582× over brute force at 1 M boxes) but **not wired into planning** |
 | SQL interface | ✅ | DataFusion SQL + GeoN UDFs, `SET`/`SHOW execution_mode`, `EXPLAIN` |
 | CLI | ✅ | REPL + `--sql` + `--file` + json/csv/table output + exit codes |
 | Table functions | ✅ | `read_geoparquet(...)`, `read_geojson(...)` as real DataFusion UDTFs |
 | Correctness gate | ✅ | 11 Shapely cross-checks on 20 000 points in CI |
-| Benchmark framework | ✅ | Criterion kernel benches + per-commit results in `benchmarks/results/` |
+| Benchmark framework | ✅ | hand-rolled `Instant` benches (no Criterion, per ADR-0009) + per-commit results in `benchmarks/results/` |
 | Dependency license audit | ✅ | `cargo deny` on every push; report committed to `docs/reports/` |
 
 **Verified by the Phase 1 exit criterion:** the `end-to-end GeoParquet` job builds

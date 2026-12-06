@@ -170,8 +170,8 @@ jobs:
               "versions": {
                   "rustc": sh("rustc --version"),
                   "cargo": sh("cargo --version"),
-                  "geon": sh("grep -m1 '^version' crates/geon-core/Cargo.toml"),
-                  "datafusion": sh("grep -m1 '^datafusion' Cargo.toml"),
+                  "geon": sh("grep -m1 '^version' Cargo.toml | head -1"),
+                  "datafusion": sh("grep -m1 '^datafusion' Cargo.toml | cut -d'#' -f1"),
                   "arrow": sh("grep -m1 '^arrow-array =' Cargo.toml"),
               },
               "commit": sh("git rev-parse HEAD"),

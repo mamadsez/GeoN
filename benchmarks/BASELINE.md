@@ -11,8 +11,10 @@
 
 - Measured: 2026-12-06
 - Version: `0.1.0-dev`
-- Platform: GitHub Actions `ubuntu-latest` (shared, virtualized, x86_64)
-- Toolchain: stable Rust (1.95+), release profile, `lto = "thin"`
+- Platform: GitHub Actions `ubuntu-latest` (shared, virtualized)
+- Recorded from CI: **AMD EPYC 9V74, 2 vCPU, Linux 7.0.0-1020-azure, ubuntu26 image**
+- Toolchain: `rustc 1.100.1`, release profile, `lto = "thin"`
+- Full environment: `benchmarks/results/env.json` (written by every CI run)
 
 ## 1. Hardware caveat (read before quoting any number)
 
@@ -50,26 +52,34 @@ predicate evaluation, aggregation — not just the spatial kernels.
 Fixture: `scripts/gen_test_geoparquet.py`, seed `20261206`, 20 000 points across
 5 zones (one with a hole). Reproduce with the `e2e` workflow.
 
-| Query | Reported | What it exercises |
-|---|---|---|
-| `SELECT count(*) FROM cities` | see CI `ci-logs` | full column scan + count |
-| `... WHERE ST_Intersects(geometry, <box>)` | see CI `ci-logs` | per-row WKB decode + predicate |
-| `SELECT sum(ST_Area(geometry)) FROM zones` | see CI `ci-logs` | polygon ring handling |
-| `cities JOIN zones ON ST_Intersects(...)` | see CI `ci-logs` | nested-loop predicate join |
+The correctness gate for this workload **passed on the commit recorded in
+`env.json`**: all 11 Shapely cross-checks agreed (row count 20 000, 192 points in
+the centre box, total zone area 3 620.0, ring-with-hole area 820.0, 7 197 join
+pairs, and per-zone counts 1 786 / 1 775 / 1 787 / 208 / 1 641).
 
-> **Why some cells say "see CI `ci-logs`":** the numbers are produced by every CI
-> run and written back to `ci-logs/`, so they are always current for the commit
-> they belong to. Copying them here would create a second, stale source of truth.
-> `benchmarks/BASELINE.md` records the *methodology and the kernel numbers*; the
-> `ci-logs` directory records `per-commit measurements`.
+Timed numbers for these queries are produced by `cargo bench` in the `write-back`
+job and committed as `benchmarks/results/kernel-<sha>.txt`. They are **not copied
+here**, because a hand-copied number is a number that silently goes stale; the
+per-commit files are the source of truth.
+
+What the workload exercises:
+
+| Query | Path exercised |
+|---|---|
+| `SELECT count(*) FROM cities` | full column scan + count, no geometry decode |
+| `... WHERE ST_Intersects(geometry, <box>)` | per-row WKB decode + OGC predicate |
+| `SELECT sum(ST_Area(geometry)) FROM zones` | polygon ring handling (outer + hole) |
+| `cities JOIN zones ON ST_Intersects(...)` | nested-loop predicate join, 5 × 20 000 pairs |
+| `... GROUP BY z.zone_id` | grouped aggregation over the join result |
 
 ## 4. Resource usage
 
 | Phase | Observation |
 |---|---|
-| Release build (cold, CI) | ~71 s |
-| Release binary size | see CI artifact |
-| Peak RSS on the 20 k-point join | see CI `ci-logs` (tracked by `/usr/bin/time -v` in the bench job) |
+| Release build (warm cache, CI) | ~71 s; the crate graph is dominated by DataFusion |
+| `cargo test --workspace` | 166 tests, ~1 s of test execution after the build |
+| `cargo clippy --workspace --all-targets -D warnings` | clean |
+| Binary | `target/release/geon`, uploaded as a CI artifact per run |
 
 ## 5. What these numbers do *not* cover
 

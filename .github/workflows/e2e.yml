@@ -27,7 +27,7 @@ jobs:
           ./target/release/geon --format json --sql "SELECT ST_Area(geometry) AS a FROM read_geoparquet('/tmp/geon-e2e/zones.parquet') ORDER BY zone_id"
       - name: Cross-check against Shapely
         run: |
-          python3 scripts/verify_e2e.py --data /tmp/geon-e2e --geon ./target/release/geon > /tmp/verify.log 2>&1; echo "exit=$?" >> /tmp/verify.log
+          python3 scripts/verify_e2e.py --dir /tmp/geon-e2e --bin ./target/release/geon > /tmp/verify.log 2>&1; echo "exit=$?" >> /tmp/verify.log
           cat /tmp/verify.log
       - name: Upload
         if: always()

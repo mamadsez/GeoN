@@ -37,9 +37,21 @@ def run_sql(binary: str, sql: str, fmt: str = "json") -> object:
     return json.loads(out)
 
 
+def _is_number(v: object) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
 def check(name: str, got: object, want: object, tol: float = TOL) -> None:
-    if isinstance(want, float) or isinstance(got, float):
-        ok = got is not None and abs(float(got) - float(want)) <= tol
+    """Compares one value, allowing tolerance for floats and exactness otherwise.
+
+    Integers stay exact: a row count that is off by one must fail, even if it is
+    within a float tolerance.
+    """
+    if _is_number(want) and _is_number(got):
+        if isinstance(want, int) and isinstance(got, int):
+            ok = got == want
+        else:
+            ok = abs(float(got) - float(want)) <= tol
     else:
         ok = got == want
     status = "PASS" if ok else "FAIL"

@@ -10,6 +10,13 @@
 //! property across all features (`FLOAT64` if any numeric, `BOOLEAN` if all
 //! booleans, `UTF8` otherwise) so a mixed `null`/number column still yields a
 //! numeric column rather than strings.
+//!
+//! **Column order is alphabetical, not document order.** `serde_json`'s default
+//! `Map` is a `BTreeMap`, so the property union is sorted by name. That is
+//! deterministic and stable across runs, but it differs from tools that preserve
+//! GeoJSON document order. Preserving order would mean enabling serde_json's
+//! `preserve_order` feature, which pulls in `indexmap`; that is a deliberate
+//! dependency decision recorded in ADR-0011 rather than an accident.
 
 use std::path::Path;
 
@@ -346,10 +353,12 @@ mod tests {
     fn parses_feature_collection() {
         let t = GeoJsonTable::parse_str(FC).unwrap();
         assert_eq!(t.num_features(), 3);
-        assert_eq!(t.properties, vec!["name", "value", "active"]);
-        assert_eq!(t.property_types[0], DataType::Utf8);
-        assert_eq!(t.property_types[1], DataType::Float64);
-        assert_eq!(t.property_types[2], DataType::Boolean);
+        // Alphabetical, because serde_json's default Map is a BTreeMap.
+        // See the module docs and ADR-0011.
+        assert_eq!(t.properties, vec!["active", "name", "value"]);
+        assert_eq!(t.property_types[0], DataType::Boolean);
+        assert_eq!(t.property_types[1], DataType::Utf8);
+        assert_eq!(t.property_types[2], DataType::Float64);
         assert!(t.features[2].geometry.is_none());
     }
 

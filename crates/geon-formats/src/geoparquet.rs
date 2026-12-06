@@ -40,7 +40,14 @@ pub struct GeoColumn {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub geometry_types: Option<Vec<String>>,
     /// CRS as a PROJJSON object, an authority string (`"EPSG:4326"`), or null.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    ///
+    /// The three states are distinct in the GeoParquet spec and are kept
+    /// distinct here: **absent** means "OGC:CRS84 by default", **`null`** means
+    /// "the producer does not know the CRS", and a value names a CRS. Modelling
+    /// this as `Option<Value>` without `deserialize_with` would collapse absent
+    /// and null into the same `None`, which silently turns "unknown" into
+    /// "WGS84" — exactly the kind of guess GeoN refuses to make.
+    #[serde(default, deserialize_with = "deserialize_crs")]
     pub crs: Option<serde_json::Value>,
     /// Optional column extent as `[xmin, ymin, xmax, ymax]`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -52,6 +59,23 @@ pub struct GeoColumn {
 
 fn default_encoding() -> String {
     "WKB".to_string()
+}
+
+/// Distinguishes an absent `crs` key from an explicit `"crs": null`.
+///
+/// Returns `Some(Value::Null)` for an explicit null and leaves the field as
+/// `None` only when the key is missing, because `#[serde(default)]` already
+/// gives `None` for a missing key and `Value` deserializes `null` to
+/// `Value::Null` before `Option::deserialize` can collapse it.
+fn deserialize_crs<'de, D>(d: D) -> std::result::Result<Option<serde_json::Value>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    // A present key is always materialised, including when its value is null.
+    // `crs` is deliberately NOT skipped when serializing: dropping an explicit
+    // null would turn "unknown CRS" into "default CRS84" on a rewrite.
+    let v = serde_json::Value::deserialize(d)?;
+    Ok(Some(v))
 }
 
 impl GeoParquetMetadata {
@@ -278,6 +302,19 @@ mod tests {
                 .srid_for("g")
                 .unwrap(),
             Srid::WGS84
+        );
+    }
+
+    #[test]
+    fn explicit_null_crs_survives_a_roundtrip() {
+        let json = r#"{"version":"1.0.0","primary_column":"g","columns":{
+          "g":{"encoding":"WKB","crs":null}}}"#;
+        let md = GeoParquetMetadata::parse(json).unwrap();
+        let back = GeoParquetMetadata::parse(&md.to_json().unwrap()).unwrap();
+        assert_eq!(
+            back.srid_for("g").unwrap(),
+            Srid::UNKNOWN,
+            "an explicitly unknown CRS must not become WGS84 after a rewrite"
         );
     }
 

@@ -73,13 +73,13 @@ fn main() {
         let knn = t0.elapsed().as_secs_f64() / knn_iters as f64;
 
         println!(
-            "n={:>9}  build={:>9.1?} ({:>9.0}/s)  depth={}  query={:>8.2}µs  brute={:>9.1?}  speedup={:>7.0}x  knn10={:>8.2}µs",
+            "n={:>9}  build={:>9.1?} ({:>9.0}/s)  depth={}  query={:>8.2}µs  brute={:>10.2}µs  speedup={:>7.0}x  knn10={:>8.2}µs",
             n,
             build,
             build_rate,
             tree.depth(),
             q_index * 1e6,
-            q_brute,
+            q_brute * 1e6,
             q_brute / q_index,
             knn * 1e6
         );

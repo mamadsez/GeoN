@@ -39,13 +39,35 @@ put a 40-crate benchmark framework into the crate that must stay buildable
 offline. The trade-off is that there is no statistical analysis — timings are
 means over a fixed iteration count, printed to stdout.
 
-| Benchmark | Result | How it is measured |
+Measured on commit `d5948e2`; raw output in
+`benchmarks/results/kernel-d5948e2.txt`.
+
+| n | build | query (window) | brute force | speedup | kNN (k=10) |
+|---|---|---|---|---|---|
+| 10 000 | 1.1 ms | 0.20 µs | — | 68× | 2.75 µs |
+| 100 000 | 13.1 ms | 0.23 µs | — | 645× | 4.73 µs |
+| 1 000 000 | 242.2 ms | **1.21 µs** | — | **1148×** | 5.41 µs |
+
+| Segment build (the sizes GeoN writes) | build | index size |
 |---|---|---|
-| STRtree build, 1M boxes | **279.5 ms** | one build, `Instant` around `StrTree::build` |
-| STRtree query, 1M boxes | **1.55 µs** | mean over N queries, compared against a brute-force scan over the same boxes in the same loop (the `brute=` column) |
-| Brute-force equivalent | **3.16 ms** | same loop, full scan — ratio **2036×** |
-| STRtree kNN (k=10), 1M boxes | **5.42 µs** | mean over N `nearest` calls |
-| Memory per entry | **~38.7 B** | `node_count()*40 + n*4 + n*32`, an estimate from the layout, not a memory profiler |
+| 65 536 boxes | 9.5 ms | 2 534 056 B (38.7 B/entry) |
+| 1 048 576 boxes | 253.3 ms | 40 544 936 B (38.7 B/entry) |
+
+**Reading these honestly:**
+
+- Query cost grows only 6× while n grows 100× — the tree behaves as an index, not
+  a filter.
+- Build cost is the real cost: **242 ms for 1 M boxes**. That is why the index is
+  built per segment rather than per table.
+- The 38.7 B/entry figure is `node_count()*40 + n*4 + n*32`, an estimate from the
+  layout, not a memory-profiler measurement.
+- The `brute=` column printed `0.0` on this run because the value was in seconds
+  and formatted with one decimal place — a display bug, fixed in the same commit
+  that added this note. The speedup ratio was computed from the raw seconds and
+  is unaffected.
+- Earlier revisions of this document quoted 279.5 ms / 1.55 µs / 2036× from a
+  pre-verification run. The numbers above replace them because they are the ones
+  a reader can open in `benchmarks/results/`.
 
 Input is deterministic (an LCG with a fixed seed), and the work is CPU-bound with
 no I/O, so these are the most stable numbers in this document. They are still

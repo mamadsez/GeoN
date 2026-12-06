@@ -3,15 +3,5 @@
     Checking geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
     Checking geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
     Checking geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
-error: unused import: `tables`
-  --> crates/geon-cli/src/main.rs:20:27
-   |
-20 |     format::OutputFormat, tables, ExecutionMode, QueryOutput, Session, SessionConfig,
-   |                           ^^^^^^
-   |
-   = note: `-D unused-imports` implied by `-D warnings`
-   = help: to override `-D warnings` add `#[allow(unused_imports)]`
-
-error: could not compile `geon-cli` (bin "geon" test) due to 1 previous error
-warning: build failed, waiting for other jobs to finish...
-error: could not compile `geon-cli` (bin "geon") due to 1 previous error
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.45s
+exit=0

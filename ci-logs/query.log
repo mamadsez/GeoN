@@ -1,2 +1,47 @@
 == count ==
-geon: invalid argument: Error during planning: table function 'read_geoparquet' not found
+[
+  {
+    "n": 20000
+  }
+]
+== join ==
+[
+  {
+    "n": 208,
+    "zone_id": "z_center"
+  },
+  {
+    "n": 1775,
+    "zone_id": "z_ne"
+  },
+  {
+    "n": 1786,
+    "zone_id": "z_nw"
+  },
+  {
+    "n": 1641,
+    "zone_id": "z_ring"
+  },
+  {
+    "n": 1787,
+    "zone_id": "z_sw"
+  }
+]
+== areas ==
+[
+  {
+    "a": 900.0
+  },
+  {
+    "a": 900.0
+  },
+  {
+    "a": 900.0
+  },
+  {
+    "a": 100.0
+  },
+  {
+    "a": 820.0
+  }
+]

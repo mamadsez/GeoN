@@ -1,0 +1,14 @@
+[PASS] cities row count: got=20000 want=20000
+[PASS] points in centre box: got=192 want=192
+[PASS] total zone area: got=3620.0 want=3620.0
+[PASS] ring zone area (excludes hole): got=820.0 want=820.0
+[PASS] spatial join pairs: got=7197 want=7197
+[PASS] zone z_nw count: got=1786 want=1786
+[PASS] zone z_ne count: got=1775 want=1775
+[PASS] zone z_sw count: got=1787 want=1787
+[PASS] zone z_center count: got=208 want=208
+[PASS] zone z_ring count: got=1641 want=1641
+[PASS] ST_XMin for centre zone: got=-5.0 want=-5.0
+
+all end-to-end checks passed
+exit=0

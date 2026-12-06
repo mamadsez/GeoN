@@ -12,25 +12,25 @@
    Compiling num-integer v0.1.47
    Compiling zmij v1.0.23
    Compiling getrandom v0.4.3
-   Compiling siphasher v1.0.4
    Compiling allocator-api2 v0.2.22
    Compiling iana-time-zone v0.1.65
    Compiling equivalent v1.0.3
    Compiling foldhash v0.2.0
-   Compiling chrono v0.4.45
+   Compiling siphasher v1.0.4
    Compiling hashbrown v0.17.2
    Compiling phf_shared v0.12.1
+   Compiling chrono v0.4.45
    Compiling half v2.7.1
    Compiling zerofrom v0.1.8
    Compiling serde_json v1.0.154
    Compiling num-bigint v0.5.1
+   Compiling yoke v0.8.4
    Compiling arrow-schema v60.2.0
    Compiling arrow-buffer v60.2.0
-   Compiling yoke v0.8.4
    Compiling phf v0.12.1
    Compiling smallvec v1.16.6
-   Compiling ahash v0.8.16
    Compiling chrono-tz v0.10.4
+   Compiling ahash v0.8.16
    Compiling arrow-data v60.2.0
    Compiling num-complex v0.4.6
    Compiling zerovec v0.11.9
@@ -43,8 +43,8 @@
    Compiling utf_types v1.0.0
    Compiling utf8_iter v1.1.0
    Compiling icu_locale_core v2.4.0
-   Compiling zerotrie v0.2.5
    Compiling arrow-array v60.2.0
+   Compiling zerotrie v0.2.5
    Compiling potential_utf v0.1.6
    Compiling bitflags v2.13.2
    Compiling icu_collections v2.4.0
@@ -56,11 +56,11 @@
    Compiling futures-io v0.3.34
    Compiling futures-task v0.3.34
    Compiling lexical-util v1.0.7
+   Compiling arrow-cmp v60.2.0
+   Compiling arrow-select v60.2.0
    Compiling slab v0.4.12
    Compiling futures-util v0.3.34
-   Compiling arrow-cmp v60.2.0
    Compiling tokio v1.54.1
-   Compiling arrow-select v60.2.0
    Compiling icu_normalizer v2.4.0
    Compiling icu_properties v2.4.0
    Compiling zstd-sys v2.2.0+zstd.1.6.0
@@ -86,8 +86,8 @@
    Compiling same-file v1.0.6
    Compiling simdutf8 v0.1.5
    Compiling either v1.19.0
-   Compiling itertools v0.15.0
    Compiling walkdir v2.5.1
+   Compiling itertools v0.15.0
    Compiling tracing v0.1.44
    Compiling lexical-parse-float v1.0.6
    Compiling lexical-write-float v1.0.6
@@ -148,43 +148,43 @@
    Compiling crossbeam-utils v0.8.23
    Compiling tokio-util v0.7.20
    Compiling fastrand v2.5.0
+   Compiling hashbrown v0.14.5
    Compiling datafusion-common v56.0.0
    Compiling datafusion-expr-common v56.0.0
    Compiling datafusion-physical-expr-common v56.0.0
    Compiling datafusion-functions-aggregate-common v56.0.0
    Compiling datafusion-functions-window-common v56.0.0
-   Compiling datafusion-expr v56.0.0
-   Compiling hashbrown v0.14.5
    Compiling dashmap v6.2.1
+   Compiling datafusion-expr v56.0.0
    Compiling tempfile v3.27.0
    Compiling rand v0.9.5
    Compiling datafusion-macros v56.0.0
    Compiling hex v0.4.3
    Compiling datafusion-common-runtime v56.0.0
-   Compiling datafusion-physical-expr v56.0.0
-   Compiling datafusion-execution v56.0.0
-   Compiling datafusion-functions v56.0.0
    Compiling glob v0.3.4
    Compiling byteorder v1.5.1
    Compiling hash32 v0.3.1
    Compiling getrandom v0.2.17
    Compiling rand_core v0.6.4
-   Compiling heapless v0.8.0
+   Compiling datafusion-physical-expr v56.0.0
+   Compiling datafusion-execution v56.0.0
+   Compiling datafusion-functions v56.0.0
    Compiling datafusion-functions-aggregate v56.0.0
    Compiling datafusion-physical-plan v56.0.0
    Compiling datafusion-physical-expr-adapter v56.0.0
+   Compiling heapless v0.8.0
    Compiling num-bigint v0.4.8
+   Compiling i_float v1.15.0
+   Compiling i_shape v1.14.0
    Compiling datafusion-session v56.0.0
    Compiling datafusion-datasource v56.0.0
    Compiling datafusion-catalog v56.0.0
    Compiling datafusion-pruning v56.0.0
-   Compiling i_float v1.15.0
-   Compiling i_shape v1.14.0
    Compiling bigdecimal v0.4.11
-   Compiling datafusion-functions-nested v56.0.0
    Compiling rstar v0.12.2
-   Compiling rand_chacha v0.3.1
+   Compiling datafusion-functions-nested v56.0.0
    Compiling datafusion-functions-window v56.0.0
+   Compiling rand_chacha v0.3.1
    Compiling tokio-stream v0.1.19
    Compiling approx v0.5.1
    Compiling i_tree v0.16.0
@@ -192,8 +192,8 @@
    Compiling i_overlay v4.0.7
    Compiling geo-types v0.7.21
    Compiling datafusion-datasource-json v56.0.0
-   Compiling datafusion-physical-optimizer v56.0.0
    Compiling rand v0.8.8
+   Compiling datafusion-physical-optimizer v56.0.0
    Compiling datafusion-sql v56.0.0
    Compiling datafusion-datasource-parquet v56.0.0
    Compiling datafusion-functions-table v56.0.0
@@ -202,20 +202,38 @@
    Compiling datafusion-datasource-csv v56.0.0
    Compiling datafusion-optimizer v56.0.0
    Compiling geographiclib-rs v0.2.7
-   Compiling float_next_after v1.0.0
    Compiling sif-itree v0.4.1
    Compiling robust v1.2.0
+   Compiling float_next_after v1.0.0
    Compiling geo v0.32.0
-   Compiling geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
-error[E0308]: mismatched types
-   --> crates/geon-formats/src/geojson.rs:193:58
+   Compiling datafusion v56.0.0
+   Compiling geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
+error[E0277]: the trait bound `geo::Geometry: LengthMeasurable<_>` is not satisfied
+   --> crates/geon-spatial/src/ops.rs:119:35
     |
-193 |                       return Err(GeoNError::NotImplemented(format!(
-    |  __________________________________________________________^
-194 | |                         "GeoJSON property type {other:?} in Arrow conversion"
-195 | |                     )))
-    | |_____________________^ expected `&str`, found `String`
+119 |         other => Euclidean.length(&other),
+    |                            ------ ^^^^^^ the trait `LengthMeasurable<_>` is not implemented for `geo::Geometry`
+    |                            |
+    |                            required by a bound introduced by this call
+    |
+help: the following other types implement trait `LengthMeasurable<F>`
+   --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/geo-0.32.0/src/algorithm/line_measures/length.rs:61:1
+    |
+ 61 | impl<F: CoordFloat> LengthMeasurable<F> for Line<F> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `geo::Line<F>`
+...
+ 67 | impl<F: CoordFloat> LengthMeasurable<F> for LineString<F> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `geo::LineString<F>`
+...
+ 77 | impl<F: CoordFloat> LengthMeasurable<F> for MultiLineString<F> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `geo::MultiLineString<F>`
+note: required by a bound in `geo::Length::length`
+   --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/geo-0.32.0/src/algorithm/line_measures/length.rs:25:38
+    |
+ 24 | pub trait Length<F: CoordFloat> {
+ 25 |     fn length(&self, geometry: &impl LengthMeasurable<F>) -> F;
+    |                                      ^^^^^^^^^^^^^^^^^^^ required by this bound in `Length::length`
 
-For more information about this error, try `rustc --explain E0308`.
-error: could not compile `geon-formats` (lib) due to 1 previous error
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `geon-spatial` (lib) due to 1 previous error
 warning: build failed, waiting for other jobs to finish...

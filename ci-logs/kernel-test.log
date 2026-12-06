@@ -1,5 +1,5 @@
    Compiling geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.04s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.46s
      Running unittests src/lib.rs (target/debug/build/geon-core/723dec7f3612998e/out/geon_core-723dec7f3612998e)
 
 running 81 tests
@@ -11,8 +11,8 @@ test bbox::tests::enlargement_matches_rstar_definition ... ok
 test bbox::tests::expand_grows_symmetrically ... ok
 test bbox::tests::extend_point_ignores_nan ... ok
 test bbox::tests::intersection_of_disjoint_is_none ... ok
-test bbox::tests::intersects_is_inclusive_of_touching ... ok
 test bbox::tests::new_normalizes_corner_order ... ok
+test bbox::tests::intersects_is_inclusive_of_touching ... ok
 test bbox::tests::new_rejects_non_finite ... ok
 test bbox::tests::point_has_zero_area ... ok
 test bbox::tests::union_grows ... ok
@@ -28,8 +28,8 @@ test geometry::tests::envelope_merge_rules ... ok
 test geometry::tests::ewkb_carries_srid ... ok
 test geometry::tests::mixed_kinds_merge_to_collection ... ok
 test geometry::tests::truncated_wkb_is_rejected ... ok
-test geometry::tests::wkb_roundtrip_point ... ok
 test geometry::tests::wkb_roundtrip_all_types ... ok
+test geometry::tests::wkb_roundtrip_point ... ok
 test id::tests::display_uses_prefix ... ok
 test id::tests::ordering_is_by_value ... ok
 test strtree::invariants::children_is_a_permutation ... ok

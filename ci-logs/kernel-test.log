@@ -1,30 +1,30 @@
    Compiling geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.06s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.18s
      Running unittests src/lib.rs (target/debug/build/geon-core/723dec7f3612998e/out/geon_core-723dec7f3612998e)
 
 running 81 tests
-test bbox::tests::contains_and_contains_point ... ok
 test bbox::tests::array_roundtrip ... ok
+test bbox::tests::contains_and_contains_point ... ok
 test bbox::tests::distance_is_zero_when_overlapping ... ok
-test bbox::tests::enlargement_matches_rstar_definition ... ok
 test bbox::tests::empty_is_identity_for_union ... ok
+test bbox::tests::enlargement_matches_rstar_definition ... ok
 test bbox::tests::expand_grows_symmetrically ... ok
 test bbox::tests::extend_point_ignores_nan ... ok
 test bbox::tests::intersection_of_disjoint_is_none ... ok
-test bbox::tests::new_normalizes_corner_order ... ok
 test bbox::tests::intersects_is_inclusive_of_touching ... ok
+test bbox::tests::new_normalizes_corner_order ... ok
 test bbox::tests::new_rejects_non_finite ... ok
 test bbox::tests::point_has_zero_area ... ok
 test bbox::tests::union_grows ... ok
 test bbox::tests::width_height_area ... ok
 test error::tests::display_is_actionable ... ok
-test geometry::tests::bbox_of_empty_collection_is_empty ... ok
 test error::tests::not_implemented_names_the_roadmap ... ok
+test geometry::tests::bbox_of_empty_collection_is_empty ... ok
 test geometry::tests::big_endian_wkb_decodes ... ok
 test geometry::tests::coord_count_is_recursive ... ok
 test geometry::tests::curve_types_report_not_implemented ... ok
-test geometry::tests::envelope_merge_rules ... ok
 test geometry::tests::decoded_bbox_matches_probe ... ok
+test geometry::tests::envelope_merge_rules ... ok
 test geometry::tests::ewkb_carries_srid ... ok
 test geometry::tests::mixed_kinds_merge_to_collection ... ok
 test geometry::tests::truncated_wkb_is_rejected ... ok
@@ -85,5 +85,5 @@ test wkt::tests::trims_trailing_whitespace ... ok
 test wkt::tests::tuple_width_is_inferred_when_untagged ... ok
 test strtree::tests::depth_is_logarithmic ... ok
 
-test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 

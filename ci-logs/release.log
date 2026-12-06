@@ -1,6 +1,6 @@
    Compiling proc-macro2 v1.0.107
-   Compiling quote v1.0.47
    Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
    Compiling libm v0.2.16
    Compiling libc v0.2.191
    Compiling syn v3.0.10
@@ -12,9 +12,9 @@
    Compiling zerocopy v0.8.66
    Compiling bytes v1.12.2
    Compiling serde_core v1.0.229
-   Compiling stable_deref_trait v1.2.1
    Compiling once_cell v1.21.4
    Compiling itoa v1.0.19
+   Compiling stable_deref_trait v1.2.1
    Compiling zerocopy-derive v0.8.66
    Compiling num-integer v0.1.47
    Compiling synstructure v0.14.0
@@ -22,17 +22,17 @@
    Compiling getrandom v0.4.3
    Compiling serde_json v1.0.154
    Compiling zerofrom-derive v0.1.8
-   Compiling siphasher v1.0.4
-   Compiling allocator-api2 v0.2.22
    Compiling iana-time-zone v0.1.65
    Compiling equivalent v1.0.3
-   Compiling version_check v0.9.5
    Compiling foldhash v0.2.0
+   Compiling version_check v0.9.5
+   Compiling allocator-api2 v0.2.22
+   Compiling siphasher v1.0.4
    Compiling hashbrown v0.17.2
+   Compiling phf_shared v0.12.1
    Compiling half v2.7.1
    Compiling ahash v0.8.16
    Compiling chrono v0.4.45
-   Compiling phf_shared v0.12.1
    Compiling zerofrom v0.1.8
    Compiling yoke-derive v0.8.4
    Compiling num-bigint v0.5.1
@@ -53,66 +53,66 @@
    Compiling pin-project-lite v0.2.19
    Compiling shlex v2.0.1
    Compiling cc v1.13.0
-   Compiling arrow-cmp v60.2.0
    Compiling tinystr v0.8.5
-   Compiling utf_types v1.0.0
+   Compiling arrow-cmp v60.2.0
    Compiling pkg-config v0.3.34
    Compiling futures-sink v0.3.34
    Compiling litemap v0.8.3
    Compiling futures-core v0.3.34
    Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling utf8_iter v1.1.0
    Compiling icu_locale_core v2.4.0
    Compiling zstd-sys v2.2.0+zstd.1.6.0
-   Compiling utf8_iter v1.1.0
    Compiling arrow-select v60.2.0
    Compiling zerotrie v0.2.5
    Compiling potential_utf v0.1.6
-   Compiling icu_normalizer_data v2.4.0
-   Compiling bitflags v2.13.2
    Compiling lexical-util v1.0.7
    Compiling icu_properties_data v2.4.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling bitflags v2.13.2
    Compiling icu_collections v2.4.0
    Compiling icu_provider v2.4.0
-   Compiling semver v1.0.28
    Compiling scopeguard v1.2.0
+   Compiling semver v1.0.28
    Compiling rustc_version v0.4.1
    Compiling futures-channel v0.3.34
    Compiling tokio-macros v2.7.2
    Compiling futures-macro v0.3.34
-   Compiling zstd-safe v8.4.0
-   Compiling thiserror v2.0.21
-   Compiling parking_lot_core v0.9.12
    Compiling slab v0.4.12
    Compiling futures-io v0.3.34
    Compiling futures-task v0.3.34
+   Compiling zstd-safe v8.4.0
+   Compiling thiserror v2.0.21
+   Compiling parking_lot_core v0.9.12
    Compiling futures-util v0.3.34
    Compiling tokio v1.54.1
-   Compiling icu_properties v2.4.0
    Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
    Compiling flatbuffers v25.12.19
    Compiling lexical-write-integer v1.0.6
    Compiling lexical-parse-integer v1.0.6
    Compiling thiserror-impl v2.0.21
-   Compiling base64 v0.23.1
    Compiling cfg_aliases v0.2.2
+   Compiling base64 v0.23.1
    Compiling nix v0.31.4
    Compiling lexical-parse-float v1.0.6
    Compiling lexical-write-float v1.0.6
    Compiling idna_adapter v1.2.2
    Compiling lock_api v0.4.14
    Compiling aho-corasick v1.1.5
-   Compiling twox-hash v2.1.5
    Compiling ryu v1.0.23
    Compiling unicode-segmentation v1.13.3
    Compiling alloc-no-stdlib v3.0.0
    Compiling regex-syntax v0.8.12
    Compiling unicode-width v0.2.3
    Compiling percent-encoding v2.3.2
+   Compiling twox-hash v2.1.5
+   Compiling lz4_flex v0.14.2
+   Compiling regex-automata v0.4.19
    Compiling form_urlencoded v1.2.3
    Compiling comfy-table v8.0.1
-   Compiling regex-automata v0.4.19
    Compiling alloc-stdlib v0.3.0
-   Compiling lz4_flex v0.14.2
    Compiling idna v1.1.0
    Compiling zstd v0.14.5
    Compiling lexical-core v1.0.6
@@ -121,29 +121,29 @@
    Compiling tracing-attributes v0.1.31
    Compiling tracing-core v0.1.36
    Compiling atoi v3.1.1
-   Compiling same-file v1.0.6
    Compiling either v1.19.0
    Compiling snap v1.1.2
    Compiling simdutf8 v0.1.5
-   Compiling itertools v0.15.0
+   Compiling same-file v1.0.6
    Compiling walkdir v2.5.1
+   Compiling itertools v0.15.0
    Compiling arrow-cast v60.2.0
    Compiling tracing v0.1.44
    Compiling futures v0.3.34
    Compiling arrow-ipc v60.2.0
    Compiling url v2.5.9
-   Compiling regex v1.13.2
    Compiling brotli-decompressor v6.4.2
+   Compiling regex v1.13.2
    Compiling parking_lot v0.12.5
    Compiling indexmap v2.14.2
    Compiling http v1.6.0
    Compiling csv-core v0.1.13
    Compiling async-trait v0.1.92
+   Compiling zlib-rs v0.6.9
    Compiling humantime v2.4.0
    Compiling log v0.4.35
-   Compiling zlib-rs v0.6.9
-   Compiling flate2 v1.1.11
    Compiling object_store v0.14.2
+   Compiling flate2 v1.1.11
    Compiling csv v1.4.0
    Compiling brotli v9.1.5
    Compiling seq-macro v0.3.6
@@ -151,8 +151,8 @@
    Compiling arrow-csv v60.2.0
    Compiling arrow-json v60.2.0
    Compiling arrow-string v60.2.0
-   Compiling arrow-arith v60.2.0
    Compiling arrow-row v60.2.0
+   Compiling arrow-arith v60.2.0
    Compiling sqlparser_derive v0.6.0
    Compiling sqlparser v0.63.0
    Compiling arrow v60.2.0
@@ -164,22 +164,22 @@
    Compiling parking_lot v0.13.0
    Compiling serde v1.0.229
    Compiling serde_derive v1.0.229
-   Compiling datafusion-common v56.0.0
-   Compiling datafusion-expr-common v56.0.0
-   Compiling datafusion-physical-expr-common v56.0.0
    Compiling ppv-lite86 v0.2.21
    Compiling getrandom v0.3.4
-   Compiling datafusion-functions-aggregate-common v56.0.0
-   Compiling datafusion-functions-window-common v56.0.0
    Compiling datafusion-doc v56.0.0
-   Compiling datafusion-expr v56.0.0
    Compiling foldhash v0.1.5
    Compiling crossbeam-utils v0.8.23
    Compiling rustix v1.1.6
    Compiling hashbrown v0.15.5
    Compiling rand_core v0.9.5
-   Compiling fixedbitset v0.5.9
    Compiling linux-raw-sys v0.12.1
+   Compiling fixedbitset v0.5.9
+   Compiling datafusion-common v56.0.0
+   Compiling datafusion-expr-common v56.0.0
+   Compiling datafusion-physical-expr-common v56.0.0
+   Compiling datafusion-functions-aggregate-common v56.0.0
+   Compiling datafusion-functions-window-common v56.0.0
+   Compiling datafusion-expr v56.0.0
    Compiling petgraph v0.8.3
    Compiling rand_chacha v0.9.0
    Compiling tokio-util v0.7.20
@@ -205,8 +205,8 @@
    Compiling getrandom v0.2.17
    Compiling bigdecimal v0.4.11
    Compiling rand_core v0.6.4
-   Compiling datafusion-catalog v56.0.0
    Compiling datafusion-pruning v56.0.0
+   Compiling datafusion-catalog v56.0.0
    Compiling datafusion-functions-aggregate v56.0.0
    Compiling num-bigint v0.4.8
    Compiling i_float v1.15.0
@@ -220,16 +220,16 @@
    Compiling i_tree v0.16.0
    Compiling i_key_sort v0.6.0
    Compiling i_overlay v4.0.7
-   Compiling datafusion-physical-optimizer v56.0.0
    Compiling geo-types v0.7.21
    Compiling datafusion-datasource-json v56.0.0
+   Compiling datafusion-physical-optimizer v56.0.0
    Compiling rand v0.8.8
    Compiling datafusion-sql v56.0.0
-   Compiling datafusion-datasource-parquet v56.0.0
    Compiling datafusion-catalog-listing v56.0.0
    Compiling datafusion-functions-table v56.0.0
-   Compiling datafusion-datasource-arrow v56.0.0
+   Compiling datafusion-datasource-parquet v56.0.0
    Compiling datafusion-datasource-csv v56.0.0
+   Compiling datafusion-datasource-arrow v56.0.0
    Compiling datafusion-optimizer v56.0.0
    Compiling geographiclib-rs v0.2.7
    Compiling sif-itree v0.4.1
@@ -253,39 +253,415 @@ warning: use of deprecated trait `geo::EuclideanLength`: Please use the `Euclide
 13 | use geo::algorithm::euclidean_length::EuclideanLength;
    |                                       ^^^^^^^^^^^^^^^
 
-error[E0599]: no method named `length` found for enum `geo::Geometry<T>` in the current scope
-   --> crates/geon-spatial/src/ops.rs:114:24
+warning: use of deprecated trait `geo::EuclideanLength`: Please use the `Euclidean.length(&line)` via the `Length` trait instead.
+   --> crates/geon-spatial/src/ops.rs:120:23
     |
-114 |     Ok(to_geo(&g.geom).length::<f64>())
-    |                        ^^^^^^ method not found in `geo::Geometry`
+120 |         G::Line(l) => EuclideanLength::length(&l),
+    |                       ^^^^^^^^^^^^^^^
 
-error[E0599]: no method named `distance` found for enum `geo::Geometry<T>` in the current scope
-   --> crates/geon-spatial/src/ops.rs:120:24
+warning: use of deprecated trait `geo::EuclideanLength`: Please use the `Euclidean.length(&line)` via the `Length` trait instead.
+   --> crates/geon-spatial/src/ops.rs:121:30
     |
-120 |     Ok(to_geo(&a.geom).distance(&to_geo(&b.geom)))
-    |                        ^^^^^^^^ method not found in `geo::Geometry`
+121 |         G::LineString(ls) => EuclideanLength::length(&ls),
+    |                              ^^^^^^^^^^^^^^^
 
-error[E0599]: no method named `distance` found for enum `geo::Geometry<T>` in the current scope
-   --> crates/geon-spatial/src/ops.rs:137:24
+warning: use of deprecated trait `geo::EuclideanLength`: Please use the `Euclidean.length(&line)` via the `Length` trait instead.
+   --> crates/geon-spatial/src/ops.rs:122:36
     |
-137 |     Ok(to_geo(&a.geom).distance(&to_geo(&b.geom)) <= d)
-    |                        ^^^^^^^^ method not found in `geo::Geometry`
+122 |         G::MultiLineString(mls) => EuclideanLength::length(&mls),
+    |                                    ^^^^^^^^^^^^^^^
 
-warning: unused import: `geo::algorithm::euclidean_distance::EuclideanDistance`
-  --> crates/geon-spatial/src/ops.rs:12:5
-   |
-12 | use geo::algorithm::euclidean_distance::EuclideanDistance;
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   |
-   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+warning: use of deprecated trait `geo::EuclideanLength`: Please use the `Euclidean.length(&line)` via the `Length` trait instead.
+   --> crates/geon-spatial/src/ops.rs:123:27
+    |
+123 |         G::Triangle(t) => EuclideanLength::length(&t),
+    |                           ^^^^^^^^^^^^^^^
 
-warning: unused import: `geo::algorithm::euclidean_length::EuclideanLength`
-  --> crates/geon-spatial/src/ops.rs:13:5
-   |
-13 | use geo::algorithm::euclidean_length::EuclideanLength;
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+warning: use of deprecated trait `geo::EuclideanLength`: Please use the `Euclidean.length(&line)` via the `Length` trait instead.
+   --> crates/geon-spatial/src/ops.rs:124:23
+    |
+124 |         G::Rect(r) => EuclideanLength::length(&r),
+    |                       ^^^^^^^^^^^^^^^
 
-For more information about this error, try `rustc --explain E0599`.
-warning: `geon-spatial` (lib) generated 4 warnings
-error: could not compile `geon-spatial` (lib) due to 3 previous errors; 4 warnings emitted
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:143:39
+    |
+143 |         (G::Point(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+    |                                       ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:144:44
+    |
+144 |         (G::Point(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
+    |                                            ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:145:44
+    |
+145 |         (G::LineString(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+    |                                            ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:146:41
+    |
+146 |         (G::Point(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+    |                                         ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:147:41
+    |
+147 |         (G::Polygon(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+    |                                         ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:148:49
+    |
+148 |         (G::LineString(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
+    |                                                 ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:149:46
+    |
+149 |         (G::LineString(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:150:46
+    |
+150 |         (G::Polygon(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:151:43
+    |
+151 |         (G::Polygon(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+    |                                           ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:152:44
+    |
+152 |         (G::Point(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
+    |                                            ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:153:44
+    |
+153 |         (G::MultiPoint(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+    |                                            ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:154:46
+    |
+154 |         (G::Point(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:155:46
+    |
+155 |         (G::MultiPolygon(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:156:46
+    |
+156 |         (G::MultiPoint(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:157:46
+    |
+157 |         (G::Polygon(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:158:48
+    |
+158 |         (G::MultiPolygon(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+    |                                                ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:159:48
+    |
+159 |         (G::Polygon(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
+    |                                                ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:160:49
+    |
+160 |         (G::MultiPoint(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
+    |                                                 ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+   --> crates/geon-spatial/src/ops.rs:161:53
+    |
+161 |         (G::MultiPolygon(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
+    |                                                     ^^^^^^^^^^^^^^^^^
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:120:23
+    |
+120 |         G::Line(l) => EuclideanLength::length(&l),
+    |                       ^^^^^^^^^^^^^^^  ------ not an associated item of trait `EuclideanLength`, so `EuclideanLength` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+120 |         G::Line(l) => <dyn EuclideanLength>::length(&l),
+    |                       ++++                +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:121:30
+    |
+121 |         G::LineString(ls) => EuclideanLength::length(&ls),
+    |                              ^^^^^^^^^^^^^^^  ------ not an associated item of trait `EuclideanLength`, so `EuclideanLength` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+121 |         G::LineString(ls) => <dyn EuclideanLength>::length(&ls),
+    |                              ++++                +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:122:36
+    |
+122 |         G::MultiLineString(mls) => EuclideanLength::length(&mls),
+    |                                    ^^^^^^^^^^^^^^^  ------ not an associated item of trait `EuclideanLength`, so `EuclideanLength` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+122 |         G::MultiLineString(mls) => <dyn EuclideanLength>::length(&mls),
+    |                                    ++++                +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:123:27
+    |
+123 |         G::Triangle(t) => EuclideanLength::length(&t),
+    |                           ^^^^^^^^^^^^^^^  ------ not an associated item of trait `EuclideanLength`, so `EuclideanLength` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+123 |         G::Triangle(t) => <dyn EuclideanLength>::length(&t),
+    |                           ++++                +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:124:23
+    |
+124 |         G::Rect(r) => EuclideanLength::length(&r),
+    |                       ^^^^^^^^^^^^^^^  ------ not an associated item of trait `EuclideanLength`, so `EuclideanLength` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+124 |         G::Rect(r) => <dyn EuclideanLength>::length(&r),
+    |                       ++++                +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:143:39
+    |
+143 |         (G::Point(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+    |                                       ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+143 |         (G::Point(x), G::Point(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                       ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:144:44
+    |
+144 |         (G::Point(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
+    |                                            ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+144 |         (G::Point(x), G::LineString(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                            ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:145:44
+    |
+145 |         (G::LineString(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+    |                                            ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+145 |         (G::LineString(x), G::Point(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                            ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:146:41
+    |
+146 |         (G::Point(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+    |                                         ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+146 |         (G::Point(x), G::Polygon(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                         ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:147:41
+    |
+147 |         (G::Polygon(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+    |                                         ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+147 |         (G::Polygon(x), G::Point(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                         ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:148:49
+    |
+148 |         (G::LineString(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
+    |                                                 ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+148 |         (G::LineString(x), G::LineString(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                                 ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:149:46
+    |
+149 |         (G::LineString(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+149 |         (G::LineString(x), G::Polygon(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                              ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:150:46
+    |
+150 |         (G::Polygon(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+150 |         (G::Polygon(x), G::LineString(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                              ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:151:43
+    |
+151 |         (G::Polygon(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+    |                                           ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+151 |         (G::Polygon(x), G::Polygon(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                           ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:152:44
+    |
+152 |         (G::Point(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
+    |                                            ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+152 |         (G::Point(x), G::MultiPoint(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                            ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:153:44
+    |
+153 |         (G::MultiPoint(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+    |                                            ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+153 |         (G::MultiPoint(x), G::Point(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                            ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:154:46
+    |
+154 |         (G::Point(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+154 |         (G::Point(x), G::MultiPolygon(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                              ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:155:46
+    |
+155 |         (G::MultiPolygon(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+155 |         (G::MultiPolygon(x), G::Point(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                              ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:156:46
+    |
+156 |         (G::MultiPoint(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+156 |         (G::MultiPoint(x), G::Polygon(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                              ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:157:46
+    |
+157 |         (G::Polygon(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
+    |                                              ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+157 |         (G::Polygon(x), G::MultiPoint(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                              ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:158:48
+    |
+158 |         (G::MultiPolygon(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+    |                                                ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+158 |         (G::MultiPolygon(x), G::Polygon(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                                ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:159:48
+    |
+159 |         (G::Polygon(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
+    |                                                ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+159 |         (G::Polygon(x), G::MultiPolygon(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                                ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:160:49
+    |
+160 |         (G::MultiPoint(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
+    |                                                 ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+160 |         (G::MultiPoint(x), G::MultiPoint(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                                 ++++                  +
+
+error[E0782]: expected a type, found a trait
+   --> crates/geon-spatial/src/ops.rs:161:53
+    |
+161 |         (G::MultiPolygon(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
+    |                                                     ^^^^^^^^^^^^^^^^^  -------- not an associated item of trait `EuclideanDistance`, so `EuclideanDistance` is interpreted as a type
+    |
+help: you can add the `dyn` keyword if you want a trait object
+    |
+161 |         (G::MultiPolygon(x), G::MultiPolygon(y)) => <dyn EuclideanDistance>::distance(x, y),
+    |                                                     ++++                  +
+
+For more information about this error, try `rustc --explain E0782`.
+warning: `geon-spatial` (lib) generated 26 warnings
+error: could not compile `geon-spatial` (lib) due to 24 previous errors; 26 warnings emitted
 warning: build failed, waiting for other jobs to finish...

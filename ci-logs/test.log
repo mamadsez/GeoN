@@ -1,10 +1,10 @@
     Updating crates.io index
    Compiling geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
-   Compiling geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
    Compiling geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
+   Compiling geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
    Compiling geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
    Compiling geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.49s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.17s
      Running unittests src/main.rs (target/debug/build/geon-cli/597134e03c794157/out/geon-597134e03c794157)
 
 running 5 tests
@@ -24,28 +24,28 @@ test bbox::tests::contains_and_contains_point ... ok
 test bbox::tests::distance_is_zero_when_overlapping ... ok
 test bbox::tests::empty_is_identity_for_union ... ok
 test bbox::tests::enlargement_matches_rstar_definition ... ok
-test bbox::tests::extend_point_ignores_nan ... ok
 test bbox::tests::expand_grows_symmetrically ... ok
+test bbox::tests::extend_point_ignores_nan ... ok
 test bbox::tests::intersection_of_disjoint_is_none ... ok
 test bbox::tests::intersects_is_inclusive_of_touching ... ok
+test bbox::tests::new_rejects_non_finite ... ok
 test bbox::tests::new_normalizes_corner_order ... ok
 test bbox::tests::point_has_zero_area ... ok
-test bbox::tests::new_rejects_non_finite ... ok
-test bbox::tests::union_grows ... ok
 test bbox::tests::width_height_area ... ok
+test bbox::tests::union_grows ... ok
 test error::tests::display_is_actionable ... ok
 test error::tests::not_implemented_names_the_roadmap ... ok
 test geometry::tests::bbox_of_empty_collection_is_empty ... ok
 test geometry::tests::big_endian_wkb_decodes ... ok
-test geometry::tests::curve_types_report_not_implemented ... ok
 test geometry::tests::coord_count_is_recursive ... ok
+test geometry::tests::curve_types_report_not_implemented ... ok
 test geometry::tests::decoded_bbox_matches_probe ... ok
 test geometry::tests::envelope_merge_rules ... ok
 test geometry::tests::ewkb_carries_srid ... ok
 test geometry::tests::mixed_kinds_merge_to_collection ... ok
 test geometry::tests::truncated_wkb_is_rejected ... ok
-test geometry::tests::wkb_roundtrip_point ... ok
 test geometry::tests::wkb_roundtrip_all_types ... ok
+test geometry::tests::wkb_roundtrip_point ... ok
 test id::tests::display_uses_prefix ... ok
 test id::tests::ordering_is_by_value ... ok
 test strtree::invariants::children_is_a_permutation ... ok
@@ -101,7 +101,7 @@ test wkt::tests::trims_trailing_whitespace ... ok
 test wkt::tests::tuple_width_is_inferred_when_untagged ... ok
 test strtree::tests::depth_is_logarithmic ... ok
 
-test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
 
      Running unittests src/lib.rs (target/debug/build/geon-engine/c22db7e82de0ce7b/out/geon_engine-c22db7e82de0ce7b)
 
@@ -128,6 +128,7 @@ test engine::tests::set_and_show_execution_mode ... ok
 test engine::tests::all_spatial_functions_registered ... ok
 test engine::tests::spatial_function_is_registered ... ok
 test engine::tests::spatial_semantics_through_sql ... ok
+test engine::tests::spatial_names_are_case_insensitive ... ok
 test engine::tests::writes_report_not_implemented ... ok
 test format::tests::csv_rendering_has_header_and_escapes ... ok
 test format::tests::format_parsing ... ok
@@ -140,7 +141,6 @@ test tables::tests::finds_single_call ... ok
 test tables::tests::ignores_incomplete_calls ... ok
 test tables::tests::materialization_detection ... ok
 test tables::tests::phase1_note_is_honest ... ok
-test engine::tests::spatial_names_are_case_insensitive ... ok
 
 test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
@@ -148,36 +148,36 @@ test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 29 tests
 test geojson::tests::bare_geometry_is_one_feature ... ok
-test geojson::tests::builds_arrow_batch_with_null_geometry ... ok
 test geojson::tests::geometry_collection ... ok
+test geojson::tests::builds_arrow_batch_with_null_geometry ... ok
+test geojson::tests::missing_file_is_reported ... ok
 test geojson::tests::mixed_types_fall_back_to_utf8 ... ok
 test geojson::tests::multipolygon_nesting ... ok
 test geojson::tests::parses_feature_collection ... ok
 test geojson::tests::polygon_with_hole ... ok
-test geojson::tests::rejects_malformed_documents ... ok
 test geoparquet::tests::crs84_maps_to_wgs84 ... ok
+test geojson::tests::rejects_malformed_documents ... ok
 test geoparquet::tests::explicit_null_crs_survives_a_roundtrip ... ok
 test geoparquet::tests::key_value_lookup ... ok
 test geoparquet::tests::malformed_json_is_a_decode_error ... ok
 test geoparquet::tests::missing_crs_defaults_to_wgs84_per_spec ... ok
 test geoparquet::tests::null_crs_means_unknown_srid ... ok
-test geoparquet::tests::parses_v1_document ... ok
 test geoparquet::tests::point_encoding_reports_not_implemented ... ok
-test geoparquet::tests::projjson_crs_is_understood ... ok
+test geoparquet::tests::parses_v1_document ... ok
 test geoparquet::tests::rejects_bad_bbox_length ... ok
+test geoparquet::tests::projjson_crs_is_understood ... ok
 test geoparquet::tests::rejects_missing_primary_column ... ok
 test geoparquet::tests::rejects_no_columns ... ok
 test geoparquet::tests::roundtrip_serialization ... ok
 test geoparquet::tests::unknown_column_is_an_error_not_a_guess ... ok
 test parquet_file::tests::decoding_null_geometry_is_rejected_with_guidance ... ok
-test parquet_file::tests::decoding_wkb_cell_uses_declared_srid ... ok
 test parquet_file::tests::embedded_srid_conflicting_with_declared_is_an_error ... ok
-test parquet_file::tests::geometry_field_carries_srid_metadata ... ok
+test parquet_file::tests::decoding_wkb_cell_uses_declared_srid ... ok
 test parquet_file::tests::missing_file_is_an_io_error ... ok
-test geojson::tests::missing_file_is_reported ... ok
+test parquet_file::tests::geometry_field_carries_srid_metadata ... ok
 test parquet_file::tests::non_binary_geometry_column_reports_encoding_issue ... ok
 
-test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running unittests src/lib.rs (target/debug/build/geon-spatial/ff52e2acc6eb87ae/out/geon_spatial-ff52e2acc6eb87ae)
 
@@ -189,13 +189,13 @@ test convert::tests::unknown_srid_roundtrip_value ... ok
 test ops::tests::area_and_length ... ok
 test ops::tests::boundary_point_is_contained_but_not_strictly_interior ... ok
 test ops::tests::adjacent_squares_touch_only ... ok
-test ops::tests::disjoint_bboxes_short_circuit ... ok
 test ops::tests::crosses_for_lines ... ok
+test ops::tests::disjoint_bboxes_short_circuit ... ok
 test ops::tests::distance_and_dwithin ... ok
 test ops::tests::dwithin_rejects_negative_and_infinite ... ok
 test ops::tests::envelope_is_the_bounding_box ... ok
-test ops::tests::overlapping_squares_intersect_and_overlap ... ok
 test ops::tests::point_in_polygon ... ok
+test ops::tests::overlapping_squares_intersect_and_overlap ... ok
 test ops::tests::srid_mismatch_is_an_error ... ok
 test ops::tests::unknown_srid_combines_with_known ... ok
 
@@ -205,7 +205,7 @@ test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 0 tests
 
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Doc-tests geon_engine
 

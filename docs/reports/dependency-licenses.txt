@@ -1,6 +1,3453 @@
-2026-12-06 22:36:37 [[31mERROR[0m] failed to load advisory database: parse error: error parsing /home/runner/.cargo/advisory-dbs/github.com-a946fc29ac602819/crates/time/RUSTSEC-2026-0009.md: parse error: TOML parse error at line 7, column 8
-  |
-7 | cvss = "CVSS:4.0/AV:N/AC:H/AT:N/PR:L/UI:A/VC:N/VI:N/VA:H/SC:N/SI:N/SA:H"
-  |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-unsupported CVSS version: 4.0
-[0m
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 2 duplicate entries for crate 'foldhash'[0m
+   [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:82:1
+   [0m[36m│[0m  
+[0m[36m82[0m [0m[36m│[0m [0m[33m╭[0m [0m[33mfoldhash 0.1.5 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m83[0m [0m[36m│[0m [0m[33m│[0m [0m[33mfoldhash 0.2.0 registry+https://github.com/rust-lang/crates.io-index[0m
+   [0m[36m│[0m [0m[33m╰[0m[0m[33m────────────────────────────────────────────────────────────────────┘ lock entries[0m
+   [0m[36m│[0m  
+   [0m[36m├[0m foldhash v0.1.5
+     └── hashbrown v0.15.5
+         └── petgraph v0.8.3
+             └── datafusion-physical-expr v56.0.0
+                 ├── datafusion v56.0.0
+                 │   ├── geon-engine v0.1.0-dev
+                 │   │   └── geon-cli v0.1.0-dev
+                 │   └── geon-spatial v0.1.0-dev
+                 │       └── geon-engine v0.1.0-dev (*)
+                 ├── datafusion-catalog v56.0.0
+                 │   ├── datafusion v56.0.0 (*)
+                 │   ├── datafusion-catalog-listing v56.0.0
+                 │   │   └── datafusion v56.0.0 (*)
+                 │   └── datafusion-functions-table v56.0.0
+                 │       └── datafusion v56.0.0 (*)
+                 ├── datafusion-catalog-listing v56.0.0 (*)
+                 ├── datafusion-datasource v56.0.0
+                 │   ├── datafusion v56.0.0 (*)
+                 │   ├── datafusion-catalog v56.0.0 (*)
+                 │   ├── datafusion-catalog-listing v56.0.0 (*)
+                 │   ├── datafusion-datasource-arrow v56.0.0
+                 │   │   └── datafusion v56.0.0 (*)
+                 │   ├── datafusion-datasource-csv v56.0.0
+                 │   │   └── datafusion v56.0.0 (*)
+                 │   ├── datafusion-datasource-json v56.0.0
+                 │   │   └── datafusion v56.0.0 (*)
+                 │   ├── datafusion-datasource-parquet v56.0.0
+                 │   │   └── datafusion v56.0.0 (*)
+                 │   └── datafusion-pruning v56.0.0
+                 │       ├── datafusion-datasource-parquet v56.0.0 (*)
+                 │       └── datafusion-physical-optimizer v56.0.0
+                 │           └── datafusion v56.0.0 (*)
+                 ├── datafusion-datasource-parquet v56.0.0 (*)
+                 ├── datafusion-functions-aggregate v56.0.0
+                 │   ├── datafusion v56.0.0 (*)
+                 │   └── datafusion-functions-nested v56.0.0
+                 │       └── datafusion-sql v56.0.0
+                 │           └── datafusion v56.0.0 (*)
+                 ├── datafusion-functions-table v56.0.0 (*)
+                 ├── datafusion-functions-window v56.0.0
+                 │   ├── datafusion v56.0.0 (*)
+                 │   └── datafusion-physical-optimizer v56.0.0 (*)
+                 ├── datafusion-optimizer v56.0.0
+                 │   └── datafusion v56.0.0 (*)
+                 ├── datafusion-physical-expr-adapter v56.0.0
+                 │   ├── datafusion v56.0.0 (*)
+                 │   ├── datafusion-catalog-listing v56.0.0 (*)
+                 │   ├── datafusion-datasource v56.0.0 (*)
+                 │   └── datafusion-datasource-parquet v56.0.0 (*)
+                 ├── datafusion-physical-optimizer v56.0.0 (*)
+                 ├── datafusion-physical-plan v56.0.0
+                 │   ├── datafusion v56.0.0 (*)
+                 │   ├── datafusion-catalog v56.0.0 (*)
+                 │   ├── datafusion-catalog-listing v56.0.0 (*)
+                 │   ├── datafusion-datasource v56.0.0 (*)
+                 │   ├── datafusion-datasource-arrow v56.0.0 (*)
+                 │   ├── datafusion-datasource-csv v56.0.0 (*)
+                 │   ├── datafusion-datasource-json v56.0.0 (*)
+                 │   ├── datafusion-datasource-parquet v56.0.0 (*)
+                 │   ├── datafusion-functions-table v56.0.0 (*)
+                 │   ├── datafusion-physical-optimizer v56.0.0 (*)
+                 │   ├── datafusion-pruning v56.0.0 (*)
+                 │   └── datafusion-session v56.0.0
+                 │       ├── datafusion v56.0.0 (*)
+                 │       ├── datafusion-catalog v56.0.0 (*)
+                 │       ├── datafusion-datasource v56.0.0 (*)
+                 │       ├── datafusion-datasource-arrow v56.0.0 (*)
+                 │       ├── datafusion-datasource-csv v56.0.0 (*)
+                 │       ├── datafusion-datasource-json v56.0.0 (*)
+                 │       ├── datafusion-datasource-parquet v56.0.0 (*)
+                 │       └── datafusion-physical-optimizer v56.0.0 (*)
+                 └── datafusion-pruning v56.0.0 (*)
+   [0m[36m├[0m foldhash v0.2.0
+     ├── datafusion-common v56.0.0
+     │   ├── datafusion v56.0.0
+     │   │   ├── geon-engine v0.1.0-dev
+     │   │   │   └── geon-cli v0.1.0-dev
+     │   │   └── geon-spatial v0.1.0-dev
+     │   │       └── geon-engine v0.1.0-dev (*)
+     │   ├── datafusion-catalog v56.0.0
+     │   │   ├── datafusion v56.0.0 (*)
+     │   │   ├── datafusion-catalog-listing v56.0.0
+     │   │   │   └── datafusion v56.0.0 (*)
+     │   │   └── datafusion-functions-table v56.0.0
+     │   │       └── datafusion v56.0.0 (*)
+     │   ├── datafusion-catalog-listing v56.0.0 (*)
+     │   ├── datafusion-datasource v56.0.0
+     │   │   ├── datafusion v56.0.0 (*)
+     │   │   ├── datafusion-catalog v56.0.0 (*)
+     │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+     │   │   ├── datafusion-datasource-arrow v56.0.0
+     │   │   │   └── datafusion v56.0.0 (*)
+     │   │   ├── datafusion-datasource-csv v56.0.0
+     │   │   │   └── datafusion v56.0.0 (*)
+     │   │   ├── datafusion-datasource-json v56.0.0
+     │   │   │   └── datafusion v56.0.0 (*)
+     │   │   ├── datafusion-datasource-parquet v56.0.0
+     │   │   │   └── datafusion v56.0.0 (*)
+     │   │   └── datafusion-pruning v56.0.0
+     │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+     │   │       └── datafusion-physical-optimizer v56.0.0
+     │   │           └── datafusion v56.0.0 (*)
+     │   ├── datafusion-datasource-arrow v56.0.0 (*)
+     │   ├── datafusion-datasource-csv v56.0.0 (*)
+     │   ├── datafusion-datasource-json v56.0.0 (*)
+     │   ├── datafusion-datasource-parquet v56.0.0 (*)
+     │   ├── datafusion-execution v56.0.0
+     │   │   ├── datafusion v56.0.0 (*)
+     │   │   ├── datafusion-catalog v56.0.0 (*)
+     │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+     │   │   ├── datafusion-datasource v56.0.0 (*)
+     │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+     │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+     │   │   ├── datafusion-datasource-json v56.0.0 (*)
+     │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+     │   │   ├── datafusion-functions v56.0.0
+     │   │   │   ├── datafusion v56.0.0 (*)
+     │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-nested v56.0.0
+     │   │   │   │   └── datafusion-sql v56.0.0
+     │   │   │   │       └── datafusion v56.0.0 (*)
+     │   │   │   ├── datafusion-physical-expr-adapter v56.0.0
+     │   │   │   │   ├── datafusion v56.0.0 (*)
+     │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+     │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+     │   │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+     │   │   │   └── datafusion-physical-plan v56.0.0
+     │   │   │       ├── datafusion v56.0.0 (*)
+     │   │   │       ├── datafusion-catalog v56.0.0 (*)
+     │   │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+     │   │   │       ├── datafusion-datasource v56.0.0 (*)
+     │   │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+     │   │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+     │   │   │       ├── datafusion-datasource-json v56.0.0 (*)
+     │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+     │   │   │       ├── datafusion-functions-table v56.0.0 (*)
+     │   │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+     │   │   │       ├── datafusion-pruning v56.0.0 (*)
+     │   │   │       └── datafusion-session v56.0.0
+     │   │   │           ├── datafusion v56.0.0 (*)
+     │   │   │           ├── datafusion-catalog v56.0.0 (*)
+     │   │   │           ├── datafusion-datasource v56.0.0 (*)
+     │   │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+     │   │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+     │   │   │           ├── datafusion-datasource-json v56.0.0 (*)
+     │   │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+     │   │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+     │   │   ├── datafusion-functions-aggregate v56.0.0
+     │   │   │   ├── datafusion v56.0.0 (*)
+     │   │   │   └── datafusion-functions-nested v56.0.0 (*)
+     │   │   ├── datafusion-functions-nested v56.0.0 (*)
+     │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+     │   │   ├── datafusion-physical-plan v56.0.0 (*)
+     │   │   └── datafusion-session v56.0.0 (*)
+     │   ├── datafusion-expr v56.0.0
+     │   │   ├── datafusion v56.0.0 (*)
+     │   │   ├── datafusion-catalog v56.0.0 (*)
+     │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+     │   │   ├── datafusion-datasource v56.0.0 (*)
+     │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+     │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+     │   │   ├── datafusion-datasource-json v56.0.0 (*)
+     │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+     │   │   ├── datafusion-execution v56.0.0 (*)
+     │   │   ├── datafusion-functions v56.0.0 (*)
+     │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+     │   │   ├── datafusion-functions-nested v56.0.0 (*)
+     │   │   ├── datafusion-functions-table v56.0.0 (*)
+     │   │   ├── datafusion-functions-window v56.0.0
+     │   │   │   ├── datafusion v56.0.0 (*)
+     │   │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+     │   │   ├── datafusion-optimizer v56.0.0
+     │   │   │   └── datafusion v56.0.0 (*)
+     │   │   ├── datafusion-physical-expr v56.0.0
+     │   │   │   ├── datafusion v56.0.0 (*)
+     │   │   │   ├── datafusion-catalog v56.0.0 (*)
+     │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+     │   │   │   ├── datafusion-datasource v56.0.0 (*)
+     │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+     │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+     │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+     │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+     │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+     │   │   │   └── datafusion-pruning v56.0.0 (*)
+     │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+     │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+     │   │   ├── datafusion-physical-plan v56.0.0 (*)
+     │   │   ├── datafusion-session v56.0.0 (*)
+     │   │   └── datafusion-sql v56.0.0 (*)
+     │   ├── datafusion-expr-common v56.0.0
+     │   │   ├── datafusion v56.0.0 (*)
+     │   │   ├── datafusion-expr v56.0.0 (*)
+     │   │   ├── datafusion-functions v56.0.0 (*)
+     │   │   ├── datafusion-functions-aggregate-common v56.0.0
+     │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+     │   │   │   ├── datafusion-expr v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+     │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+     │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+     │   │   ├── datafusion-functions-nested v56.0.0 (*)
+     │   │   ├── datafusion-optimizer v56.0.0 (*)
+     │   │   ├── datafusion-physical-expr v56.0.0 (*)
+     │   │   ├── datafusion-physical-expr-common v56.0.0
+     │   │   │   ├── datafusion v56.0.0 (*)
+     │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+     │   │   │   ├── datafusion-datasource v56.0.0 (*)
+     │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+     │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+     │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+     │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+     │   │   │   ├── datafusion-execution v56.0.0 (*)
+     │   │   │   ├── datafusion-expr v56.0.0 (*)
+     │   │   │   ├── datafusion-functions v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+     │   │   │   ├── datafusion-functions-window-common v56.0.0
+     │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+     │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+     │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+     │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+     │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+     │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+     │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+     │   │   │   └── datafusion-pruning v56.0.0 (*)
+     │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+     │   │   ├── datafusion-physical-plan v56.0.0 (*)
+     │   │   └── datafusion-pruning v56.0.0 (*)
+     │   ├── datafusion-functions v56.0.0 (*)
+     │   ├── datafusion-functions-aggregate v56.0.0 (*)
+     │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+     │   ├── datafusion-functions-nested v56.0.0 (*)
+     │   ├── datafusion-functions-table v56.0.0 (*)
+     │   ├── datafusion-functions-window v56.0.0 (*)
+     │   ├── datafusion-functions-window-common v56.0.0 (*)
+     │   ├── datafusion-optimizer v56.0.0 (*)
+     │   ├── datafusion-physical-expr v56.0.0 (*)
+     │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+     │   ├── datafusion-physical-expr-common v56.0.0 (*)
+     │   ├── datafusion-physical-optimizer v56.0.0 (*)
+     │   ├── datafusion-physical-plan v56.0.0 (*)
+     │   ├── datafusion-pruning v56.0.0 (*)
+     │   ├── datafusion-session v56.0.0 (*)
+     │   └── datafusion-sql v56.0.0 (*)
+     └── hashbrown v0.17.2
+         ├── arrow-array v60.2.0
+         │   ├── arrow v60.2.0
+         │   │   ├── datafusion v56.0.0 (*)
+         │   │   ├── datafusion-catalog v56.0.0 (*)
+         │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+         │   │   ├── datafusion-common v56.0.0 (*)
+         │   │   ├── datafusion-datasource v56.0.0 (*)
+         │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+         │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+         │   │   ├── datafusion-datasource-json v56.0.0 (*)
+         │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+         │   │   ├── datafusion-execution v56.0.0 (*)
+         │   │   ├── datafusion-expr v56.0.0 (*)
+         │   │   ├── datafusion-expr-common v56.0.0 (*)
+         │   │   ├── datafusion-functions v56.0.0 (*)
+         │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+         │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+         │   │   ├── datafusion-functions-nested v56.0.0 (*)
+         │   │   ├── datafusion-functions-table v56.0.0 (*)
+         │   │   ├── datafusion-functions-window v56.0.0 (*)
+         │   │   ├── datafusion-optimizer v56.0.0 (*)
+         │   │   ├── datafusion-physical-expr v56.0.0 (*)
+         │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+         │   │   ├── datafusion-physical-expr-common v56.0.0 (*)
+         │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+         │   │   ├── datafusion-physical-plan v56.0.0 (*)
+         │   │   ├── datafusion-pruning v56.0.0 (*)
+         │   │   └── datafusion-sql v56.0.0 (*)
+         │   ├── arrow-arith v60.2.0
+         │   │   └── arrow v60.2.0 (*)
+         │   ├── arrow-cast v60.2.0
+         │   │   ├── arrow v60.2.0 (*)
+         │   │   ├── arrow-csv v60.2.0
+         │   │   │   └── arrow v60.2.0 (*)
+         │   │   └── arrow-json v60.2.0
+         │   │       └── arrow v60.2.0 (*)
+         │   ├── arrow-cmp v60.2.0
+         │   │   ├── arrow-ord v60.2.0
+         │   │   │   ├── arrow v60.2.0 (*)
+         │   │   │   ├── arrow-cast v60.2.0 (*)
+         │   │   │   ├── arrow-json v60.2.0 (*)
+         │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+         │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+         │   │   └── arrow-select v60.2.0
+         │   │       ├── arrow v60.2.0 (*)
+         │   │       ├── arrow-cast v60.2.0 (*)
+         │   │       ├── arrow-ipc v60.2.0
+         │   │       │   ├── arrow v60.2.0 (*)
+         │   │       │   ├── datafusion-common v56.0.0 (*)
+         │   │       │   ├── datafusion-datasource-arrow v56.0.0 (*)
+         │   │       │   ├── datafusion-physical-plan v56.0.0 (*)
+         │   │       │   └── parquet v60.2.0
+         │   │       │       ├── datafusion v56.0.0 (*)
+         │   │       │       ├── datafusion-common v56.0.0 (*)
+         │   │       │       ├── datafusion-datasource-parquet v56.0.0 (*)
+         │   │       │       └── geon-formats v0.1.0-dev
+         │   │       │           └── geon-engine v0.1.0-dev (*)
+         │   │       ├── arrow-json v60.2.0 (*)
+         │   │       ├── arrow-ord v60.2.0 (*)
+         │   │       ├── arrow-string v60.2.0
+         │   │       │   └── arrow v60.2.0 (*)
+         │   │       ├── datafusion-functions v56.0.0 (*)
+         │   │       ├── datafusion-functions-aggregate v56.0.0 (*)
+         │   │       ├── datafusion-physical-plan v56.0.0 (*)
+         │   │       └── parquet v60.2.0 (*)
+         │   ├── arrow-csv v60.2.0 (*)
+         │   ├── arrow-ipc v60.2.0 (*)
+         │   ├── arrow-json v60.2.0 (*)
+         │   ├── arrow-ord v60.2.0 (*)
+         │   ├── arrow-row v60.2.0
+         │   │   └── arrow v60.2.0 (*)
+         │   ├── arrow-select v60.2.0 (*)
+         │   ├── arrow-string v60.2.0 (*)
+         │   ├── geon-engine v0.1.0-dev (*)
+         │   ├── geon-formats v0.1.0-dev (*)
+         │   ├── geon-spatial v0.1.0-dev (*)
+         │   └── parquet v60.2.0 (*)
+         ├── datafusion-common v56.0.0 (*)
+         ├── datafusion-functions-aggregate v56.0.0 (*)
+         ├── datafusion-functions-nested v56.0.0 (*)
+         ├── datafusion-physical-expr v56.0.0 (*)
+         ├── datafusion-physical-expr-common v56.0.0 (*)
+         ├── datafusion-physical-plan v56.0.0 (*)
+         ├── indexmap v2.14.2
+         │   ├── arrow-json v60.2.0 (*)
+         │   ├── datafusion v56.0.0 (*)
+         │   ├── datafusion-common v56.0.0 (*)
+         │   ├── datafusion-expr v56.0.0 (*)
+         │   ├── datafusion-expr-common v56.0.0 (*)
+         │   ├── datafusion-optimizer v56.0.0 (*)
+         │   ├── datafusion-physical-expr v56.0.0 (*)
+         │   ├── datafusion-physical-expr-common v56.0.0 (*)
+         │   ├── datafusion-physical-plan v56.0.0 (*)
+         │   ├── datafusion-sql v56.0.0 (*)
+         │   └── petgraph v0.8.3
+         │       └── datafusion-physical-expr v56.0.0 (*)
+         └── parquet v60.2.0 (*)
+
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 3 duplicate entries for crate 'getrandom'[0m
+    [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:102:1
+    [0m[36m│[0m  
+[0m[36m102[0m [0m[36m│[0m [0m[33m╭[0m [0m[33mgetrandom 0.2.17 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m103[0m [0m[36m│[0m [0m[33m│[0m [0m[33mgetrandom 0.3.4 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m104[0m [0m[36m│[0m [0m[33m│[0m [0m[33mgetrandom 0.4.3 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[33m╰[0m[0m[33m─────────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m getrandom v0.2.17
+      └── rand_core v0.6.4
+          ├── rand v0.8.8
+          │   └── geo v0.32.0
+          │       └── geon-spatial v0.1.0-dev
+          │           └── geon-engine v0.1.0-dev
+          │               └── geon-cli v0.1.0-dev
+          └── rand_chacha v0.3.1
+              └── rand v0.8.8 (*)
+    [0m[36m├[0m getrandom v0.3.4
+      └── rand_core v0.9.5
+          ├── rand v0.9.5
+          │   ├── datafusion-datasource v56.0.0
+          │   │   ├── datafusion v56.0.0
+          │   │   │   ├── geon-engine v0.1.0-dev
+          │   │   │   │   └── geon-cli v0.1.0-dev
+          │   │   │   └── geon-spatial v0.1.0-dev
+          │   │   │       └── geon-engine v0.1.0-dev (*)
+          │   │   ├── datafusion-catalog v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   ├── datafusion-catalog-listing v56.0.0
+          │   │   │   │   └── datafusion v56.0.0 (*)
+          │   │   │   └── datafusion-functions-table v56.0.0
+          │   │   │       └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   ├── datafusion-datasource-arrow v56.0.0
+          │   │   │   └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-datasource-csv v56.0.0
+          │   │   │   └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-datasource-json v56.0.0
+          │   │   │   └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-datasource-parquet v56.0.0
+          │   │   │   └── datafusion v56.0.0 (*)
+          │   │   └── datafusion-pruning v56.0.0
+          │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │       └── datafusion-physical-optimizer v56.0.0
+          │   │           └── datafusion v56.0.0 (*)
+          │   ├── datafusion-execution v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-catalog v56.0.0 (*)
+          │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   ├── datafusion-functions v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-nested v56.0.0
+          │   │   │   │   └── datafusion-sql v56.0.0
+          │   │   │   │       └── datafusion v56.0.0 (*)
+          │   │   │   ├── datafusion-physical-expr-adapter v56.0.0
+          │   │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │   └── datafusion-physical-plan v56.0.0
+          │   │   │       ├── datafusion v56.0.0 (*)
+          │   │   │       ├── datafusion-catalog v56.0.0 (*)
+          │   │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   │       ├── datafusion-datasource v56.0.0 (*)
+          │   │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │   │       ├── datafusion-datasource-json v56.0.0 (*)
+          │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │       ├── datafusion-functions-table v56.0.0 (*)
+          │   │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   │       ├── datafusion-pruning v56.0.0 (*)
+          │   │   │       └── datafusion-session v56.0.0
+          │   │   │           ├── datafusion v56.0.0 (*)
+          │   │   │           ├── datafusion-catalog v56.0.0 (*)
+          │   │   │           ├── datafusion-datasource v56.0.0 (*)
+          │   │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │   │           ├── datafusion-datasource-json v56.0.0 (*)
+          │   │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-functions-aggregate v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   └── datafusion-functions-nested v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   │   └── datafusion-session v56.0.0 (*)
+          │   └── datafusion-functions v56.0.0 (*)
+          └── rand_chacha v0.9.0
+              └── rand v0.9.5 (*)
+    [0m[36m├[0m getrandom v0.4.3
+      ├── ahash v0.8.16
+      │   ├── arrow-array v60.2.0
+      │   │   ├── arrow v60.2.0
+      │   │   │   ├── datafusion v56.0.0
+      │   │   │   │   ├── geon-engine v0.1.0-dev
+      │   │   │   │   │   └── geon-cli v0.1.0-dev
+      │   │   │   │   └── geon-spatial v0.1.0-dev
+      │   │   │   │       └── geon-engine v0.1.0-dev (*)
+      │   │   │   ├── datafusion-catalog v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog-listing v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   └── datafusion-functions-table v56.0.0
+      │   │   │   │       └── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   ├── datafusion-common v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-arrow v56.0.0
+      │   │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-csv v56.0.0
+      │   │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-json v56.0.0
+      │   │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0
+      │   │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-pruning v56.0.0
+      │   │   │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │       └── datafusion-physical-optimizer v56.0.0
+      │   │   │   │   │           └── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   ├── datafusion-execution v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions v56.0.0
+      │   │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-nested v56.0.0
+      │   │   │   │   │   │   │   └── datafusion-sql v56.0.0
+      │   │   │   │   │   │   │       └── datafusion v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0
+      │   │   │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   │   └── datafusion-physical-plan v56.0.0
+      │   │   │   │   │   │       ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   │       ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   │       ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │   │       ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   │       ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   │   │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   │       ├── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   │   │       └── datafusion-session v56.0.0
+      │   │   │   │   │   │           ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   │           ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │   │           ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │   │           ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0
+      │   │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   │   └── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-session v56.0.0 (*)
+      │   │   │   │   ├── datafusion-expr v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-window v56.0.0
+      │   │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-optimizer v56.0.0
+      │   │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr v56.0.0
+      │   │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-session v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-sql v56.0.0 (*)
+      │   │   │   │   ├── datafusion-expr-common v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate-common v56.0.0
+      │   │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr-common v56.0.0
+      │   │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-window-common v56.0.0
+      │   │   │   │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-window-common v56.0.0 (*)
+      │   │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr-common v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   ├── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   ├── datafusion-session v56.0.0 (*)
+      │   │   │   │   └── datafusion-sql v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   ├── datafusion-expr-common v56.0.0 (*)
+      │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr-common v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   ├── datafusion-pruning v56.0.0 (*)
+      │   │   │   └── datafusion-sql v56.0.0 (*)
+      │   │   ├── arrow-arith v60.2.0
+      │   │   │   └── arrow v60.2.0 (*)
+      │   │   ├── arrow-cast v60.2.0
+      │   │   │   ├── arrow v60.2.0 (*)
+      │   │   │   ├── arrow-csv v60.2.0
+      │   │   │   │   └── arrow v60.2.0 (*)
+      │   │   │   └── arrow-json v60.2.0
+      │   │   │       └── arrow v60.2.0 (*)
+      │   │   ├── arrow-cmp v60.2.0
+      │   │   │   ├── arrow-ord v60.2.0
+      │   │   │   │   ├── arrow v60.2.0 (*)
+      │   │   │   │   ├── arrow-cast v60.2.0 (*)
+      │   │   │   │   ├── arrow-json v60.2.0 (*)
+      │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   └── arrow-select v60.2.0
+      │   │   │       ├── arrow v60.2.0 (*)
+      │   │   │       ├── arrow-cast v60.2.0 (*)
+      │   │   │       ├── arrow-ipc v60.2.0
+      │   │   │       │   ├── arrow v60.2.0 (*)
+      │   │   │       │   ├── datafusion-common v56.0.0 (*)
+      │   │   │       │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │       │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │       │   └── parquet v60.2.0
+      │   │   │       │       ├── datafusion v56.0.0 (*)
+      │   │   │       │       ├── datafusion-common v56.0.0 (*)
+      │   │   │       │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │       │       └── geon-formats v0.1.0-dev
+      │   │   │       │           └── geon-engine v0.1.0-dev (*)
+      │   │   │       ├── arrow-json v60.2.0 (*)
+      │   │   │       ├── arrow-ord v60.2.0 (*)
+      │   │   │       ├── arrow-string v60.2.0
+      │   │   │       │   └── arrow v60.2.0 (*)
+      │   │   │       ├── datafusion-functions v56.0.0 (*)
+      │   │   │       ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │       ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │       └── parquet v60.2.0 (*)
+      │   │   ├── arrow-csv v60.2.0 (*)
+      │   │   ├── arrow-ipc v60.2.0 (*)
+      │   │   ├── arrow-json v60.2.0 (*)
+      │   │   ├── arrow-ord v60.2.0 (*)
+      │   │   ├── arrow-row v60.2.0
+      │   │   │   └── arrow v60.2.0 (*)
+      │   │   ├── arrow-select v60.2.0 (*)
+      │   │   ├── arrow-string v60.2.0 (*)
+      │   │   ├── geon-engine v0.1.0-dev (*)
+      │   │   ├── geon-formats v0.1.0-dev (*)
+      │   │   ├── geon-spatial v0.1.0-dev (*)
+      │   │   └── parquet v60.2.0 (*)
+      │   ├── arrow-select v60.2.0 (*)
+      │   └── parquet v60.2.0 (*)
+      ├── tempfile v3.27.0
+      │   ├── datafusion v56.0.0 (*)
+      │   └── datafusion-execution v56.0.0 (*)
+      └── uuid v1.29.3
+          ├── datafusion v56.0.0 (*)
+          ├── datafusion-common v56.0.0 (*)
+          └── datafusion-functions v56.0.0 (*)
+
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 3 duplicate entries for crate 'hashbrown'[0m
+    [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:108:1
+    [0m[36m│[0m  
+[0m[36m108[0m [0m[36m│[0m [0m[33m╭[0m [0m[33mhashbrown 0.14.5 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m109[0m [0m[36m│[0m [0m[33m│[0m [0m[33mhashbrown 0.15.5 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m110[0m [0m[36m│[0m [0m[33m│[0m [0m[33mhashbrown 0.17.2 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[33m╰[0m[0m[33m──────────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m hashbrown v0.14.5
+      └── dashmap v6.2.1
+          ├── datafusion-catalog v56.0.0
+          │   ├── datafusion v56.0.0
+          │   │   ├── geon-engine v0.1.0-dev
+          │   │   │   └── geon-cli v0.1.0-dev
+          │   │   └── geon-spatial v0.1.0-dev
+          │   │       └── geon-engine v0.1.0-dev (*)
+          │   ├── datafusion-catalog-listing v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   └── datafusion-functions-table v56.0.0
+          │       └── datafusion v56.0.0 (*)
+          └── datafusion-execution v56.0.0
+              ├── datafusion v56.0.0 (*)
+              ├── datafusion-catalog v56.0.0 (*)
+              ├── datafusion-catalog-listing v56.0.0 (*)
+              ├── datafusion-datasource v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   ├── datafusion-catalog v56.0.0 (*)
+              │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   ├── datafusion-datasource-arrow v56.0.0
+              │   │   └── datafusion v56.0.0 (*)
+              │   ├── datafusion-datasource-csv v56.0.0
+              │   │   └── datafusion v56.0.0 (*)
+              │   ├── datafusion-datasource-json v56.0.0
+              │   │   └── datafusion v56.0.0 (*)
+              │   ├── datafusion-datasource-parquet v56.0.0
+              │   │   └── datafusion v56.0.0 (*)
+              │   └── datafusion-pruning v56.0.0
+              │       ├── datafusion-datasource-parquet v56.0.0 (*)
+              │       └── datafusion-physical-optimizer v56.0.0
+              │           └── datafusion v56.0.0 (*)
+              ├── datafusion-datasource-arrow v56.0.0 (*)
+              ├── datafusion-datasource-csv v56.0.0 (*)
+              ├── datafusion-datasource-json v56.0.0 (*)
+              ├── datafusion-datasource-parquet v56.0.0 (*)
+              ├── datafusion-functions v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   ├── datafusion-functions-nested v56.0.0
+              │   │   └── datafusion-sql v56.0.0
+              │   │       └── datafusion v56.0.0 (*)
+              │   ├── datafusion-physical-expr-adapter v56.0.0
+              │   │   ├── datafusion v56.0.0 (*)
+              │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   │   ├── datafusion-datasource v56.0.0 (*)
+              │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+              │   └── datafusion-physical-plan v56.0.0
+              │       ├── datafusion v56.0.0 (*)
+              │       ├── datafusion-catalog v56.0.0 (*)
+              │       ├── datafusion-catalog-listing v56.0.0 (*)
+              │       ├── datafusion-datasource v56.0.0 (*)
+              │       ├── datafusion-datasource-arrow v56.0.0 (*)
+              │       ├── datafusion-datasource-csv v56.0.0 (*)
+              │       ├── datafusion-datasource-json v56.0.0 (*)
+              │       ├── datafusion-datasource-parquet v56.0.0 (*)
+              │       ├── datafusion-functions-table v56.0.0 (*)
+              │       ├── datafusion-physical-optimizer v56.0.0 (*)
+              │       ├── datafusion-pruning v56.0.0 (*)
+              │       └── datafusion-session v56.0.0
+              │           ├── datafusion v56.0.0 (*)
+              │           ├── datafusion-catalog v56.0.0 (*)
+              │           ├── datafusion-datasource v56.0.0 (*)
+              │           ├── datafusion-datasource-arrow v56.0.0 (*)
+              │           ├── datafusion-datasource-csv v56.0.0 (*)
+              │           ├── datafusion-datasource-json v56.0.0 (*)
+              │           ├── datafusion-datasource-parquet v56.0.0 (*)
+              │           └── datafusion-physical-optimizer v56.0.0 (*)
+              ├── datafusion-functions-aggregate v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   └── datafusion-functions-nested v56.0.0 (*)
+              ├── datafusion-functions-nested v56.0.0 (*)
+              ├── datafusion-physical-optimizer v56.0.0 (*)
+              ├── datafusion-physical-plan v56.0.0 (*)
+              └── datafusion-session v56.0.0 (*)
+    [0m[36m├[0m hashbrown v0.15.5
+      └── petgraph v0.8.3
+          └── datafusion-physical-expr v56.0.0
+              ├── datafusion v56.0.0
+              │   ├── geon-engine v0.1.0-dev
+              │   │   └── geon-cli v0.1.0-dev
+              │   └── geon-spatial v0.1.0-dev
+              │       └── geon-engine v0.1.0-dev (*)
+              ├── datafusion-catalog v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   ├── datafusion-catalog-listing v56.0.0
+              │   │   └── datafusion v56.0.0 (*)
+              │   └── datafusion-functions-table v56.0.0
+              │       └── datafusion v56.0.0 (*)
+              ├── datafusion-catalog-listing v56.0.0 (*)
+              ├── datafusion-datasource v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   ├── datafusion-catalog v56.0.0 (*)
+              │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   ├── datafusion-datasource-arrow v56.0.0
+              │   │   └── datafusion v56.0.0 (*)
+              │   ├── datafusion-datasource-csv v56.0.0
+              │   │   └── datafusion v56.0.0 (*)
+              │   ├── datafusion-datasource-json v56.0.0
+              │   │   └── datafusion v56.0.0 (*)
+              │   ├── datafusion-datasource-parquet v56.0.0
+              │   │   └── datafusion v56.0.0 (*)
+              │   └── datafusion-pruning v56.0.0
+              │       ├── datafusion-datasource-parquet v56.0.0 (*)
+              │       └── datafusion-physical-optimizer v56.0.0
+              │           └── datafusion v56.0.0 (*)
+              ├── datafusion-datasource-parquet v56.0.0 (*)
+              ├── datafusion-functions-aggregate v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   └── datafusion-functions-nested v56.0.0
+              │       └── datafusion-sql v56.0.0
+              │           └── datafusion v56.0.0 (*)
+              ├── datafusion-functions-table v56.0.0 (*)
+              ├── datafusion-functions-window v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   └── datafusion-physical-optimizer v56.0.0 (*)
+              ├── datafusion-optimizer v56.0.0
+              │   └── datafusion v56.0.0 (*)
+              ├── datafusion-physical-expr-adapter v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   ├── datafusion-datasource v56.0.0 (*)
+              │   └── datafusion-datasource-parquet v56.0.0 (*)
+              ├── datafusion-physical-optimizer v56.0.0 (*)
+              ├── datafusion-physical-plan v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   ├── datafusion-catalog v56.0.0 (*)
+              │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   ├── datafusion-datasource v56.0.0 (*)
+              │   ├── datafusion-datasource-arrow v56.0.0 (*)
+              │   ├── datafusion-datasource-csv v56.0.0 (*)
+              │   ├── datafusion-datasource-json v56.0.0 (*)
+              │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   ├── datafusion-functions-table v56.0.0 (*)
+              │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   ├── datafusion-pruning v56.0.0 (*)
+              │   └── datafusion-session v56.0.0
+              │       ├── datafusion v56.0.0 (*)
+              │       ├── datafusion-catalog v56.0.0 (*)
+              │       ├── datafusion-datasource v56.0.0 (*)
+              │       ├── datafusion-datasource-arrow v56.0.0 (*)
+              │       ├── datafusion-datasource-csv v56.0.0 (*)
+              │       ├── datafusion-datasource-json v56.0.0 (*)
+              │       ├── datafusion-datasource-parquet v56.0.0 (*)
+              │       └── datafusion-physical-optimizer v56.0.0 (*)
+              └── datafusion-pruning v56.0.0 (*)
+    [0m[36m├[0m hashbrown v0.17.2
+      ├── arrow-array v60.2.0
+      │   ├── arrow v60.2.0
+      │   │   ├── datafusion v56.0.0
+      │   │   │   ├── geon-engine v0.1.0-dev
+      │   │   │   │   └── geon-cli v0.1.0-dev
+      │   │   │   └── geon-spatial v0.1.0-dev
+      │   │   │       └── geon-engine v0.1.0-dev (*)
+      │   │   ├── datafusion-catalog v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog-listing v56.0.0
+      │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   └── datafusion-functions-table v56.0.0
+      │   │   │       └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   ├── datafusion-common v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-arrow v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-csv v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-json v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-parquet v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   └── datafusion-pruning v56.0.0
+      │   │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │       └── datafusion-physical-optimizer v56.0.0
+      │   │   │   │           └── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   ├── datafusion-execution v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-nested v56.0.0
+      │   │   │   │   │   │   └── datafusion-sql v56.0.0
+      │   │   │   │   │   │       └── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0
+      │   │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-physical-plan v56.0.0
+      │   │   │   │   │       ├── datafusion v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   │       └── datafusion-session v56.0.0
+      │   │   │   │   │           ├── datafusion v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-aggregate v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   └── datafusion-session v56.0.0 (*)
+      │   │   │   ├── datafusion-expr v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-window v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-optimizer v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   ├── datafusion-session v56.0.0 (*)
+      │   │   │   │   └── datafusion-sql v56.0.0 (*)
+      │   │   │   ├── datafusion-expr-common v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-aggregate-common v56.0.0
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr-common v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-window-common v56.0.0
+      │   │   │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-window-common v56.0.0 (*)
+      │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr-common v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   ├── datafusion-pruning v56.0.0 (*)
+      │   │   │   ├── datafusion-session v56.0.0 (*)
+      │   │   │   └── datafusion-sql v56.0.0 (*)
+      │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   ├── datafusion-expr-common v56.0.0 (*)
+      │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr-common v56.0.0 (*)
+      │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   ├── datafusion-pruning v56.0.0 (*)
+      │   │   └── datafusion-sql v56.0.0 (*)
+      │   ├── arrow-arith v60.2.0
+      │   │   └── arrow v60.2.0 (*)
+      │   ├── arrow-cast v60.2.0
+      │   │   ├── arrow v60.2.0 (*)
+      │   │   ├── arrow-csv v60.2.0
+      │   │   │   └── arrow v60.2.0 (*)
+      │   │   └── arrow-json v60.2.0
+      │   │       └── arrow v60.2.0 (*)
+      │   ├── arrow-cmp v60.2.0
+      │   │   ├── arrow-ord v60.2.0
+      │   │   │   ├── arrow v60.2.0 (*)
+      │   │   │   ├── arrow-cast v60.2.0 (*)
+      │   │   │   ├── arrow-json v60.2.0 (*)
+      │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   │   └── arrow-select v60.2.0
+      │   │       ├── arrow v60.2.0 (*)
+      │   │       ├── arrow-cast v60.2.0 (*)
+      │   │       ├── arrow-ipc v60.2.0
+      │   │       │   ├── arrow v60.2.0 (*)
+      │   │       │   ├── datafusion-common v56.0.0 (*)
+      │   │       │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │       │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │       │   └── parquet v60.2.0
+      │   │       │       ├── datafusion v56.0.0 (*)
+      │   │       │       ├── datafusion-common v56.0.0 (*)
+      │   │       │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │       │       └── geon-formats v0.1.0-dev
+      │   │       │           └── geon-engine v0.1.0-dev (*)
+      │   │       ├── arrow-json v60.2.0 (*)
+      │   │       ├── arrow-ord v60.2.0 (*)
+      │   │       ├── arrow-string v60.2.0
+      │   │       │   └── arrow v60.2.0 (*)
+      │   │       ├── datafusion-functions v56.0.0 (*)
+      │   │       ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │       ├── datafusion-physical-plan v56.0.0 (*)
+      │   │       └── parquet v60.2.0 (*)
+      │   ├── arrow-csv v60.2.0 (*)
+      │   ├── arrow-ipc v60.2.0 (*)
+      │   ├── arrow-json v60.2.0 (*)
+      │   ├── arrow-ord v60.2.0 (*)
+      │   ├── arrow-row v60.2.0
+      │   │   └── arrow v60.2.0 (*)
+      │   ├── arrow-select v60.2.0 (*)
+      │   ├── arrow-string v60.2.0 (*)
+      │   ├── geon-engine v0.1.0-dev (*)
+      │   ├── geon-formats v0.1.0-dev (*)
+      │   ├── geon-spatial v0.1.0-dev (*)
+      │   └── parquet v60.2.0 (*)
+      ├── datafusion-common v56.0.0 (*)
+      ├── datafusion-functions-aggregate v56.0.0 (*)
+      ├── datafusion-functions-nested v56.0.0 (*)
+      ├── datafusion-physical-expr v56.0.0 (*)
+      ├── datafusion-physical-expr-common v56.0.0 (*)
+      ├── datafusion-physical-plan v56.0.0 (*)
+      ├── indexmap v2.14.2
+      │   ├── arrow-json v60.2.0 (*)
+      │   ├── datafusion v56.0.0 (*)
+      │   ├── datafusion-common v56.0.0 (*)
+      │   ├── datafusion-expr v56.0.0 (*)
+      │   ├── datafusion-expr-common v56.0.0 (*)
+      │   ├── datafusion-optimizer v56.0.0 (*)
+      │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   ├── datafusion-physical-expr-common v56.0.0 (*)
+      │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   ├── datafusion-sql v56.0.0 (*)
+      │   └── petgraph v0.8.3
+      │       └── datafusion-physical-expr v56.0.0 (*)
+      └── parquet v60.2.0 (*)
+
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 2 duplicate entries for crate 'lock_api'[0m
+    [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:144:1
+    [0m[36m│[0m  
+[0m[36m144[0m [0m[36m│[0m [0m[33m╭[0m [0m[33mlock_api 0.4.14 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m145[0m [0m[36m│[0m [0m[33m│[0m [0m[33mlock_api 0.5.0 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[33m╰[0m[0m[33m────────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m lock_api v0.4.14
+      ├── dashmap v6.2.1
+      │   ├── datafusion-catalog v56.0.0
+      │   │   ├── datafusion v56.0.0
+      │   │   │   ├── geon-engine v0.1.0-dev
+      │   │   │   │   └── geon-cli v0.1.0-dev
+      │   │   │   └── geon-spatial v0.1.0-dev
+      │   │   │       └── geon-engine v0.1.0-dev (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   └── datafusion-functions-table v56.0.0
+      │   │       └── datafusion v56.0.0 (*)
+      │   └── datafusion-execution v56.0.0
+      │       ├── datafusion v56.0.0 (*)
+      │       ├── datafusion-catalog v56.0.0 (*)
+      │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │       ├── datafusion-datasource v56.0.0
+      │       │   ├── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-catalog v56.0.0 (*)
+      │       │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │       │   ├── datafusion-datasource-arrow v56.0.0
+      │       │   │   └── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-datasource-csv v56.0.0
+      │       │   │   └── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-datasource-json v56.0.0
+      │       │   │   └── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-datasource-parquet v56.0.0
+      │       │   │   └── datafusion v56.0.0 (*)
+      │       │   └── datafusion-pruning v56.0.0
+      │       │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │       └── datafusion-physical-optimizer v56.0.0
+      │       │           └── datafusion v56.0.0 (*)
+      │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │       ├── datafusion-datasource-json v56.0.0 (*)
+      │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       ├── datafusion-functions v56.0.0
+      │       │   ├── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │   ├── datafusion-functions-nested v56.0.0
+      │       │   │   └── datafusion-sql v56.0.0
+      │       │   │       └── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-physical-expr-adapter v56.0.0
+      │       │   │   ├── datafusion v56.0.0 (*)
+      │       │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │       │   │   ├── datafusion-datasource v56.0.0 (*)
+      │       │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+      │       │   └── datafusion-physical-plan v56.0.0
+      │       │       ├── datafusion v56.0.0 (*)
+      │       │       ├── datafusion-catalog v56.0.0 (*)
+      │       │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │       │       ├── datafusion-datasource v56.0.0 (*)
+      │       │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │       │       ├── datafusion-datasource-json v56.0.0 (*)
+      │       │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │       ├── datafusion-functions-table v56.0.0 (*)
+      │       │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │       │       ├── datafusion-pruning v56.0.0 (*)
+      │       │       └── datafusion-session v56.0.0
+      │       │           ├── datafusion v56.0.0 (*)
+      │       │           ├── datafusion-catalog v56.0.0 (*)
+      │       │           ├── datafusion-datasource v56.0.0 (*)
+      │       │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │       │           ├── datafusion-datasource-json v56.0.0 (*)
+      │       │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │           └── datafusion-physical-optimizer v56.0.0 (*)
+      │       ├── datafusion-functions-aggregate v56.0.0
+      │       │   ├── datafusion v56.0.0 (*)
+      │       │   └── datafusion-functions-nested v56.0.0 (*)
+      │       ├── datafusion-functions-nested v56.0.0 (*)
+      │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │       ├── datafusion-physical-plan v56.0.0 (*)
+      │       └── datafusion-session v56.0.0 (*)
+      └── parking_lot v0.12.5
+          └── object_store v0.14.2
+              ├── datafusion v56.0.0 (*)
+              ├── datafusion-catalog v56.0.0 (*)
+              ├── datafusion-catalog-listing v56.0.0 (*)
+              ├── datafusion-common v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   ├── datafusion-catalog v56.0.0 (*)
+              │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   ├── datafusion-datasource v56.0.0 (*)
+              │   ├── datafusion-datasource-arrow v56.0.0 (*)
+              │   ├── datafusion-datasource-csv v56.0.0 (*)
+              │   ├── datafusion-datasource-json v56.0.0 (*)
+              │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   ├── datafusion-execution v56.0.0 (*)
+              │   ├── datafusion-expr v56.0.0
+              │   │   ├── datafusion v56.0.0 (*)
+              │   │   ├── datafusion-catalog v56.0.0 (*)
+              │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   │   ├── datafusion-datasource v56.0.0 (*)
+              │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+              │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+              │   │   ├── datafusion-datasource-json v56.0.0 (*)
+              │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   │   ├── datafusion-execution v56.0.0 (*)
+              │   │   ├── datafusion-functions v56.0.0 (*)
+              │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   │   ├── datafusion-functions-table v56.0.0 (*)
+              │   │   ├── datafusion-functions-window v56.0.0
+              │   │   │   ├── datafusion v56.0.0 (*)
+              │   │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   ├── datafusion-optimizer v56.0.0
+              │   │   │   └── datafusion v56.0.0 (*)
+              │   │   ├── datafusion-physical-expr v56.0.0
+              │   │   │   ├── datafusion v56.0.0 (*)
+              │   │   │   ├── datafusion-catalog v56.0.0 (*)
+              │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+              │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   │   └── datafusion-pruning v56.0.0 (*)
+              │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+              │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   ├── datafusion-session v56.0.0 (*)
+              │   │   └── datafusion-sql v56.0.0 (*)
+              │   ├── datafusion-expr-common v56.0.0
+              │   │   ├── datafusion v56.0.0 (*)
+              │   │   ├── datafusion-expr v56.0.0 (*)
+              │   │   ├── datafusion-functions v56.0.0 (*)
+              │   │   ├── datafusion-functions-aggregate-common v56.0.0
+              │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   │   │   ├── datafusion-expr v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+              │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+              │   │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   │   ├── datafusion-optimizer v56.0.0 (*)
+              │   │   ├── datafusion-physical-expr v56.0.0 (*)
+              │   │   ├── datafusion-physical-expr-common v56.0.0
+              │   │   │   ├── datafusion v56.0.0 (*)
+              │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   │   │   ├── datafusion-execution v56.0.0 (*)
+              │   │   │   ├── datafusion-expr v56.0.0 (*)
+              │   │   │   ├── datafusion-functions v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-window-common v56.0.0
+              │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+              │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+              │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   │   └── datafusion-pruning v56.0.0 (*)
+              │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   └── datafusion-pruning v56.0.0 (*)
+              │   ├── datafusion-functions v56.0.0 (*)
+              │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+              │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   ├── datafusion-functions-table v56.0.0 (*)
+              │   ├── datafusion-functions-window v56.0.0 (*)
+              │   ├── datafusion-functions-window-common v56.0.0 (*)
+              │   ├── datafusion-optimizer v56.0.0 (*)
+              │   ├── datafusion-physical-expr v56.0.0 (*)
+              │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+              │   ├── datafusion-physical-expr-common v56.0.0 (*)
+              │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   ├── datafusion-pruning v56.0.0 (*)
+              │   ├── datafusion-session v56.0.0 (*)
+              │   └── datafusion-sql v56.0.0 (*)
+              ├── datafusion-datasource v56.0.0 (*)
+              ├── datafusion-datasource-arrow v56.0.0 (*)
+              ├── datafusion-datasource-csv v56.0.0 (*)
+              ├── datafusion-datasource-json v56.0.0 (*)
+              ├── datafusion-datasource-parquet v56.0.0 (*)
+              ├── datafusion-execution v56.0.0 (*)
+              └── parquet v60.2.0
+                  ├── datafusion v56.0.0 (*)
+                  ├── datafusion-common v56.0.0 (*)
+                  ├── datafusion-datasource-parquet v56.0.0 (*)
+                  └── geon-formats v0.1.0-dev
+                      └── geon-engine v0.1.0-dev (*)
+    [0m[36m├[0m lock_api v0.5.0
+      └── parking_lot v0.13.0
+          ├── datafusion v56.0.0
+          │   ├── geon-engine v0.1.0-dev
+          │   │   └── geon-cli v0.1.0-dev
+          │   └── geon-spatial v0.1.0-dev
+          │       └── geon-engine v0.1.0-dev (*)
+          ├── datafusion-catalog v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   └── datafusion-functions-table v56.0.0
+          │       └── datafusion v56.0.0 (*)
+          ├── datafusion-datasource v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource-arrow v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-datasource-csv v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-datasource-json v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   └── datafusion-pruning v56.0.0
+          │       ├── datafusion-datasource-parquet v56.0.0 (*)
+          │       └── datafusion-physical-optimizer v56.0.0
+          │           └── datafusion v56.0.0 (*)
+          ├── datafusion-datasource-parquet v56.0.0 (*)
+          ├── datafusion-execution v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource v56.0.0 (*)
+          │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   ├── datafusion-functions v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0
+          │   │   │   └── datafusion-sql v56.0.0
+          │   │   │       └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr-adapter v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   └── datafusion-physical-plan v56.0.0
+          │   │       ├── datafusion v56.0.0 (*)
+          │   │       ├── datafusion-catalog v56.0.0 (*)
+          │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │       ├── datafusion-datasource v56.0.0 (*)
+          │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │       ├── datafusion-datasource-json v56.0.0 (*)
+          │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │       ├── datafusion-functions-table v56.0.0 (*)
+          │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │       ├── datafusion-pruning v56.0.0 (*)
+          │   │       └── datafusion-session v56.0.0
+          │   │           ├── datafusion v56.0.0 (*)
+          │   │           ├── datafusion-catalog v56.0.0 (*)
+          │   │           ├── datafusion-datasource v56.0.0 (*)
+          │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │           ├── datafusion-datasource-json v56.0.0 (*)
+          │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   └── datafusion-functions-nested v56.0.0 (*)
+          │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   └── datafusion-session v56.0.0 (*)
+          ├── datafusion-functions-table v56.0.0 (*)
+          ├── datafusion-physical-expr v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   ├── datafusion-functions-table v56.0.0 (*)
+          │   ├── datafusion-functions-window v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-optimizer v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+          │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   └── datafusion-pruning v56.0.0 (*)
+          ├── datafusion-physical-expr-common v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource v56.0.0 (*)
+          │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   ├── datafusion-execution v56.0.0 (*)
+          │   ├── datafusion-expr v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-catalog v56.0.0 (*)
+          │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   ├── datafusion-execution v56.0.0 (*)
+          │   │   ├── datafusion-functions v56.0.0 (*)
+          │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   │   ├── datafusion-functions-table v56.0.0 (*)
+          │   │   ├── datafusion-functions-window v56.0.0 (*)
+          │   │   ├── datafusion-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+          │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   │   ├── datafusion-session v56.0.0 (*)
+          │   │   └── datafusion-sql v56.0.0 (*)
+          │   ├── datafusion-functions v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate-common v56.0.0
+          │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   ├── datafusion-expr v56.0.0 (*)
+          │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr v56.0.0 (*)
+          │   │   └── datafusion-physical-plan v56.0.0 (*)
+          │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   ├── datafusion-functions-window v56.0.0 (*)
+          │   ├── datafusion-functions-window-common v56.0.0
+          │   │   ├── datafusion-expr v56.0.0 (*)
+          │   │   ├── datafusion-functions-window v56.0.0 (*)
+          │   │   └── datafusion-physical-plan v56.0.0 (*)
+          │   ├── datafusion-physical-expr v56.0.0 (*)
+          │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+          │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   └── datafusion-pruning v56.0.0 (*)
+          ├── datafusion-physical-plan v56.0.0 (*)
+          └── datafusion-session v56.0.0 (*)
+
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 2 duplicate entries for crate 'num-bigint'[0m
+    [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:150:1
+    [0m[36m│[0m  
+[0m[36m150[0m [0m[36m│[0m [0m[33m╭[0m [0m[33mnum-bigint 0.4.8 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m151[0m [0m[36m│[0m [0m[33m│[0m [0m[33mnum-bigint 0.5.1 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[33m╰[0m[0m[33m──────────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m num-bigint v0.4.8
+      └── bigdecimal v0.4.11
+          └── datafusion-sql v56.0.0
+              └── datafusion v56.0.0
+                  ├── geon-engine v0.1.0-dev
+                  │   └── geon-cli v0.1.0-dev
+                  └── geon-spatial v0.1.0-dev
+                      └── geon-engine v0.1.0-dev (*)
+    [0m[36m├[0m num-bigint v0.5.1
+      ├── arrow-buffer v60.2.0
+      │   ├── arrow v60.2.0
+      │   │   ├── datafusion v56.0.0
+      │   │   │   ├── geon-engine v0.1.0-dev
+      │   │   │   │   └── geon-cli v0.1.0-dev
+      │   │   │   └── geon-spatial v0.1.0-dev
+      │   │   │       └── geon-engine v0.1.0-dev (*)
+      │   │   ├── datafusion-catalog v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog-listing v56.0.0
+      │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   └── datafusion-functions-table v56.0.0
+      │   │   │       └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   ├── datafusion-common v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-arrow v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-csv v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-json v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-parquet v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   └── datafusion-pruning v56.0.0
+      │   │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │       └── datafusion-physical-optimizer v56.0.0
+      │   │   │   │           └── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   ├── datafusion-execution v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-nested v56.0.0
+      │   │   │   │   │   │   └── datafusion-sql v56.0.0
+      │   │   │   │   │   │       └── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0
+      │   │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-physical-plan v56.0.0
+      │   │   │   │   │       ├── datafusion v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │       ├── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   │       └── datafusion-session v56.0.0
+      │   │   │   │   │           ├── datafusion v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-aggregate v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   └── datafusion-session v56.0.0 (*)
+      │   │   │   ├── datafusion-expr v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-window v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-optimizer v56.0.0
+      │   │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   ├── datafusion-session v56.0.0 (*)
+      │   │   │   │   └── datafusion-sql v56.0.0 (*)
+      │   │   │   ├── datafusion-expr-common v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-aggregate-common v56.0.0
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-expr-common v56.0.0
+      │   │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-functions-window-common v56.0.0
+      │   │   │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-window-common v56.0.0 (*)
+      │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr-common v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   ├── datafusion-pruning v56.0.0 (*)
+      │   │   │   ├── datafusion-session v56.0.0 (*)
+      │   │   │   └── datafusion-sql v56.0.0 (*)
+      │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   ├── datafusion-expr-common v56.0.0 (*)
+      │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr-common v56.0.0 (*)
+      │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   ├── datafusion-pruning v56.0.0 (*)
+      │   │   └── datafusion-sql v56.0.0 (*)
+      │   ├── arrow-arith v60.2.0
+      │   │   └── arrow v60.2.0 (*)
+      │   ├── arrow-array v60.2.0
+      │   │   ├── arrow v60.2.0 (*)
+      │   │   ├── arrow-arith v60.2.0 (*)
+      │   │   ├── arrow-cast v60.2.0
+      │   │   │   ├── arrow v60.2.0 (*)
+      │   │   │   ├── arrow-csv v60.2.0
+      │   │   │   │   └── arrow v60.2.0 (*)
+      │   │   │   └── arrow-json v60.2.0
+      │   │   │       └── arrow v60.2.0 (*)
+      │   │   ├── arrow-cmp v60.2.0
+      │   │   │   ├── arrow-ord v60.2.0
+      │   │   │   │   ├── arrow v60.2.0 (*)
+      │   │   │   │   ├── arrow-cast v60.2.0 (*)
+      │   │   │   │   ├── arrow-json v60.2.0 (*)
+      │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   └── arrow-select v60.2.0
+      │   │   │       ├── arrow v60.2.0 (*)
+      │   │   │       ├── arrow-cast v60.2.0 (*)
+      │   │   │       ├── arrow-ipc v60.2.0
+      │   │   │       │   ├── arrow v60.2.0 (*)
+      │   │   │       │   ├── datafusion-common v56.0.0 (*)
+      │   │   │       │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │       │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │       │   └── parquet v60.2.0
+      │   │   │       │       ├── datafusion v56.0.0 (*)
+      │   │   │       │       ├── datafusion-common v56.0.0 (*)
+      │   │   │       │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │       │       └── geon-formats v0.1.0-dev
+      │   │   │       │           └── geon-engine v0.1.0-dev (*)
+      │   │   │       ├── arrow-json v60.2.0 (*)
+      │   │   │       ├── arrow-ord v60.2.0 (*)
+      │   │   │       ├── arrow-string v60.2.0
+      │   │   │       │   └── arrow v60.2.0 (*)
+      │   │   │       ├── datafusion-functions v56.0.0 (*)
+      │   │   │       ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │       ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │       └── parquet v60.2.0 (*)
+      │   │   ├── arrow-csv v60.2.0 (*)
+      │   │   ├── arrow-ipc v60.2.0 (*)
+      │   │   ├── arrow-json v60.2.0 (*)
+      │   │   ├── arrow-ord v60.2.0 (*)
+      │   │   ├── arrow-row v60.2.0
+      │   │   │   └── arrow v60.2.0 (*)
+      │   │   ├── arrow-select v60.2.0 (*)
+      │   │   ├── arrow-string v60.2.0 (*)
+      │   │   ├── geon-engine v0.1.0-dev (*)
+      │   │   ├── geon-formats v0.1.0-dev (*)
+      │   │   ├── geon-spatial v0.1.0-dev (*)
+      │   │   └── parquet v60.2.0 (*)
+      │   ├── arrow-cast v60.2.0 (*)
+      │   ├── arrow-cmp v60.2.0 (*)
+      │   ├── arrow-data v60.2.0
+      │   │   ├── arrow v60.2.0 (*)
+      │   │   ├── arrow-arith v60.2.0 (*)
+      │   │   ├── arrow-array v60.2.0 (*)
+      │   │   ├── arrow-cast v60.2.0 (*)
+      │   │   ├── arrow-ipc v60.2.0 (*)
+      │   │   ├── arrow-ord v60.2.0 (*)
+      │   │   ├── arrow-row v60.2.0 (*)
+      │   │   ├── arrow-select v60.2.0 (*)
+      │   │   ├── arrow-string v60.2.0 (*)
+      │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   └── parquet v60.2.0 (*)
+      │   ├── arrow-ipc v60.2.0 (*)
+      │   ├── arrow-json v60.2.0 (*)
+      │   ├── arrow-ord v60.2.0 (*)
+      │   ├── arrow-row v60.2.0 (*)
+      │   ├── arrow-select v60.2.0 (*)
+      │   ├── arrow-string v60.2.0 (*)
+      │   ├── datafusion-execution v56.0.0 (*)
+      │   ├── datafusion-functions v56.0.0 (*)
+      │   └── parquet v60.2.0 (*)
+      └── parquet v60.2.0 (*)
+
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 2 duplicate entries for crate 'parking_lot'[0m
+    [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:157:1
+    [0m[36m│[0m  
+[0m[36m157[0m [0m[36m│[0m [0m[33m╭[0m [0m[33mparking_lot 0.12.5 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m158[0m [0m[36m│[0m [0m[33m│[0m [0m[33mparking_lot 0.13.0 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[33m╰[0m[0m[33m────────────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m parking_lot v0.12.5
+      └── object_store v0.14.2
+          ├── datafusion v56.0.0
+          │   ├── geon-engine v0.1.0-dev
+          │   │   └── geon-cli v0.1.0-dev
+          │   └── geon-spatial v0.1.0-dev
+          │       └── geon-engine v0.1.0-dev (*)
+          ├── datafusion-catalog v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   └── datafusion-functions-table v56.0.0
+          │       └── datafusion v56.0.0 (*)
+          ├── datafusion-catalog-listing v56.0.0 (*)
+          ├── datafusion-common v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-catalog v56.0.0 (*)
+          │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   ├── datafusion-datasource-arrow v56.0.0
+          │   │   │   └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-datasource-csv v56.0.0
+          │   │   │   └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-datasource-json v56.0.0
+          │   │   │   └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-datasource-parquet v56.0.0
+          │   │   │   └── datafusion v56.0.0 (*)
+          │   │   └── datafusion-pruning v56.0.0
+          │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │       └── datafusion-physical-optimizer v56.0.0
+          │   │           └── datafusion v56.0.0 (*)
+          │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   ├── datafusion-execution v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-catalog v56.0.0 (*)
+          │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   ├── datafusion-functions v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-nested v56.0.0
+          │   │   │   │   └── datafusion-sql v56.0.0
+          │   │   │   │       └── datafusion v56.0.0 (*)
+          │   │   │   ├── datafusion-physical-expr-adapter v56.0.0
+          │   │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │   └── datafusion-physical-plan v56.0.0
+          │   │   │       ├── datafusion v56.0.0 (*)
+          │   │   │       ├── datafusion-catalog v56.0.0 (*)
+          │   │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   │       ├── datafusion-datasource v56.0.0 (*)
+          │   │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │   │       ├── datafusion-datasource-json v56.0.0 (*)
+          │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │       ├── datafusion-functions-table v56.0.0 (*)
+          │   │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   │       ├── datafusion-pruning v56.0.0 (*)
+          │   │   │       └── datafusion-session v56.0.0
+          │   │   │           ├── datafusion v56.0.0 (*)
+          │   │   │           ├── datafusion-catalog v56.0.0 (*)
+          │   │   │           ├── datafusion-datasource v56.0.0 (*)
+          │   │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │   │           ├── datafusion-datasource-json v56.0.0 (*)
+          │   │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-functions-aggregate v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   └── datafusion-functions-nested v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   │   └── datafusion-session v56.0.0 (*)
+          │   ├── datafusion-expr v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-catalog v56.0.0 (*)
+          │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   ├── datafusion-execution v56.0.0 (*)
+          │   │   ├── datafusion-functions v56.0.0 (*)
+          │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   │   ├── datafusion-functions-table v56.0.0 (*)
+          │   │   ├── datafusion-functions-window v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-optimizer v56.0.0
+          │   │   │   └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   ├── datafusion-catalog v56.0.0 (*)
+          │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+          │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+          │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+          │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   │   │   └── datafusion-pruning v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+          │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   │   ├── datafusion-session v56.0.0 (*)
+          │   │   └── datafusion-sql v56.0.0 (*)
+          │   ├── datafusion-expr-common v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-expr v56.0.0 (*)
+          │   │   ├── datafusion-functions v56.0.0 (*)
+          │   │   ├── datafusion-functions-aggregate-common v56.0.0
+          │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │   ├── datafusion-expr v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+          │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   │   ├── datafusion-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr-common v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   │   ├── datafusion-execution v56.0.0 (*)
+          │   │   │   ├── datafusion-expr v56.0.0 (*)
+          │   │   │   ├── datafusion-functions v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+          │   │   │   ├── datafusion-functions-window-common v56.0.0
+          │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+          │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+          │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+          │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+          │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+          │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   │   │   └── datafusion-pruning v56.0.0 (*)
+          │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   │   └── datafusion-pruning v56.0.0 (*)
+          │   ├── datafusion-functions v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+          │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   ├── datafusion-functions-table v56.0.0 (*)
+          │   ├── datafusion-functions-window v56.0.0 (*)
+          │   ├── datafusion-functions-window-common v56.0.0 (*)
+          │   ├── datafusion-optimizer v56.0.0 (*)
+          │   ├── datafusion-physical-expr v56.0.0 (*)
+          │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+          │   ├── datafusion-physical-expr-common v56.0.0 (*)
+          │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   ├── datafusion-pruning v56.0.0 (*)
+          │   ├── datafusion-session v56.0.0 (*)
+          │   └── datafusion-sql v56.0.0 (*)
+          ├── datafusion-datasource v56.0.0 (*)
+          ├── datafusion-datasource-arrow v56.0.0 (*)
+          ├── datafusion-datasource-csv v56.0.0 (*)
+          ├── datafusion-datasource-json v56.0.0 (*)
+          ├── datafusion-datasource-parquet v56.0.0 (*)
+          ├── datafusion-execution v56.0.0 (*)
+          └── parquet v60.2.0
+              ├── datafusion v56.0.0 (*)
+              ├── datafusion-common v56.0.0 (*)
+              ├── datafusion-datasource-parquet v56.0.0 (*)
+              └── geon-formats v0.1.0-dev
+                  └── geon-engine v0.1.0-dev (*)
+    [0m[36m├[0m parking_lot v0.13.0
+      ├── datafusion v56.0.0
+      │   ├── geon-engine v0.1.0-dev
+      │   │   └── geon-cli v0.1.0-dev
+      │   └── geon-spatial v0.1.0-dev
+      │       └── geon-engine v0.1.0-dev (*)
+      ├── datafusion-catalog v56.0.0
+      │   ├── datafusion v56.0.0 (*)
+      │   ├── datafusion-catalog-listing v56.0.0
+      │   │   └── datafusion v56.0.0 (*)
+      │   └── datafusion-functions-table v56.0.0
+      │       └── datafusion v56.0.0 (*)
+      ├── datafusion-datasource v56.0.0
+      │   ├── datafusion v56.0.0 (*)
+      │   ├── datafusion-catalog v56.0.0 (*)
+      │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   ├── datafusion-datasource-arrow v56.0.0
+      │   │   └── datafusion v56.0.0 (*)
+      │   ├── datafusion-datasource-csv v56.0.0
+      │   │   └── datafusion v56.0.0 (*)
+      │   ├── datafusion-datasource-json v56.0.0
+      │   │   └── datafusion v56.0.0 (*)
+      │   ├── datafusion-datasource-parquet v56.0.0
+      │   │   └── datafusion v56.0.0 (*)
+      │   └── datafusion-pruning v56.0.0
+      │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       └── datafusion-physical-optimizer v56.0.0
+      │           └── datafusion v56.0.0 (*)
+      ├── datafusion-datasource-parquet v56.0.0 (*)
+      ├── datafusion-execution v56.0.0
+      │   ├── datafusion v56.0.0 (*)
+      │   ├── datafusion-catalog v56.0.0 (*)
+      │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   ├── datafusion-datasource v56.0.0 (*)
+      │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   ├── datafusion-functions v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   ├── datafusion-functions-nested v56.0.0
+      │   │   │   └── datafusion-sql v56.0.0
+      │   │   │       └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr-adapter v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   └── datafusion-physical-plan v56.0.0
+      │   │       ├── datafusion v56.0.0 (*)
+      │   │       ├── datafusion-catalog v56.0.0 (*)
+      │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │       ├── datafusion-datasource v56.0.0 (*)
+      │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │       ├── datafusion-datasource-json v56.0.0 (*)
+      │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │       ├── datafusion-functions-table v56.0.0 (*)
+      │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │       ├── datafusion-pruning v56.0.0 (*)
+      │   │       └── datafusion-session v56.0.0
+      │   │           ├── datafusion v56.0.0 (*)
+      │   │           ├── datafusion-catalog v56.0.0 (*)
+      │   │           ├── datafusion-datasource v56.0.0 (*)
+      │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │           ├── datafusion-datasource-json v56.0.0 (*)
+      │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+      │   ├── datafusion-functions-aggregate v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   └── datafusion-functions-nested v56.0.0 (*)
+      │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   └── datafusion-session v56.0.0 (*)
+      ├── datafusion-functions-table v56.0.0 (*)
+      ├── datafusion-physical-expr v56.0.0
+      │   ├── datafusion v56.0.0 (*)
+      │   ├── datafusion-catalog v56.0.0 (*)
+      │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   ├── datafusion-datasource v56.0.0 (*)
+      │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   ├── datafusion-functions-table v56.0.0 (*)
+      │   ├── datafusion-functions-window v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+      │   ├── datafusion-optimizer v56.0.0
+      │   │   └── datafusion v56.0.0 (*)
+      │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   └── datafusion-pruning v56.0.0 (*)
+      ├── datafusion-physical-expr-common v56.0.0
+      │   ├── datafusion v56.0.0 (*)
+      │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   ├── datafusion-datasource v56.0.0 (*)
+      │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   ├── datafusion-execution v56.0.0 (*)
+      │   ├── datafusion-expr v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   ├── datafusion-session v56.0.0 (*)
+      │   │   └── datafusion-sql v56.0.0 (*)
+      │   ├── datafusion-functions v56.0.0 (*)
+      │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   ├── datafusion-functions-aggregate-common v56.0.0
+      │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   ├── datafusion-functions-window v56.0.0 (*)
+      │   ├── datafusion-functions-window-common v56.0.0
+      │   │   ├── datafusion-expr v56.0.0 (*)
+      │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │   ├── datafusion-physical-expr v56.0.0 (*)
+      │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   └── datafusion-pruning v56.0.0 (*)
+      ├── datafusion-physical-plan v56.0.0 (*)
+      └── datafusion-session v56.0.0 (*)
+
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 2 duplicate entries for crate 'parking_lot_core'[0m
+    [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:159:1
+    [0m[36m│[0m  
+[0m[36m159[0m [0m[36m│[0m [0m[33m╭[0m [0m[33mparking_lot_core 0.9.12 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m160[0m [0m[36m│[0m [0m[33m│[0m [0m[33mparking_lot_core 0.10.0 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[33m╰[0m[0m[33m─────────────────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m parking_lot_core v0.9.12
+      ├── dashmap v6.2.1
+      │   ├── datafusion-catalog v56.0.0
+      │   │   ├── datafusion v56.0.0
+      │   │   │   ├── geon-engine v0.1.0-dev
+      │   │   │   │   └── geon-cli v0.1.0-dev
+      │   │   │   └── geon-spatial v0.1.0-dev
+      │   │   │       └── geon-engine v0.1.0-dev (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   └── datafusion-functions-table v56.0.0
+      │   │       └── datafusion v56.0.0 (*)
+      │   └── datafusion-execution v56.0.0
+      │       ├── datafusion v56.0.0 (*)
+      │       ├── datafusion-catalog v56.0.0 (*)
+      │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │       ├── datafusion-datasource v56.0.0
+      │       │   ├── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-catalog v56.0.0 (*)
+      │       │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │       │   ├── datafusion-datasource-arrow v56.0.0
+      │       │   │   └── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-datasource-csv v56.0.0
+      │       │   │   └── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-datasource-json v56.0.0
+      │       │   │   └── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-datasource-parquet v56.0.0
+      │       │   │   └── datafusion v56.0.0 (*)
+      │       │   └── datafusion-pruning v56.0.0
+      │       │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │       └── datafusion-physical-optimizer v56.0.0
+      │       │           └── datafusion v56.0.0 (*)
+      │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │       ├── datafusion-datasource-json v56.0.0 (*)
+      │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       ├── datafusion-functions v56.0.0
+      │       │   ├── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │   ├── datafusion-functions-nested v56.0.0
+      │       │   │   └── datafusion-sql v56.0.0
+      │       │   │       └── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-physical-expr-adapter v56.0.0
+      │       │   │   ├── datafusion v56.0.0 (*)
+      │       │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │       │   │   ├── datafusion-datasource v56.0.0 (*)
+      │       │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+      │       │   └── datafusion-physical-plan v56.0.0
+      │       │       ├── datafusion v56.0.0 (*)
+      │       │       ├── datafusion-catalog v56.0.0 (*)
+      │       │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │       │       ├── datafusion-datasource v56.0.0 (*)
+      │       │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │       │       ├── datafusion-datasource-json v56.0.0 (*)
+      │       │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │       ├── datafusion-functions-table v56.0.0 (*)
+      │       │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │       │       ├── datafusion-pruning v56.0.0 (*)
+      │       │       └── datafusion-session v56.0.0
+      │       │           ├── datafusion v56.0.0 (*)
+      │       │           ├── datafusion-catalog v56.0.0 (*)
+      │       │           ├── datafusion-datasource v56.0.0 (*)
+      │       │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │       │           ├── datafusion-datasource-json v56.0.0 (*)
+      │       │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │           └── datafusion-physical-optimizer v56.0.0 (*)
+      │       ├── datafusion-functions-aggregate v56.0.0
+      │       │   ├── datafusion v56.0.0 (*)
+      │       │   └── datafusion-functions-nested v56.0.0 (*)
+      │       ├── datafusion-functions-nested v56.0.0 (*)
+      │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │       ├── datafusion-physical-plan v56.0.0 (*)
+      │       └── datafusion-session v56.0.0 (*)
+      └── parking_lot v0.12.5
+          └── object_store v0.14.2
+              ├── datafusion v56.0.0 (*)
+              ├── datafusion-catalog v56.0.0 (*)
+              ├── datafusion-catalog-listing v56.0.0 (*)
+              ├── datafusion-common v56.0.0
+              │   ├── datafusion v56.0.0 (*)
+              │   ├── datafusion-catalog v56.0.0 (*)
+              │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   ├── datafusion-datasource v56.0.0 (*)
+              │   ├── datafusion-datasource-arrow v56.0.0 (*)
+              │   ├── datafusion-datasource-csv v56.0.0 (*)
+              │   ├── datafusion-datasource-json v56.0.0 (*)
+              │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   ├── datafusion-execution v56.0.0 (*)
+              │   ├── datafusion-expr v56.0.0
+              │   │   ├── datafusion v56.0.0 (*)
+              │   │   ├── datafusion-catalog v56.0.0 (*)
+              │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   │   ├── datafusion-datasource v56.0.0 (*)
+              │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+              │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+              │   │   ├── datafusion-datasource-json v56.0.0 (*)
+              │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   │   ├── datafusion-execution v56.0.0 (*)
+              │   │   ├── datafusion-functions v56.0.0 (*)
+              │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   │   ├── datafusion-functions-table v56.0.0 (*)
+              │   │   ├── datafusion-functions-window v56.0.0
+              │   │   │   ├── datafusion v56.0.0 (*)
+              │   │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   ├── datafusion-optimizer v56.0.0
+              │   │   │   └── datafusion v56.0.0 (*)
+              │   │   ├── datafusion-physical-expr v56.0.0
+              │   │   │   ├── datafusion v56.0.0 (*)
+              │   │   │   ├── datafusion-catalog v56.0.0 (*)
+              │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+              │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   │   └── datafusion-pruning v56.0.0 (*)
+              │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+              │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   ├── datafusion-session v56.0.0 (*)
+              │   │   └── datafusion-sql v56.0.0 (*)
+              │   ├── datafusion-expr-common v56.0.0
+              │   │   ├── datafusion v56.0.0 (*)
+              │   │   ├── datafusion-expr v56.0.0 (*)
+              │   │   ├── datafusion-functions v56.0.0 (*)
+              │   │   ├── datafusion-functions-aggregate-common v56.0.0
+              │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   │   │   ├── datafusion-expr v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+              │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+              │   │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   │   ├── datafusion-optimizer v56.0.0 (*)
+              │   │   ├── datafusion-physical-expr v56.0.0 (*)
+              │   │   ├── datafusion-physical-expr-common v56.0.0
+              │   │   │   ├── datafusion v56.0.0 (*)
+              │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   │   │   ├── datafusion-execution v56.0.0 (*)
+              │   │   │   ├── datafusion-expr v56.0.0 (*)
+              │   │   │   ├── datafusion-functions v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-window-common v56.0.0
+              │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+              │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+              │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   │   └── datafusion-pruning v56.0.0 (*)
+              │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   └── datafusion-pruning v56.0.0 (*)
+              │   ├── datafusion-functions v56.0.0 (*)
+              │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+              │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   ├── datafusion-functions-table v56.0.0 (*)
+              │   ├── datafusion-functions-window v56.0.0 (*)
+              │   ├── datafusion-functions-window-common v56.0.0 (*)
+              │   ├── datafusion-optimizer v56.0.0 (*)
+              │   ├── datafusion-physical-expr v56.0.0 (*)
+              │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+              │   ├── datafusion-physical-expr-common v56.0.0 (*)
+              │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   ├── datafusion-pruning v56.0.0 (*)
+              │   ├── datafusion-session v56.0.0 (*)
+              │   └── datafusion-sql v56.0.0 (*)
+              ├── datafusion-datasource v56.0.0 (*)
+              ├── datafusion-datasource-arrow v56.0.0 (*)
+              ├── datafusion-datasource-csv v56.0.0 (*)
+              ├── datafusion-datasource-json v56.0.0 (*)
+              ├── datafusion-datasource-parquet v56.0.0 (*)
+              ├── datafusion-execution v56.0.0 (*)
+              └── parquet v60.2.0
+                  ├── datafusion v56.0.0 (*)
+                  ├── datafusion-common v56.0.0 (*)
+                  ├── datafusion-datasource-parquet v56.0.0 (*)
+                  └── geon-formats v0.1.0-dev
+                      └── geon-engine v0.1.0-dev (*)
+    [0m[36m├[0m parking_lot_core v0.10.0
+      └── parking_lot v0.13.0
+          ├── datafusion v56.0.0
+          │   ├── geon-engine v0.1.0-dev
+          │   │   └── geon-cli v0.1.0-dev
+          │   └── geon-spatial v0.1.0-dev
+          │       └── geon-engine v0.1.0-dev (*)
+          ├── datafusion-catalog v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   └── datafusion-functions-table v56.0.0
+          │       └── datafusion v56.0.0 (*)
+          ├── datafusion-datasource v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource-arrow v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-datasource-csv v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-datasource-json v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   └── datafusion-pruning v56.0.0
+          │       ├── datafusion-datasource-parquet v56.0.0 (*)
+          │       └── datafusion-physical-optimizer v56.0.0
+          │           └── datafusion v56.0.0 (*)
+          ├── datafusion-datasource-parquet v56.0.0 (*)
+          ├── datafusion-execution v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource v56.0.0 (*)
+          │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   ├── datafusion-functions v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0
+          │   │   │   └── datafusion-sql v56.0.0
+          │   │   │       └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr-adapter v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   └── datafusion-physical-plan v56.0.0
+          │   │       ├── datafusion v56.0.0 (*)
+          │   │       ├── datafusion-catalog v56.0.0 (*)
+          │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │       ├── datafusion-datasource v56.0.0 (*)
+          │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │       ├── datafusion-datasource-json v56.0.0 (*)
+          │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │       ├── datafusion-functions-table v56.0.0 (*)
+          │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │       ├── datafusion-pruning v56.0.0 (*)
+          │   │       └── datafusion-session v56.0.0
+          │   │           ├── datafusion v56.0.0 (*)
+          │   │           ├── datafusion-catalog v56.0.0 (*)
+          │   │           ├── datafusion-datasource v56.0.0 (*)
+          │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │           ├── datafusion-datasource-json v56.0.0 (*)
+          │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   └── datafusion-functions-nested v56.0.0 (*)
+          │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   └── datafusion-session v56.0.0 (*)
+          ├── datafusion-functions-table v56.0.0 (*)
+          ├── datafusion-physical-expr v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   ├── datafusion-functions-table v56.0.0 (*)
+          │   ├── datafusion-functions-window v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-optimizer v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+          │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   └── datafusion-pruning v56.0.0 (*)
+          ├── datafusion-physical-expr-common v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource v56.0.0 (*)
+          │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   ├── datafusion-execution v56.0.0 (*)
+          │   ├── datafusion-expr v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-catalog v56.0.0 (*)
+          │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   ├── datafusion-execution v56.0.0 (*)
+          │   │   ├── datafusion-functions v56.0.0 (*)
+          │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   │   ├── datafusion-functions-table v56.0.0 (*)
+          │   │   ├── datafusion-functions-window v56.0.0 (*)
+          │   │   ├── datafusion-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+          │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   │   ├── datafusion-session v56.0.0 (*)
+          │   │   └── datafusion-sql v56.0.0 (*)
+          │   ├── datafusion-functions v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate-common v56.0.0
+          │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   ├── datafusion-expr v56.0.0 (*)
+          │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr v56.0.0 (*)
+          │   │   └── datafusion-physical-plan v56.0.0 (*)
+          │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   ├── datafusion-functions-window v56.0.0 (*)
+          │   ├── datafusion-functions-window-common v56.0.0
+          │   │   ├── datafusion-expr v56.0.0 (*)
+          │   │   ├── datafusion-functions-window v56.0.0 (*)
+          │   │   └── datafusion-physical-plan v56.0.0 (*)
+          │   ├── datafusion-physical-expr v56.0.0 (*)
+          │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+          │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   └── datafusion-pruning v56.0.0 (*)
+          ├── datafusion-physical-plan v56.0.0 (*)
+          └── datafusion-session v56.0.0 (*)
+
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 2 duplicate entries for crate 'rand'[0m
+    [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:174:1
+    [0m[36m│[0m  
+[0m[36m174[0m [0m[36m│[0m [0m[33m╭[0m [0m[33mrand 0.8.8 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m175[0m [0m[36m│[0m [0m[33m│[0m [0m[33mrand 0.9.5 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[33m╰[0m[0m[33m────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m rand v0.8.8
+      └── geo v0.32.0
+          └── geon-spatial v0.1.0-dev
+              └── geon-engine v0.1.0-dev
+                  └── geon-cli v0.1.0-dev
+    [0m[36m├[0m rand v0.9.5
+      ├── datafusion-datasource v56.0.0
+      │   ├── datafusion v56.0.0
+      │   │   ├── geon-engine v0.1.0-dev
+      │   │   │   └── geon-cli v0.1.0-dev
+      │   │   └── geon-spatial v0.1.0-dev
+      │   │       └── geon-engine v0.1.0-dev (*)
+      │   ├── datafusion-catalog v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   └── datafusion-functions-table v56.0.0
+      │   │       └── datafusion v56.0.0 (*)
+      │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   ├── datafusion-datasource-arrow v56.0.0
+      │   │   └── datafusion v56.0.0 (*)
+      │   ├── datafusion-datasource-csv v56.0.0
+      │   │   └── datafusion v56.0.0 (*)
+      │   ├── datafusion-datasource-json v56.0.0
+      │   │   └── datafusion v56.0.0 (*)
+      │   ├── datafusion-datasource-parquet v56.0.0
+      │   │   └── datafusion v56.0.0 (*)
+      │   └── datafusion-pruning v56.0.0
+      │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       └── datafusion-physical-optimizer v56.0.0
+      │           └── datafusion v56.0.0 (*)
+      ├── datafusion-execution v56.0.0
+      │   ├── datafusion v56.0.0 (*)
+      │   ├── datafusion-catalog v56.0.0 (*)
+      │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   ├── datafusion-datasource v56.0.0 (*)
+      │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   ├── datafusion-functions v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   ├── datafusion-functions-nested v56.0.0
+      │   │   │   └── datafusion-sql v56.0.0
+      │   │   │       └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr-adapter v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   └── datafusion-physical-plan v56.0.0
+      │   │       ├── datafusion v56.0.0 (*)
+      │   │       ├── datafusion-catalog v56.0.0 (*)
+      │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │       ├── datafusion-datasource v56.0.0 (*)
+      │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │       ├── datafusion-datasource-json v56.0.0 (*)
+      │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │       ├── datafusion-functions-table v56.0.0 (*)
+      │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │       ├── datafusion-pruning v56.0.0 (*)
+      │   │       └── datafusion-session v56.0.0
+      │   │           ├── datafusion v56.0.0 (*)
+      │   │           ├── datafusion-catalog v56.0.0 (*)
+      │   │           ├── datafusion-datasource v56.0.0 (*)
+      │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │           ├── datafusion-datasource-json v56.0.0 (*)
+      │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+      │   ├── datafusion-functions-aggregate v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   └── datafusion-functions-nested v56.0.0 (*)
+      │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   └── datafusion-session v56.0.0 (*)
+      └── datafusion-functions v56.0.0 (*)
+
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 2 duplicate entries for crate 'rand_chacha'[0m
+    [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:176:1
+    [0m[36m│[0m  
+[0m[36m176[0m [0m[36m│[0m [0m[33m╭[0m [0m[33mrand_chacha 0.3.1 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m177[0m [0m[36m│[0m [0m[33m│[0m [0m[33mrand_chacha 0.9.0 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[33m╰[0m[0m[33m───────────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m rand_chacha v0.3.1
+      └── rand v0.8.8
+          └── geo v0.32.0
+              └── geon-spatial v0.1.0-dev
+                  └── geon-engine v0.1.0-dev
+                      └── geon-cli v0.1.0-dev
+    [0m[36m├[0m rand_chacha v0.9.0
+      └── rand v0.9.5
+          ├── datafusion-datasource v56.0.0
+          │   ├── datafusion v56.0.0
+          │   │   ├── geon-engine v0.1.0-dev
+          │   │   │   └── geon-cli v0.1.0-dev
+          │   │   └── geon-spatial v0.1.0-dev
+          │   │       └── geon-engine v0.1.0-dev (*)
+          │   ├── datafusion-catalog v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-catalog-listing v56.0.0
+          │   │   │   └── datafusion v56.0.0 (*)
+          │   │   └── datafusion-functions-table v56.0.0
+          │   │       └── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource-arrow v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-datasource-csv v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-datasource-json v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0
+          │   │   └── datafusion v56.0.0 (*)
+          │   └── datafusion-pruning v56.0.0
+          │       ├── datafusion-datasource-parquet v56.0.0 (*)
+          │       └── datafusion-physical-optimizer v56.0.0
+          │           └── datafusion v56.0.0 (*)
+          ├── datafusion-execution v56.0.0
+          │   ├── datafusion v56.0.0 (*)
+          │   ├── datafusion-catalog v56.0.0 (*)
+          │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   ├── datafusion-datasource v56.0.0 (*)
+          │   ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   ├── datafusion-datasource-csv v56.0.0 (*)
+          │   ├── datafusion-datasource-json v56.0.0 (*)
+          │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   ├── datafusion-functions v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   ├── datafusion-functions-nested v56.0.0
+          │   │   │   └── datafusion-sql v56.0.0
+          │   │   │       └── datafusion v56.0.0 (*)
+          │   │   ├── datafusion-physical-expr-adapter v56.0.0
+          │   │   │   ├── datafusion v56.0.0 (*)
+          │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │   │   ├── datafusion-datasource v56.0.0 (*)
+          │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+          │   │   └── datafusion-physical-plan v56.0.0
+          │   │       ├── datafusion v56.0.0 (*)
+          │   │       ├── datafusion-catalog v56.0.0 (*)
+          │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+          │   │       ├── datafusion-datasource v56.0.0 (*)
+          │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │       ├── datafusion-datasource-json v56.0.0 (*)
+          │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │       ├── datafusion-functions-table v56.0.0 (*)
+          │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   │       ├── datafusion-pruning v56.0.0 (*)
+          │   │       └── datafusion-session v56.0.0
+          │   │           ├── datafusion v56.0.0 (*)
+          │   │           ├── datafusion-catalog v56.0.0 (*)
+          │   │           ├── datafusion-datasource v56.0.0 (*)
+          │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+          │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+          │   │           ├── datafusion-datasource-json v56.0.0 (*)
+          │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+          │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-functions-aggregate v56.0.0
+          │   │   ├── datafusion v56.0.0 (*)
+          │   │   └── datafusion-functions-nested v56.0.0 (*)
+          │   ├── datafusion-functions-nested v56.0.0 (*)
+          │   ├── datafusion-physical-optimizer v56.0.0 (*)
+          │   ├── datafusion-physical-plan v56.0.0 (*)
+          │   └── datafusion-session v56.0.0 (*)
+          └── datafusion-functions v56.0.0 (*)
+
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 2 duplicate entries for crate 'rand_core'[0m
+    [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:178:1
+    [0m[36m│[0m  
+[0m[36m178[0m [0m[36m│[0m [0m[33m╭[0m [0m[33mrand_core 0.6.4 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m179[0m [0m[36m│[0m [0m[33m│[0m [0m[33mrand_core 0.9.5 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[33m╰[0m[0m[33m─────────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m rand_core v0.6.4
+      ├── rand v0.8.8
+      │   └── geo v0.32.0
+      │       └── geon-spatial v0.1.0-dev
+      │           └── geon-engine v0.1.0-dev
+      │               └── geon-cli v0.1.0-dev
+      └── rand_chacha v0.3.1
+          └── rand v0.8.8 (*)
+    [0m[36m├[0m rand_core v0.9.5
+      ├── rand v0.9.5
+      │   ├── datafusion-datasource v56.0.0
+      │   │   ├── datafusion v56.0.0
+      │   │   │   ├── geon-engine v0.1.0-dev
+      │   │   │   │   └── geon-cli v0.1.0-dev
+      │   │   │   └── geon-spatial v0.1.0-dev
+      │   │   │       └── geon-engine v0.1.0-dev (*)
+      │   │   ├── datafusion-catalog v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog-listing v56.0.0
+      │   │   │   │   └── datafusion v56.0.0 (*)
+      │   │   │   └── datafusion-functions-table v56.0.0
+      │   │   │       └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   ├── datafusion-datasource-arrow v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-datasource-csv v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-datasource-json v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-datasource-parquet v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   └── datafusion-pruning v56.0.0
+      │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │       └── datafusion-physical-optimizer v56.0.0
+      │   │           └── datafusion v56.0.0 (*)
+      │   ├── datafusion-execution v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   ├── datafusion-functions v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-nested v56.0.0
+      │   │   │   │   └── datafusion-sql v56.0.0
+      │   │   │   │       └── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr-adapter v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   └── datafusion-physical-plan v56.0.0
+      │   │   │       ├── datafusion v56.0.0 (*)
+      │   │   │       ├── datafusion-catalog v56.0.0 (*)
+      │   │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │       ├── datafusion-datasource v56.0.0 (*)
+      │   │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │       ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │       ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │       ├── datafusion-pruning v56.0.0 (*)
+      │   │   │       └── datafusion-session v56.0.0
+      │   │   │           ├── datafusion v56.0.0 (*)
+      │   │   │           ├── datafusion-catalog v56.0.0 (*)
+      │   │   │           ├── datafusion-datasource v56.0.0 (*)
+      │   │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │           ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-functions-aggregate v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   └── datafusion-functions-nested v56.0.0 (*)
+      │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   └── datafusion-session v56.0.0 (*)
+      │   └── datafusion-functions v56.0.0 (*)
+      └── rand_chacha v0.9.0
+          └── rand v0.9.5 (*)
+
+[0m[1m[38;5;11mwarning[duplicate][0m[1m: found 2 duplicate entries for crate 'syn'[0m
+    [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/Cargo.lock:206:1
+    [0m[36m│[0m  
+[0m[36m206[0m [0m[36m│[0m [0m[33m╭[0m [0m[33msyn 2.0.119 registry+https://github.com/rust-lang/crates.io-index[0m
+[0m[36m207[0m [0m[36m│[0m [0m[33m│[0m [0m[33msyn 3.0.10 registry+https://github.com/rust-lang/crates.io-index[0m
+    [0m[36m│[0m [0m[33m╰[0m[0m[33m────────────────────────────────────────────────────────────────┘ lock entries[0m
+    [0m[36m│[0m  
+    [0m[36m├[0m syn v2.0.119
+      ├── tracing-attributes v0.1.31
+      │   └── tracing v0.1.44
+      │       └── object_store v0.14.2
+      │           ├── datafusion v56.0.0
+      │           │   ├── geon-engine v0.1.0-dev
+      │           │   │   └── geon-cli v0.1.0-dev
+      │           │   └── geon-spatial v0.1.0-dev
+      │           │       └── geon-engine v0.1.0-dev (*)
+      │           ├── datafusion-catalog v56.0.0
+      │           │   ├── datafusion v56.0.0 (*)
+      │           │   ├── datafusion-catalog-listing v56.0.0
+      │           │   │   └── datafusion v56.0.0 (*)
+      │           │   └── datafusion-functions-table v56.0.0
+      │           │       └── datafusion v56.0.0 (*)
+      │           ├── datafusion-catalog-listing v56.0.0 (*)
+      │           ├── datafusion-common v56.0.0
+      │           │   ├── datafusion v56.0.0 (*)
+      │           │   ├── datafusion-catalog v56.0.0 (*)
+      │           │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │           │   ├── datafusion-datasource v56.0.0
+      │           │   │   ├── datafusion v56.0.0 (*)
+      │           │   │   ├── datafusion-catalog v56.0.0 (*)
+      │           │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-arrow v56.0.0
+      │           │   │   │   └── datafusion v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-csv v56.0.0
+      │           │   │   │   └── datafusion v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-json v56.0.0
+      │           │   │   │   └── datafusion v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-parquet v56.0.0
+      │           │   │   │   └── datafusion v56.0.0 (*)
+      │           │   │   └── datafusion-pruning v56.0.0
+      │           │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   │       └── datafusion-physical-optimizer v56.0.0
+      │           │   │           └── datafusion v56.0.0 (*)
+      │           │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │           │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │           │   ├── datafusion-datasource-json v56.0.0 (*)
+      │           │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   ├── datafusion-execution v56.0.0
+      │           │   │   ├── datafusion v56.0.0 (*)
+      │           │   │   ├── datafusion-catalog v56.0.0 (*)
+      │           │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   │   ├── datafusion-functions v56.0.0
+      │           │   │   │   ├── datafusion v56.0.0 (*)
+      │           │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-nested v56.0.0
+      │           │   │   │   │   └── datafusion-sql v56.0.0
+      │           │   │   │   │       └── datafusion v56.0.0 (*)
+      │           │   │   │   ├── datafusion-physical-expr-adapter v56.0.0
+      │           │   │   │   │   ├── datafusion v56.0.0 (*)
+      │           │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │           │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │           │   │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   │   │   └── datafusion-physical-plan v56.0.0
+      │           │   │   │       ├── datafusion v56.0.0 (*)
+      │           │   │   │       ├── datafusion-catalog v56.0.0 (*)
+      │           │   │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │           │   │   │       ├── datafusion-datasource v56.0.0 (*)
+      │           │   │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │           │   │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │           │   │   │       ├── datafusion-datasource-json v56.0.0 (*)
+      │           │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   │   │       ├── datafusion-functions-table v56.0.0 (*)
+      │           │   │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │           │   │   │       ├── datafusion-pruning v56.0.0 (*)
+      │           │   │   │       └── datafusion-session v56.0.0
+      │           │   │   │           ├── datafusion v56.0.0 (*)
+      │           │   │   │           ├── datafusion-catalog v56.0.0 (*)
+      │           │   │   │           ├── datafusion-datasource v56.0.0 (*)
+      │           │   │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │           │   │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │           │   │   │           ├── datafusion-datasource-json v56.0.0 (*)
+      │           │   │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+      │           │   │   ├── datafusion-functions-aggregate v56.0.0
+      │           │   │   │   ├── datafusion v56.0.0 (*)
+      │           │   │   │   └── datafusion-functions-nested v56.0.0 (*)
+      │           │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │           │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │           │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │           │   │   └── datafusion-session v56.0.0 (*)
+      │           │   ├── datafusion-expr v56.0.0
+      │           │   │   ├── datafusion v56.0.0 (*)
+      │           │   │   ├── datafusion-catalog v56.0.0 (*)
+      │           │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │           │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   │   ├── datafusion-execution v56.0.0 (*)
+      │           │   │   ├── datafusion-functions v56.0.0 (*)
+      │           │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │           │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │           │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │           │   │   ├── datafusion-functions-window v56.0.0
+      │           │   │   │   ├── datafusion v56.0.0 (*)
+      │           │   │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+      │           │   │   ├── datafusion-optimizer v56.0.0
+      │           │   │   │   └── datafusion v56.0.0 (*)
+      │           │   │   ├── datafusion-physical-expr v56.0.0
+      │           │   │   │   ├── datafusion v56.0.0 (*)
+      │           │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │           │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │           │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │           │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │           │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │           │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │           │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │           │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │           │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │           │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │           │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │           │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │           │   │   ├── datafusion-session v56.0.0 (*)
+      │           │   │   └── datafusion-sql v56.0.0 (*)
+      │           │   ├── datafusion-expr-common v56.0.0
+      │           │   │   ├── datafusion v56.0.0 (*)
+      │           │   │   ├── datafusion-expr v56.0.0 (*)
+      │           │   │   ├── datafusion-functions v56.0.0 (*)
+      │           │   │   ├── datafusion-functions-aggregate-common v56.0.0
+      │           │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │           │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │           │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │           │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │           │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │           │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │           │   │   ├── datafusion-physical-expr-common v56.0.0
+      │           │   │   │   ├── datafusion v56.0.0 (*)
+      │           │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │           │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │           │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │           │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │           │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │           │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           │   │   │   ├── datafusion-execution v56.0.0 (*)
+      │           │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │           │   │   │   ├── datafusion-functions-window-common v56.0.0
+      │           │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │           │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │           │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │           │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │           │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │           │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │           │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │           │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │           │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │           │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │           │   │   └── datafusion-pruning v56.0.0 (*)
+      │           │   ├── datafusion-functions v56.0.0 (*)
+      │           │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │           │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │           │   ├── datafusion-functions-nested v56.0.0 (*)
+      │           │   ├── datafusion-functions-table v56.0.0 (*)
+      │           │   ├── datafusion-functions-window v56.0.0 (*)
+      │           │   ├── datafusion-functions-window-common v56.0.0 (*)
+      │           │   ├── datafusion-optimizer v56.0.0 (*)
+      │           │   ├── datafusion-physical-expr v56.0.0 (*)
+      │           │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │           │   ├── datafusion-physical-expr-common v56.0.0 (*)
+      │           │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │           │   ├── datafusion-physical-plan v56.0.0 (*)
+      │           │   ├── datafusion-pruning v56.0.0 (*)
+      │           │   ├── datafusion-session v56.0.0 (*)
+      │           │   └── datafusion-sql v56.0.0 (*)
+      │           ├── datafusion-datasource v56.0.0 (*)
+      │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │           ├── datafusion-datasource-json v56.0.0 (*)
+      │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           ├── datafusion-execution v56.0.0 (*)
+      │           └── parquet v60.2.0
+      │               ├── datafusion v56.0.0 (*)
+      │               ├── datafusion-common v56.0.0 (*)
+      │               ├── datafusion-datasource-parquet v56.0.0 (*)
+      │               └── geon-formats v0.1.0-dev
+      │                   └── geon-engine v0.1.0-dev (*)
+      └── zerocopy-derive v0.8.66
+          └── zerocopy v0.8.66
+              ├── ahash v0.8.16
+              │   ├── arrow-array v60.2.0
+              │   │   ├── arrow v60.2.0
+              │   │   │   ├── datafusion v56.0.0 (*)
+              │   │   │   ├── datafusion-catalog v56.0.0 (*)
+              │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+              │   │   │   ├── datafusion-common v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+              │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+              │   │   │   ├── datafusion-execution v56.0.0 (*)
+              │   │   │   ├── datafusion-expr v56.0.0 (*)
+              │   │   │   ├── datafusion-expr-common v56.0.0 (*)
+              │   │   │   ├── datafusion-functions v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+              │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+              │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-expr-common v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+              │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   │   ├── datafusion-pruning v56.0.0 (*)
+              │   │   │   └── datafusion-sql v56.0.0 (*)
+              │   │   ├── arrow-arith v60.2.0
+              │   │   │   └── arrow v60.2.0 (*)
+              │   │   ├── arrow-cast v60.2.0
+              │   │   │   ├── arrow v60.2.0 (*)
+              │   │   │   ├── arrow-csv v60.2.0
+              │   │   │   │   └── arrow v60.2.0 (*)
+              │   │   │   └── arrow-json v60.2.0
+              │   │   │       └── arrow v60.2.0 (*)
+              │   │   ├── arrow-cmp v60.2.0
+              │   │   │   ├── arrow-ord v60.2.0
+              │   │   │   │   ├── arrow v60.2.0 (*)
+              │   │   │   │   ├── arrow-cast v60.2.0 (*)
+              │   │   │   │   ├── arrow-json v60.2.0 (*)
+              │   │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+              │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+              │   │   │   └── arrow-select v60.2.0
+              │   │   │       ├── arrow v60.2.0 (*)
+              │   │   │       ├── arrow-cast v60.2.0 (*)
+              │   │   │       ├── arrow-ipc v60.2.0
+              │   │   │       │   ├── arrow v60.2.0 (*)
+              │   │   │       │   ├── datafusion-common v56.0.0 (*)
+              │   │   │       │   ├── datafusion-datasource-arrow v56.0.0 (*)
+              │   │   │       │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   │       │   └── parquet v60.2.0 (*)
+              │   │   │       ├── arrow-json v60.2.0 (*)
+              │   │   │       ├── arrow-ord v60.2.0 (*)
+              │   │   │       ├── arrow-string v60.2.0
+              │   │   │       │   └── arrow v60.2.0 (*)
+              │   │   │       ├── datafusion-functions v56.0.0 (*)
+              │   │   │       ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   │   │       ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   │       └── parquet v60.2.0 (*)
+              │   │   ├── arrow-csv v60.2.0 (*)
+              │   │   ├── arrow-ipc v60.2.0 (*)
+              │   │   ├── arrow-json v60.2.0 (*)
+              │   │   ├── arrow-ord v60.2.0 (*)
+              │   │   ├── arrow-row v60.2.0
+              │   │   │   └── arrow v60.2.0 (*)
+              │   │   ├── arrow-select v60.2.0 (*)
+              │   │   ├── arrow-string v60.2.0 (*)
+              │   │   ├── geon-engine v0.1.0-dev (*)
+              │   │   ├── geon-formats v0.1.0-dev (*)
+              │   │   ├── geon-spatial v0.1.0-dev (*)
+              │   │   └── parquet v60.2.0 (*)
+              │   ├── arrow-select v60.2.0 (*)
+              │   └── parquet v60.2.0 (*)
+              ├── half v2.7.1
+              │   ├── arrow-array v60.2.0 (*)
+              │   ├── arrow-buffer v60.2.0
+              │   │   ├── arrow v60.2.0 (*)
+              │   │   ├── arrow-arith v60.2.0 (*)
+              │   │   ├── arrow-array v60.2.0 (*)
+              │   │   ├── arrow-cast v60.2.0 (*)
+              │   │   ├── arrow-cmp v60.2.0 (*)
+              │   │   ├── arrow-data v60.2.0
+              │   │   │   ├── arrow v60.2.0 (*)
+              │   │   │   ├── arrow-arith v60.2.0 (*)
+              │   │   │   ├── arrow-array v60.2.0 (*)
+              │   │   │   ├── arrow-cast v60.2.0 (*)
+              │   │   │   ├── arrow-ipc v60.2.0 (*)
+              │   │   │   ├── arrow-ord v60.2.0 (*)
+              │   │   │   ├── arrow-row v60.2.0 (*)
+              │   │   │   ├── arrow-select v60.2.0 (*)
+              │   │   │   ├── arrow-string v60.2.0 (*)
+              │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   │   │   └── parquet v60.2.0 (*)
+              │   │   ├── arrow-ipc v60.2.0 (*)
+              │   │   ├── arrow-json v60.2.0 (*)
+              │   │   ├── arrow-ord v60.2.0 (*)
+              │   │   ├── arrow-row v60.2.0 (*)
+              │   │   ├── arrow-select v60.2.0 (*)
+              │   │   ├── arrow-string v60.2.0 (*)
+              │   │   ├── datafusion-execution v56.0.0 (*)
+              │   │   ├── datafusion-functions v56.0.0 (*)
+              │   │   └── parquet v60.2.0 (*)
+              │   ├── arrow-cast v60.2.0 (*)
+              │   ├── arrow-data v60.2.0 (*)
+              │   ├── arrow-json v60.2.0 (*)
+              │   ├── arrow-row v60.2.0 (*)
+              │   ├── datafusion-common v56.0.0 (*)
+              │   ├── datafusion-functions-aggregate v56.0.0 (*)
+              │   ├── datafusion-physical-expr v56.0.0 (*)
+              │   ├── datafusion-physical-plan v56.0.0 (*)
+              │   └── parquet v60.2.0 (*)
+              └── ppv-lite86 v0.2.21
+                  ├── rand_chacha v0.3.1
+                  │   └── rand v0.8.8
+                  │       └── geo v0.32.0
+                  │           └── geon-spatial v0.1.0-dev (*)
+                  └── rand_chacha v0.9.0
+                      └── rand v0.9.5
+                          ├── datafusion-datasource v56.0.0 (*)
+                          ├── datafusion-execution v56.0.0 (*)
+                          └── datafusion-functions v56.0.0 (*)
+    [0m[36m├[0m syn v3.0.10
+      ├── async-trait v0.1.92
+      │   ├── datafusion v56.0.0
+      │   │   ├── geon-engine v0.1.0-dev
+      │   │   │   └── geon-cli v0.1.0-dev
+      │   │   └── geon-spatial v0.1.0-dev
+      │   │       └── geon-engine v0.1.0-dev (*)
+      │   ├── datafusion-catalog v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   └── datafusion-functions-table v56.0.0
+      │   │       └── datafusion v56.0.0 (*)
+      │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   ├── datafusion-datasource v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   ├── datafusion-datasource-arrow v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-datasource-csv v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-datasource-json v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-datasource-parquet v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   └── datafusion-pruning v56.0.0
+      │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │       └── datafusion-physical-optimizer v56.0.0
+      │   │           └── datafusion v56.0.0 (*)
+      │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   ├── datafusion-execution v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   ├── datafusion-functions v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-nested v56.0.0
+      │   │   │   │   └── datafusion-sql v56.0.0
+      │   │   │   │       └── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr-adapter v56.0.0
+      │   │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   │   └── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   └── datafusion-physical-plan v56.0.0
+      │   │   │       ├── datafusion v56.0.0 (*)
+      │   │   │       ├── datafusion-catalog v56.0.0 (*)
+      │   │   │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │       ├── datafusion-datasource v56.0.0 (*)
+      │   │   │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │       ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │       ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │       ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │       ├── datafusion-pruning v56.0.0 (*)
+      │   │   │       └── datafusion-session v56.0.0
+      │   │   │           ├── datafusion v56.0.0 (*)
+      │   │   │           ├── datafusion-catalog v56.0.0 (*)
+      │   │   │           ├── datafusion-datasource v56.0.0 (*)
+      │   │   │           ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   │           ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   │           ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │           └── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-functions-aggregate v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   └── datafusion-functions-nested v56.0.0 (*)
+      │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   └── datafusion-session v56.0.0 (*)
+      │   ├── datafusion-expr v56.0.0
+      │   │   ├── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   ├── datafusion-execution v56.0.0 (*)
+      │   │   ├── datafusion-functions v56.0.0 (*)
+      │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   ├── datafusion-functions-window v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   └── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-optimizer v56.0.0
+      │   │   │   └── datafusion v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr v56.0.0
+      │   │   │   ├── datafusion v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog v56.0.0 (*)
+      │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-table v56.0.0 (*)
+      │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │   │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   │   ├── datafusion-session v56.0.0 (*)
+      │   │   └── datafusion-sql v56.0.0 (*)
+      │   ├── datafusion-functions-table v56.0.0 (*)
+      │   ├── datafusion-physical-plan v56.0.0 (*)
+      │   ├── datafusion-session v56.0.0 (*)
+      │   └── object_store v0.14.2
+      │       ├── datafusion v56.0.0 (*)
+      │       ├── datafusion-catalog v56.0.0 (*)
+      │       ├── datafusion-catalog-listing v56.0.0 (*)
+      │       ├── datafusion-common v56.0.0
+      │       │   ├── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-catalog v56.0.0 (*)
+      │       │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │       │   ├── datafusion-datasource v56.0.0 (*)
+      │       │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │       │   ├── datafusion-datasource-json v56.0.0 (*)
+      │       │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │   ├── datafusion-execution v56.0.0 (*)
+      │       │   ├── datafusion-expr v56.0.0 (*)
+      │       │   ├── datafusion-expr-common v56.0.0
+      │       │   │   ├── datafusion v56.0.0 (*)
+      │       │   │   ├── datafusion-expr v56.0.0 (*)
+      │       │   │   ├── datafusion-functions v56.0.0 (*)
+      │       │   │   ├── datafusion-functions-aggregate-common v56.0.0
+      │       │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │       │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │       │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │       │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │       │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │       │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │       │   │   ├── datafusion-optimizer v56.0.0 (*)
+      │       │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │       │   │   ├── datafusion-physical-expr-common v56.0.0
+      │       │   │   │   ├── datafusion v56.0.0 (*)
+      │       │   │   │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │       │   │   │   ├── datafusion-datasource v56.0.0 (*)
+      │       │   │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       │   │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │       │   │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │       │   │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │   │   │   ├── datafusion-execution v56.0.0 (*)
+      │       │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │       │   │   │   ├── datafusion-functions v56.0.0 (*)
+      │       │   │   │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │       │   │   │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │       │   │   │   ├── datafusion-functions-nested v56.0.0 (*)
+      │       │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │       │   │   │   ├── datafusion-functions-window-common v56.0.0
+      │       │   │   │   │   ├── datafusion-expr v56.0.0 (*)
+      │       │   │   │   │   ├── datafusion-functions-window v56.0.0 (*)
+      │       │   │   │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │       │   │   │   ├── datafusion-physical-expr v56.0.0 (*)
+      │       │   │   │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │       │   │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │       │   │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │       │   │   │   └── datafusion-pruning v56.0.0 (*)
+      │       │   │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │       │   │   ├── datafusion-physical-plan v56.0.0 (*)
+      │       │   │   └── datafusion-pruning v56.0.0 (*)
+      │       │   ├── datafusion-functions v56.0.0 (*)
+      │       │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │       │   ├── datafusion-functions-aggregate-common v56.0.0 (*)
+      │       │   ├── datafusion-functions-nested v56.0.0 (*)
+      │       │   ├── datafusion-functions-table v56.0.0 (*)
+      │       │   ├── datafusion-functions-window v56.0.0 (*)
+      │       │   ├── datafusion-functions-window-common v56.0.0 (*)
+      │       │   ├── datafusion-optimizer v56.0.0 (*)
+      │       │   ├── datafusion-physical-expr v56.0.0 (*)
+      │       │   ├── datafusion-physical-expr-adapter v56.0.0 (*)
+      │       │   ├── datafusion-physical-expr-common v56.0.0 (*)
+      │       │   ├── datafusion-physical-optimizer v56.0.0 (*)
+      │       │   ├── datafusion-physical-plan v56.0.0 (*)
+      │       │   ├── datafusion-pruning v56.0.0 (*)
+      │       │   ├── datafusion-session v56.0.0 (*)
+      │       │   └── datafusion-sql v56.0.0 (*)
+      │       ├── datafusion-datasource v56.0.0 (*)
+      │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │       ├── datafusion-datasource-json v56.0.0 (*)
+      │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       ├── datafusion-execution v56.0.0 (*)
+      │       └── parquet v60.2.0
+      │           ├── datafusion v56.0.0 (*)
+      │           ├── datafusion-common v56.0.0 (*)
+      │           ├── datafusion-datasource-parquet v56.0.0 (*)
+      │           └── geon-formats v0.1.0-dev
+      │               └── geon-engine v0.1.0-dev (*)
+      ├── datafusion-macros v56.0.0
+      │   ├── datafusion-functions v56.0.0 (*)
+      │   ├── datafusion-functions-aggregate v56.0.0 (*)
+      │   ├── datafusion-functions-nested v56.0.0 (*)
+      │   └── datafusion-functions-window v56.0.0 (*)
+      ├── displaydoc v0.2.7
+      │   ├── icu_collections v2.4.0
+      │   │   ├── icu_normalizer v2.4.0
+      │   │   │   └── idna_adapter v1.2.2
+      │   │   │       └── idna v1.1.0
+      │   │   │           └── url v2.5.9
+      │   │   │               ├── datafusion v56.0.0 (*)
+      │   │   │               ├── datafusion-datasource v56.0.0 (*)
+      │   │   │               ├── datafusion-execution v56.0.0 (*)
+      │   │   │               └── object_store v0.14.2 (*)
+      │   │   └── icu_properties v2.4.0
+      │   │       └── idna_adapter v1.2.2 (*)
+      │   ├── icu_locale_core v2.4.0
+      │   │   ├── icu_properties v2.4.0 (*)
+      │   │   └── icu_provider v2.4.0
+      │   │       ├── icu_normalizer v2.4.0 (*)
+      │   │       └── icu_properties v2.4.0 (*)
+      │   ├── icu_properties v2.4.0 (*)
+      │   ├── icu_provider v2.4.0 (*)
+      │   ├── tinystr v0.8.5
+      │   │   └── icu_locale_core v2.4.0 (*)
+      │   └── zerotrie v0.2.5
+      │       ├── icu_properties v2.4.0 (*)
+      │       └── icu_provider v2.4.0 (*)
+      ├── futures-macro v0.3.34
+      │   └── futures-util v0.3.34
+      │       ├── futures v0.3.34
+      │       │   ├── datafusion v56.0.0 (*)
+      │       │   ├── datafusion-catalog v56.0.0 (*)
+      │       │   ├── datafusion-catalog-listing v56.0.0 (*)
+      │       │   ├── datafusion-common-runtime v56.0.0
+      │       │   │   ├── datafusion v56.0.0 (*)
+      │       │   │   ├── datafusion-catalog v56.0.0 (*)
+      │       │   │   ├── datafusion-datasource v56.0.0 (*)
+      │       │   │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       │   │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │       │   │   ├── datafusion-datasource-json v56.0.0 (*)
+      │       │   │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │   │   └── datafusion-physical-plan v56.0.0 (*)
+      │       │   ├── datafusion-datasource v56.0.0 (*)
+      │       │   ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       │   ├── datafusion-datasource-csv v56.0.0 (*)
+      │       │   ├── datafusion-datasource-json v56.0.0 (*)
+      │       │   ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       │   ├── datafusion-execution v56.0.0 (*)
+      │       │   ├── datafusion-physical-plan v56.0.0 (*)
+      │       │   ├── datafusion-session v56.0.0 (*)
+      │       │   └── parquet v60.2.0 (*)
+      │       ├── futures-executor v0.3.34
+      │       │   └── futures v0.3.34 (*)
+      │       └── object_store v0.14.2 (*)
+      ├── pin-project-internal v1.2.0
+      │   └── pin-project v1.2.0
+      │       └── datafusion-physical-expr-common v56.0.0 (*)
+      ├── serde_derive v1.0.229
+      │   └── serde v1.0.229
+      │       ├── datafusion-expr v56.0.0 (*)
+      │       ├── datafusion-physical-plan v56.0.0 (*)
+      │       └── geon-formats v0.1.0-dev (*)
+      ├── sqlparser_derive v0.6.0
+      │   └── sqlparser v0.63.0
+      │       ├── datafusion v56.0.0 (*)
+      │       ├── datafusion-common v56.0.0 (*)
+      │       ├── datafusion-expr v56.0.0 (*)
+      │       └── datafusion-sql v56.0.0 (*)
+      ├── synstructure v0.14.0
+      │   ├── yoke-derive v0.8.4
+      │   │   └── yoke v0.8.4
+      │   │       ├── icu_collections v2.4.0 (*)
+      │   │       ├── icu_provider v2.4.0 (*)
+      │   │       ├── zerotrie v0.2.5 (*)
+      │   │       └── zerovec v0.11.9
+      │   │           ├── icu_collections v2.4.0 (*)
+      │   │           ├── icu_locale_core v2.4.0 (*)
+      │   │           ├── icu_normalizer v2.4.0 (*)
+      │   │           ├── icu_properties v2.4.0 (*)
+      │   │           ├── icu_provider v2.4.0 (*)
+      │   │           ├── potential_utf v0.1.6
+      │   │           │   └── icu_collections v2.4.0 (*)
+      │   │           └── tinystr v0.8.5 (*)
+      │   └── zerofrom-derive v0.1.8
+      │       └── zerofrom v0.1.8
+      │           ├── icu_collections v2.4.0 (*)
+      │           ├── icu_provider v2.4.0 (*)
+      │           ├── yoke v0.8.4 (*)
+      │           ├── zerotrie v0.2.5 (*)
+      │           └── zerovec v0.11.9 (*)
+      ├── thiserror-impl v2.0.21
+      │   └── thiserror v2.0.21
+      │       ├── geo-types v0.7.21
+      │       │   └── geo v0.32.0
+      │       │       └── geon-spatial v0.1.0-dev (*)
+      │       └── object_store v0.14.2 (*)
+      ├── tokio-macros v2.7.2
+      │   └── tokio v1.54.1
+      │       ├── datafusion v56.0.0 (*)
+      │       ├── datafusion-catalog v56.0.0 (*)
+      │       ├── datafusion-common v56.0.0 (*)
+      │       ├── datafusion-common-runtime v56.0.0 (*)
+      │       ├── datafusion-datasource v56.0.0 (*)
+      │       ├── datafusion-datasource-arrow v56.0.0 (*)
+      │       ├── datafusion-datasource-csv v56.0.0 (*)
+      │       ├── datafusion-datasource-json v56.0.0 (*)
+      │       ├── datafusion-datasource-parquet v56.0.0 (*)
+      │       ├── datafusion-execution v56.0.0 (*)
+      │       ├── datafusion-physical-expr v56.0.0 (*)
+      │       ├── datafusion-physical-plan v56.0.0 (*)
+      │       ├── geon-cli v0.1.0-dev (*)
+      │       ├── geon-engine v0.1.0-dev (*)
+      │       ├── object_store v0.14.2 (*)
+      │       ├── parquet v60.2.0 (*)
+      │       ├── tokio-stream v0.1.19
+      │       │   └── datafusion-datasource-json v56.0.0 (*)
+      │       └── tokio-util v0.7.20
+      │           ├── datafusion-execution v56.0.0 (*)
+      │           └── tokio-stream v0.1.19 (*)
+      ├── yoke-derive v0.8.4 (*)
+      ├── zerofrom-derive v0.1.8 (*)
+      └── zerovec-derive v0.11.7
+          └── zerovec v0.11.9 (*)
+
+[0m[1m[38;5;11mwarning[license-not-encountered][0m[1m: license was not encountered[0m
+   [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/deny.toml:34:6
+   [0m[36m│[0m
+[0m[36m34[0m [0m[36m│[0m     "[0m[33mCC0-1.0[0m",
+   [0m[36m│[0m      [0m[33m━━━━━━━[0m [0m[33munmatched license allowance[0m
+
+[0m[1m[38;5;11mwarning[license-not-encountered][0m[1m: license was not encountered[0m
+   [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/deny.toml:29:6
+   [0m[36m│[0m
+[0m[36m29[0m [0m[36m│[0m     "[0m[33mISC[0m",
+   [0m[36m│[0m      [0m[33m━━━[0m [0m[33munmatched license allowance[0m
+
+[0m[1m[38;5;11mwarning[license-not-encountered][0m[1m: license was not encountered[0m
+   [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/deny.toml:33:6
+   [0m[36m│[0m
+[0m[36m33[0m [0m[36m│[0m     "[0m[33mMPL-2.0[0m",
+   [0m[36m│[0m      [0m[33m━━━━━━━[0m [0m[33munmatched license allowance[0m
+
+[0m[1m[38;5;11mwarning[license-not-encountered][0m[1m: license was not encountered[0m
+   [0m[36m┌─[0m /home/runner/work/GeoN/GeoN/deny.toml:31:6
+   [0m[36m│[0m
+[0m[36m31[0m [0m[36m│[0m     "[0m[33mUnicode-DFS-2016[0m",
+   [0m[36m│[0m      [0m[33m━━━━━━━━━━━━━━━━[0m [0m[33munmatched license allowance[0m
+
+advisories [32mok[0m, bans [32mok[0m, licenses [32mok[0m, sources [32mok[0m

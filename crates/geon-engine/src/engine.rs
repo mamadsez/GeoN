@@ -317,6 +317,34 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn spatial_names_are_case_insensitive() {
+        // The planner folds unquoted identifiers to lowercase; if a UDF were
+        // registered under its uppercase spelling, none of these would resolve.
+        let mut s = Session::with_defaults().unwrap();
+        for spelling in ["ST_Area", "st_area", "St_Area"] {
+            let sql = format!(
+                "SELECT {spelling}(ST_GeomFromText('POLYGON((0 0,0 2,2 2,2 0,0 0))', 4326)) AS a"
+            );
+            assert!(
+                s.execute(&sql).await.is_ok(),
+                "{spelling} should resolve to the same function"
+            );
+        }
+    }
+
+    #[test]
+    fn registered_names_are_lowercase() {
+        let names = geon_spatial::udf::function_names();
+        assert_eq!(names.len(), 22);
+        assert!(
+            names.iter().all(|n| !n.chars().any(char::is_uppercase)),
+            "DataFusion resolves lowercase identifiers, so every registered name must be lowercase: {names:?}"
+        );
+        assert_eq!(crate::display_function_name("st_dwithin"), "ST_Dwithin");
+        assert_eq!(crate::display_function_name("st_srid"), "ST_Srid");
+    }
+
+    #[tokio::test]
     async fn all_spatial_functions_registered() {
         let s = Session::with_defaults().unwrap();
         let names = udf::function_names();

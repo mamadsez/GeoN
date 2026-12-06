@@ -252,7 +252,10 @@ async fn repl(session: &mut Session, fmt: OutputFormat, quiet: bool) -> ExitCode
                 continue;
             }
             "\\functions" => {
-                let names = geon_engine::spatial_function_names();
+                let names: Vec<String> = geon_engine::spatial_function_names()
+                    .iter()
+                    .map(|n| geon_engine::display_function_name(n))
+                    .collect();
                 println!("{} spatial functions:", names.len());
                 for chunk in names.chunks(4) {
                     println!("  {}", chunk.join("  "));

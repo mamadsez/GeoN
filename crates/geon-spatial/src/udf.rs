@@ -189,43 +189,43 @@ macro_rules! binary_predicate_udf {
 
 binary_predicate_udf!(
     StIntersects,
-    "ST_Intersects",
+    "st_intersects",
     ops::intersects,
     "`ST_Intersects(a, b)` — OGC intersects predicate."
 );
 binary_predicate_udf!(
     StContains,
-    "ST_Contains",
+    "st_contains",
     ops::contains,
     "`ST_Contains(a, b)` — OGC contains predicate."
 );
 binary_predicate_udf!(
     StWithin,
-    "ST_Within",
+    "st_within",
     ops::within,
     "`ST_Within(a, b)` — OGC within predicate."
 );
 binary_predicate_udf!(
     StCovers,
-    "ST_Covers",
+    "st_covers",
     ops::covers,
     "`ST_Covers(a, b)` — OGC covers predicate."
 );
 binary_predicate_udf!(
     StTouches,
-    "ST_Touches",
+    "st_touches",
     ops::touches,
     "`ST_Touches(a, b)` — OGC touches predicate."
 );
 binary_predicate_udf!(
     StCrosses,
-    "ST_Crosses",
+    "st_crosses",
     ops::crosses,
     "`ST_Crosses(a, b)` — OGC crosses predicate."
 );
 binary_predicate_udf!(
     StOverlaps,
-    "ST_Overlaps",
+    "st_overlaps",
     ops::overlaps,
     "`ST_Overlaps(a, b)` — OGC overlaps predicate."
 );
@@ -261,7 +261,7 @@ impl StGeomFromText {
 
 impl ScalarUDFImpl for StGeomFromText {
     fn name(&self) -> &str {
-        "ST_GeomFromText"
+        "st_geomfromtext"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -322,7 +322,7 @@ impl StGeomFromWkb {
 
 impl ScalarUDFImpl for StGeomFromWkb {
     fn name(&self) -> &str {
-        "ST_GeomFromWKB"
+        "st_geomfromwkb"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -374,7 +374,7 @@ impl StAsText {
 
 impl ScalarUDFImpl for StAsText {
     fn name(&self) -> &str {
-        "ST_AsText"
+        "st_astext"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -427,7 +427,7 @@ impl StAsBinary {
 
 impl ScalarUDFImpl for StAsBinary {
     fn name(&self) -> &str {
-        "ST_AsBinary"
+        "st_asbinary"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -463,7 +463,7 @@ impl StSrid {
 
 impl ScalarUDFImpl for StSrid {
     fn name(&self) -> &str {
-        "ST_SRID"
+        "st_srid"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -515,7 +515,7 @@ impl StSetSrid {
 
 impl ScalarUDFImpl for StSetSrid {
     fn name(&self) -> &str {
-        "ST_SetSRID"
+        "st_setsrid"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -570,7 +570,7 @@ impl StArea {
 
 impl ScalarUDFImpl for StArea {
     fn name(&self) -> &str {
-        "ST_Area"
+        "st_area"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -618,7 +618,7 @@ impl StLength {
 
 impl ScalarUDFImpl for StLength {
     fn name(&self) -> &str {
-        "ST_Length"
+        "st_length"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -669,7 +669,7 @@ impl StDistance {
 
 impl ScalarUDFImpl for StDistance {
     fn name(&self) -> &str {
-        "ST_Distance"
+        "st_distance"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -720,7 +720,7 @@ impl StDWithin {
 
 impl ScalarUDFImpl for StDWithin {
     fn name(&self) -> &str {
-        "ST_DWithin"
+        "st_dwithin"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -772,7 +772,7 @@ impl StEnvelope {
 
 impl ScalarUDFImpl for StEnvelope {
     fn name(&self) -> &str {
-        "ST_Envelope"
+        "st_envelope"
     }
     fn signature(&self) -> &Signature {
         &self.signature
@@ -947,15 +947,21 @@ pub fn all_functions() -> Vec<ScalarUDF> {
         ScalarUDF::new_from_impl(StDistance::new()),
         ScalarUDF::new_from_impl(StDWithin::new()),
         ScalarUDF::new_from_impl(StEnvelope::new()),
-        ScalarUDF::new_from_impl(BboxAccessor::new("ST_XMin", 0)),
-        ScalarUDF::new_from_impl(BboxAccessor::new("ST_YMin", 1)),
-        ScalarUDF::new_from_impl(BboxAccessor::new("ST_XMax", 2)),
-        ScalarUDF::new_from_impl(BboxAccessor::new("ST_YMax", 3)),
+        ScalarUDF::new_from_impl(BboxAccessor::new("st_xmin", 0)),
+        ScalarUDF::new_from_impl(BboxAccessor::new("st_ymin", 1)),
+        ScalarUDF::new_from_impl(BboxAccessor::new("st_xmax", 2)),
+        ScalarUDF::new_from_impl(BboxAccessor::new("st_ymax", 3)),
     ]
 }
 
 /// Returns the names of every exported function, for documentation tests and the
 /// `geon.functions` introspection view.
+///
+/// Names are the lowercase form DataFusion actually resolves. SQL is
+/// case-insensitive: the planner folds unquoted identifiers to lowercase before
+/// looking up the function, so `ST_Area`, `st_area` and `St_Area` all reach the
+/// function registered as `st_area`. Registering the uppercase spelling would
+/// make every call fail with "Invalid function 'st_area'".
 pub fn function_names() -> Vec<String> {
     all_functions()
         .iter()

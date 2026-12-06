@@ -24,11 +24,31 @@ pub use classify::{ExecutionMode, StatementKind, Workload};
 pub use engine::{Session, SessionConfig};
 pub use format::{OutputFormat, QueryOutput};
 
-/// Names of every spatial function this build registers.
+/// Names of every spatial function this build registers, as resolved by the SQL
+/// planner (lowercase).
 ///
 /// The CLI's `\functions` command uses this; going through the engine keeps
 /// `geon-cli` free of a direct `geon-spatial` dependency, so the set of crates
 /// the binary links is exactly the engine's dependency closure.
 pub fn spatial_function_names() -> Vec<String> {
     geon_spatial::udf::function_names()
+}
+
+/// Display spelling of a registered function name: `st_area` → `ST_Area`.
+///
+/// SQL is case-insensitive, but documentation and `\functions` output should
+/// show the name the way users write it.
+pub fn display_function_name(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    for (i, part) in name.split('_').enumerate() {
+        if i > 0 {
+            out.push('_');
+        }
+        let mut chars = part.chars();
+        if let Some(c) = chars.next() {
+            out.extend(c.to_uppercase());
+            out.push_str(chars.as_str());
+        }
+    }
+    out
 }

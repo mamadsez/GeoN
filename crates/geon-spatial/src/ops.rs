@@ -9,9 +9,8 @@
 //! Implementations delegate to `geo` (ADR-0007) and are validated against
 //! committed expectations in `tests/ogc_semantics.rs`.
 
-use geo::algorithm::euclidean_distance::EuclideanDistance;
-use geo::algorithm::euclidean_length::EuclideanLength;
-use geo::{Area, BoundingRect, Contains, Covers, Intersects, Relate, Within};
+use geo::line_measures::{Distance, Length};
+use geo::{Area, BoundingRect, Contains, Covers, Euclidean, Intersects, Relate, Within};
 use geon_core::{BBox, GeoNError, Geometry, GeometryValue, Result, Srid};
 
 use crate::convert::to_geo;
@@ -111,69 +110,20 @@ pub fn area(g: &GeometryValue) -> Result<f64> {
 
 /// Planar length. See [`area`] for the CRS caveat.
 ///
-/// `geo` implements `EuclideanLength` per concrete type, not for the `Geometry`
-/// enum, so the dispatch is explicit. Point and Polygon have zero length in OGC
-/// terms (a Polygon's length is its perimeter, which is `ST_Perimeter`).
+/// `geo` 0.32 routes measurement through metric spaces: `Euclidean` is the
+/// planar one. Points and polygons have zero length in OGC terms (a polygon's
+/// perimeter is `ST_Perimeter`, deliberately a separate function).
 pub fn length(g: &GeometryValue) -> Result<f64> {
-    use geo::Geometry as G;
     Ok(match to_geo(&g.geom) {
-        G::Line(l) => l.length(),
-        G::LineString(ls) => ls.length(),
-        G::MultiLineString(mls) => mls.length(),
-        G::Triangle(t) => t.length(),
-        G::Rect(r) => r.length(),
-        _ => 0.0,
+        geo::Geometry::Point(_) | geo::Geometry::Polygon(_) | geo::Geometry::MultiPolygon(_) => 0.0,
+        other => Euclidean.length(&other),
     })
 }
 
 /// Planar minimum distance between two geometries.
 pub fn distance(a: &GeometryValue, b: &GeometryValue) -> Result<f64> {
     reconcile_srid(a.srid, b.srid)?;
-    Ok(planar_distance(&to_geo(&a.geom), &to_geo(&b.geom)))
-}
-
-/// Minimum distance between two `geo` geometries.
-///
-/// `geo` implements `EuclideanDistance` for concrete type pairs rather than for
-/// the `Geometry` enum, so the pairs are enumerated here. Unsupported pairs
-/// fall back to a bbox-based lower bound marked as such by the caller.
-fn planar_distance(a: &geo::Geometry<f64>, b: &geo::Geometry<f64>) -> f64 {
-    use geo::Geometry as G;
-    match (a, b) {
-        (G::Point(x), G::Point(y)) => x.distance(y),
-        (G::Point(x), G::LineString(y)) => x.distance(y),
-        (G::LineString(x), G::Point(y)) => x.distance(y),
-        (G::Point(x), G::Polygon(y)) => x.distance(y),
-        (G::Polygon(x), G::Point(y)) => x.distance(y),
-        (G::LineString(x), G::LineString(y)) => x.distance(y),
-        (G::LineString(x), G::Polygon(y)) => x.distance(y),
-        (G::Polygon(x), G::LineString(y)) => x.distance(y),
-        (G::Polygon(x), G::Polygon(y)) => x.distance(y),
-        (G::Point(x), G::MultiPoint(y)) => x.distance(y),
-        (G::MultiPoint(x), G::Point(y)) => x.distance(y),
-        (G::Point(x), G::MultiPolygon(y)) => x.distance(y),
-        (G::MultiPolygon(x), G::Point(y)) => x.distance(y),
-        (G::MultiPoint(x), G::Polygon(y)) => x.distance(y),
-        (G::Polygon(x), G::MultiPoint(y)) => x.distance(y),
-        (G::MultiPolygon(x), G::Polygon(y)) => x.distance(y),
-        (G::Polygon(x), G::MultiPolygon(y)) => x.distance(y),
-        (G::MultiPoint(x), G::MultiPoint(y)) => x.distance(y),
-        (G::MultiPolygon(x), G::MultiPolygon(y)) => x.distance(y),
-        // GeometryCollection and rect/triangle mixes: no direct impl in `geo`.
-        // The bbox distance is an exact lower bound and ST_DWithin only needs a
-        // bound to reject, so callers that can tolerate it use the bbox path.
-        _ => {
-            let (ba, bb) = (a.bounding_rect(), b.bounding_rect());
-            match (ba, bb) {
-                (Some(ba), Some(bb)) => {
-                    let dx = (ba.min().x - bb.max().x).max(bb.min().x - ba.max().x).max(0.0);
-                    let dy = (ba.min().y - bb.max().y).max(bb.min().y - ba.max().y).max(0.0);
-                    (dx * dx + dy * dy).sqrt()
-                }
-                _ => f64::INFINITY,
-            }
-        }
-    }
+    Ok(Euclidean.distance(&to_geo(&a.geom), &to_geo(&b.geom)))
 }
 
 /// `ST_DWithin`: distance is at most `d`.
@@ -190,7 +140,7 @@ pub fn dwithin(a: &GeometryValue, b: &GeometryValue, d: f64) -> Result<bool> {
     if a.geom.bbox().distance(&b.geom.bbox()) > d {
         return Ok(false);
     }
-    Ok(planar_distance(&to_geo(&a.geom), &to_geo(&b.geom)) <= d)
+    Ok(Euclidean.distance(&to_geo(&a.geom), &to_geo(&b.geom)) <= d)
 }
 
 /// `ST_Envelope`: the bounding box as a closed polygon ring.

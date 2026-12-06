@@ -1,0 +1,25 @@
+# Rust
+/target
+**/*.rs.bk
+
+# Benchmark outputs that are large
+benchmarks/datasets/*.parquet
+benchmarks/datasets/*.geojson
+benchmarks/datasets/*.csv
+benchmarks/results/*.raw.json
+
+# Python (dataset generators)
+__pycache__/
+*.pyc
+.venv/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local data
+/data
+*.gdb
+.debug/

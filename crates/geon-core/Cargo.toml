@@ -1,0 +1,25 @@
+[package]
+name = "geon-core"
+description = "GeoN core primitives: identifiers, SRID, bounding boxes, fast WKB probing, and the STR-tree spatial index. Intentionally dependency-free."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+# This crate deliberately has NO dependencies. Rationale: ADR-0009 requires a
+# locally buildable, dependency-free kernel for fast correctness feedback in
+# environments without registry access. Do not add dependencies here; put
+# format/engine integrations in the crates that own them.
+
+[dependencies]
+
+[dev-dependencies]
+
+[[bench]]
+name = "spatial_index"
+harness = false

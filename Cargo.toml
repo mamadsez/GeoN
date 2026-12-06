@@ -1,0 +1,65 @@
+[workspace]
+members = [
+    "crates/geon-core",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0-dev"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0"
+repository = "https://github.com/mamadsez/GeoN"
+homepage = "https://github.com/mamadsez/GeoN"
+authors = ["GeoN contributors"]
+keywords = ["geospatial", "database", "gis", "arrow", "parquet"]
+categories = ["database", "science::geo"]
+
+[workspace.dependencies]
+# --- GeoN crates ---
+geon-core = { path = "crates/geon-core", version = "0.1.0-dev" }
+geon-spatial = { path = "crates/geon-spatial", version = "0.1.0-dev" }
+geon-formats = { path = "crates/geon-formats", version = "0.1.0-dev" }
+geon-engine = { path = "crates/geon-engine", version = "0.1.0-dev" }
+
+# --- Error handling ---
+thiserror = "2"
+
+# --- Async runtime ---
+tokio = { version = "1.43", features = ["rt-multi-thread", "macros", "sync", "fs"] }
+
+# --- Analytical stack (see ADR-0004) ---
+arrow = { version = "60.1", default-features = false }
+arrow-array = { version = "60.1", default-features = false }
+arrow-schema = { version = "60.1", default-features = false }
+arrow-buffer = { version = "60.1", default-features = false }
+parquet = { version = "60.1", default-features = false, features = ["arrow"] }
+datafusion = { version = "56.0", default-features = false, features = ["parquet", "sql"] }
+
+# --- Spatial stack (see ADR-0007) ---
+geo = { version = "0.32", default-features = false }
+geo-types = { version = "0.7", default-features = false }
+wkb = { version = "0.9", default-features = false }
+wkt = { version = "0.15", default-features = false }
+
+# --- Serialization ---
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+debug = false
+
+[profile.bench]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

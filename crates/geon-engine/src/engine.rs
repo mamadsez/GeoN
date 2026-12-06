@@ -195,14 +195,18 @@ impl Session {
         Ok(QueryOutput::Message(format!("{name} = {value}")))
     }
 
-    /// Registers a GeoParquet file as a named table.
+    /// Registers a GeoParquet file as a table under `name`.
+    ///
+    /// This is the programmatic half of `read_geoparquet(...)`: use it when the
+    /// table name must be chosen by the caller (a fixed name in a script or a
+    /// test) rather than appearing inline in SQL.
     pub async fn register_geoparquet(&self, name: &str, path: &str) -> Result<()> {
-        crate::tables::register_geoparquet(self.context(), name, path).await
+        crate::tables::register_geoparquet_file(self.context(), name, path).await
     }
 
-    /// Registers a GeoJSON file as a named table.
+    /// Registers a GeoJSON file as a table under `name`.
     pub async fn register_geojson(&self, name: &str, path: &str) -> Result<()> {
-        crate::tables::register_geojson(self.context(), name, path).await
+        crate::tables::register_geojson_file(self.context(), name, path).await
     }
 }
 

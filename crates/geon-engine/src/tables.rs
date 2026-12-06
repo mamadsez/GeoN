@@ -23,9 +23,8 @@
 use std::sync::Arc;
 
 use arrow_array::RecordBatch;
-use datafusion::execution::context::SessionContext;
-
 use arrow_schema::SchemaRef;
+
 use datafusion::catalog::TableFunctionImpl;
 use datafusion::catalog::TableProvider;
 use datafusion::datasource::memory::MemTable;
@@ -55,27 +54,11 @@ struct ReadGeoParquet;
 impl TableFunctionImpl for ReadGeoParquet {
     fn call(&self, args: &[Expr]) -> datafusion::error::Result<Arc<dyn TableProvider>> {
         let path = literal_path_arg("read_geoparquet", args)?;
-        let file = ParquetFile::open(&path).map_err(|e| {
+        parquet_provider(&path).map_err(|e| {
             datafusion::error::DataFusionError::Execution(format!(
                 "read_geoparquet('{path}'): {e}"
             ))
-        })?;
-        let mut batches: Vec<RecordBatch> = Vec::new();
-        let reader = file.read_batches(8192).map_err(|e| {
-            datafusion::error::DataFusionError::Execution(format!(
-                "read_geoparquet('{path}'): {e}"
-            ))
-        })?;
-        for b in reader {
-            batches.push(b.map_err(|e| {
-                datafusion::error::DataFusionError::Execution(format!(
-                    "read_geoparquet('{path}'): {e}"
-                ))
-            })?);
-        }
-        let schema = file.schema().clone();
-        let table = MemTable::try_new(schema, vec![batches])?;
-        Ok(Arc::new(table))
+        })
     }
 }
 
@@ -86,19 +69,11 @@ struct ReadGeoJson;
 impl TableFunctionImpl for ReadGeoJson {
     fn call(&self, args: &[Expr]) -> datafusion::error::Result<Arc<dyn TableProvider>> {
         let path = literal_path_arg("read_geojson", args)?;
-        let table = GeoJsonTable::open(&path).map_err(|e| {
+        geojson_provider(&path).map_err(|e| {
             datafusion::error::DataFusionError::Execution(format!(
                 "read_geojson('{path}'): {e}"
             ))
-        })?;
-        let batch = table.to_record_batch().map_err(|e| {
-            datafusion::error::DataFusionError::Execution(format!(
-                "read_geojson('{path}'): {e}"
-            ))
-        })?;
-        let schema: SchemaRef = batch.schema();
-        let provider = MemTable::try_new(schema, vec![vec![batch]])?;
-        Ok(Arc::new(provider))
+        })
     }
 }
 
@@ -118,6 +93,49 @@ fn literal_path_arg(func: &str, args: &[Expr]) -> datafusion::error::Result<Stri
              Paths are resolved while planning, so a column or variable cannot be used here."
         ))),
     }
+}
+
+/// Registers a GeoParquet file under an explicit table name.
+///
+/// Shares the reading path with the `read_geoparquet` table function: the same
+/// code decides how a file becomes a `TableProvider`, so the two entry points
+/// cannot drift apart.
+pub async fn register_geoparquet_file(ctx: &Ctx, name: &str, path: &str) -> Result<()> {
+    let provider = parquet_provider(path)?;
+    ctx.register_table(name, provider)
+        .map_err(|e| GeoNError::Io(format!("cannot register table '{name}': {e}")))?;
+    Ok(())
+}
+
+/// Registers a GeoJSON file under an explicit table name.
+pub async fn register_geojson_file(ctx: &Ctx, name: &str, path: &str) -> Result<()> {
+    let provider = geojson_provider(path)?;
+    ctx.register_table(name, provider)
+        .map_err(|e| GeoNError::Io(format!("cannot register table '{name}': {e}")))?;
+    Ok(())
+}
+
+/// Reads a GeoParquet file into an in-memory table provider.
+fn parquet_provider(path: &str) -> Result<Arc<dyn TableProvider>> {
+    let file = ParquetFile::open(path)?;
+    let mut batches: Vec<RecordBatch> = Vec::new();
+    for b in file.read_batches(8192)? {
+        batches.push(b.map_err(|e| GeoNError::Io(format!("Parquet read failed: {e}")))?);
+    }
+    let schema = file.schema().clone();
+    let table = MemTable::try_new(schema, vec![batches])
+        .map_err(|e| GeoNError::Io(format!("cannot build table: {e}")))?;
+    Ok(Arc::new(table))
+}
+
+/// Reads a GeoJSON file into an in-memory table provider.
+fn geojson_provider(path: &str) -> Result<Arc<dyn TableProvider>> {
+    let table = GeoJsonTable::open(path)?;
+    let batch = table.to_record_batch()?;
+    let schema: SchemaRef = batch.schema();
+    let provider = MemTable::try_new(schema, vec![vec![batch]])
+        .map_err(|e| GeoNError::Io(format!("cannot build table: {e}")))?;
+    Ok(Arc::new(provider))
 }
 
 /// Registers the file-reading table functions on a session context.

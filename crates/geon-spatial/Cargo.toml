@@ -1,0 +1,19 @@
+[package]
+name = "geon-spatial"
+description = "GeoN spatial engine: geometry conversion, OGC predicates and measures, CRS-aware validation, and DataFusion ST_* scalar functions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+geon-core.workspace = true
+geo.workspace = true
+arrow-array.workspace = true
+arrow-schema.workspace = true
+datafusion.workspace = true

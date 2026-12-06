@@ -74,7 +74,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
       - name: Install cargo-deny
-        run: cargo install --locked cargo-deny --version 0.16.3 || cargo install cargo-deny
+        # Latest release rather than a pin: cargo-deny must understand the current
+        # RustSec advisory format, and older versions fail hard on CVSS 4.0
+        # entries (RUSTSEC-2026-0009 and later) with a TOML parse error.
+        run: cargo install --locked cargo-deny
       - name: Check licenses, advisories and bans
         # Every dependency must be on the ADR-0003 allowlist; GEOS bindings are
         # banned outright because they are LGPL-2.1 (ADR-0007).

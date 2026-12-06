@@ -3,33 +3,23 @@
    Compiling geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
    Compiling geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
    Compiling geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
-error[E0425]: cannot find function `register_geoparquet` in module `crate::tables`
-   --> crates/geon-engine/src/engine.rs:200:24
-    |
-200 |         crate::tables::register_geoparquet(self.context(), name, path).await
-    |                        ^^^^^^^^^^^^^^^^^^^ not found in `crate::tables`
-
-error[E0425]: cannot find function `register_geojson` in module `crate::tables`
-   --> crates/geon-engine/src/engine.rs:205:24
-    |
-205 |         crate::tables::register_geojson(self.context(), name, path).await
-    |                        ^^^^^^^^^^^^^^^^ not found in `crate::tables`
-
-warning: unused import: `datafusion::execution::context::SessionContext`
-  --> crates/geon-engine/src/tables.rs:26:5
+   Compiling geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
+warning: unused import: `tables`
+  --> crates/geon-cli/src/main.rs:20:27
    |
-26 | use datafusion::execution::context::SessionContext;
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 |     format::OutputFormat, tables, ExecutionMode, QueryOutput, Session, SessionConfig,
+   |                           ^^^^^^
    |
    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-warning: unused imports: `GeoNError` and `Result`
-  --> crates/geon-engine/src/tables.rs:35:17
-   |
-35 | use geon_core::{GeoNError, Result};
-   |                 ^^^^^^^^^  ^^^^^^
-
-For more information about this error, try `rustc --explain E0425`.
-warning: `geon-engine` (lib) generated 2 warnings
-error: could not compile `geon-engine` (lib) due to 2 previous errors; 2 warnings emitted
-warning: build failed, waiting for other jobs to finish...
+warning: `geon-cli` (bin "geon") generated 1 warning (run `cargo fix --bin "geon" -p geon-cli` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 1m 49s
+exit=0
+GeoN 0.1.0-dev (experimental — not for production data)
+sql dialect 0.1
++---+------+
+| x | area |
++---+------+
+| 1 | 4.0  |
++---+------+
+1 row

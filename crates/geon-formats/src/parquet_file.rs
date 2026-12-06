@@ -318,7 +318,7 @@ pub fn schema_with_geometry(base: &Schema, geometry_columns: &[GeometryColumn]) 
         .fields()
         .iter()
         .map(|f| {
-            if let Some(gc) = geometry_columns.iter().find(|g| g.name == f.name()) {
+            if let Some(gc) = geometry_columns.iter().find(|g| g.name == *f.name()) {
                 geometry_field(&gc.name, gc.srid, f.is_nullable())
             } else {
                 f.as_ref().clone()

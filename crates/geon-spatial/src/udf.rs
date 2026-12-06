@@ -17,7 +17,6 @@
 
 use std::sync::Arc;
 
-use arrow_array::cast::AsArray;
 use arrow_array::{Array, ArrayRef, BinaryArray, BooleanArray, Float64Array, Int32Array};
 use arrow_schema::DataType;
 use datafusion::error::{DataFusionError, Result as DfResult};
@@ -45,6 +44,15 @@ fn as_binary_array(array: &ArrayRef, func: &str, position: usize) -> DfResult<&B
             array.data_type()
         ))
     })
+}
+
+
+/// Builds a `BinaryArray` from owned byte vectors.
+///
+/// `arrow` has no `From<Vec<Option<Vec<u8>>>>` impl, and the borrow-based
+/// `From<Vec<Option<&[u8]>>>` cannot outlive the loop that produced the data.
+fn binary_array_from(v: Vec<Option<Vec<u8>>>) -> BinaryArray {
+    BinaryArray::from_iter(v.iter().map(|o| o.as_deref()))
 }
 
 /// Reads a scalar f64 argument.
@@ -269,7 +277,7 @@ impl ScalarUDFImpl for StGeomFromText {
             out.push(Some(geon_core::encode_ewkb(&g, Srid(srid))));
         }
         Ok(ColumnarValue::Array(
-            Arc::new(BinaryArray::from(out)) as ArrayRef
+            Arc::new(binary_array_from(out)) as ArrayRef
         ))
     }
 }
@@ -325,7 +333,7 @@ impl ScalarUDFImpl for StGeomFromWkb {
             out.push(Some(geon_core::encode_ewkb(&g, Srid(srid))));
         }
         Ok(ColumnarValue::Array(
-            Arc::new(BinaryArray::from(out)) as ArrayRef
+            Arc::new(binary_array_from(out)) as ArrayRef
         ))
     }
 }
@@ -517,7 +525,7 @@ impl ScalarUDFImpl for StSetSrid {
             out.push(Some(geon_core::encode_ewkb(&g, Srid(srid))));
         }
         Ok(ColumnarValue::Array(
-            Arc::new(BinaryArray::from(out)) as ArrayRef
+            Arc::new(binary_array_from(out)) as ArrayRef
         ))
     }
 }
@@ -790,7 +798,7 @@ impl ScalarUDFImpl for StEnvelope {
             out.push(Some(geon_core::encode_ewkb(&env, g.srid)));
         }
         Ok(ColumnarValue::Array(
-            Arc::new(BinaryArray::from(out)) as ArrayRef
+            Arc::new(binary_array_from(out)) as ArrayRef
         ))
     }
 }

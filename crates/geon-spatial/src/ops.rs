@@ -9,10 +9,9 @@
 //! Implementations delegate to `geo` (ADR-0007) and are validated against
 //! committed expectations in `tests/ogc_semantics.rs`.
 
-use geo::{
-    Area, BoundingRect, Contains, Covers, EuclideanDistance, EuclideanLength, Intersects, Relate,
-    Within,
-};
+use geo::algorithm::euclidean_distance::EuclideanDistance;
+use geo::algorithm::euclidean_length::EuclideanLength;
+use geo::{Area, BoundingRect, Contains, Covers, Intersects, Relate, Within};
 use geon_core::{BBox, GeoNError, Geometry, GeometryValue, Result, Srid};
 
 use crate::convert::to_geo;

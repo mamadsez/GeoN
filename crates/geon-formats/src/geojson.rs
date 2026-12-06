@@ -15,6 +15,16 @@ use std::path::Path;
 
 use arrow_array::{ArrayRef, BooleanArray, Float64Array, RecordBatch, StringArray};
 use arrow_schema::{DataType, Field, Schema, SchemaRef};
+
+
+/// Builds a `BinaryArray` from owned byte vectors.
+///
+/// `arrow` has no `From<Vec<Option<Vec<u8>>>>` impl, and the borrow-based
+/// `From<Vec<Option<&[u8]>>>` cannot outlive the loop that produced the data.
+fn binary_array_from(v: Vec<Option<Vec<u8>>>) -> BinaryArray {
+    BinaryArray::from_iter(v.iter().map(|o| o.as_deref()))
+}
+
 use geon_core::{Coord, GeoNError, Geometry, Result, Srid};
 use serde_json::Value;
 
@@ -155,7 +165,7 @@ impl GeoJsonTable {
             .iter()
             .map(|f| f.geometry.as_ref().map(geon_core::encode_wkb))
             .collect();
-        columns.push(std::sync::Arc::new(arrow_array::BinaryArray::from(wkb)) as ArrayRef);
+        columns.push(std::sync::Arc::new(binary_array_from(wkb)) as ArrayRef);
 
         for (i, dt) in self.property_types.iter().enumerate() {
             let values = self.features.iter().map(|f| &f.properties[i]);

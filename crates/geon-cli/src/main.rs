@@ -17,7 +17,7 @@ use std::process::ExitCode;
 
 use geon_core::{BUILD_VERSION, MATURITY, PRODUCT_NAME};
 use geon_engine::{
-    format::OutputFormat, tables, ExecutionMode, QueryOutput, Session, SessionConfig,
+    format::OutputFormat, ExecutionMode, QueryOutput, Session, SessionConfig,
 };
 
 const USAGE: &str = "\

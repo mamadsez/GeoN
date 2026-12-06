@@ -26,7 +26,10 @@ pub mod wkt;
 
 pub use bbox::BBox;
 pub use error::{GeoNError, Result};
-pub use geometry::{Coord, Geometry, GeometryEnvelope, GeometryValue};
+pub use geometry::{
+    decode_wkb, decode_wkb_with_srid, encode_ewkb, encode_wkb, Coord, Geometry,
+    GeometryEnvelope, GeometryValue,
+};
 pub use id::{ColumnId, SegmentId, TableId};
 pub use strtree::StrTree;
 pub use version::{BUILD_VERSION, MATURITY, PRODUCT_NAME, SQL_DIALECT_VERSION};

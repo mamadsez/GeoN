@@ -16,9 +16,9 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use arrow_array::{Array, ArrayRef, RecordBatch};
+use arrow_array::{Array, RecordBatch};
 use arrow_schema::{DataType, Field, Schema, SchemaRef};
-use geon_core::{decode_wkb_with_srid, GeoNError, Geometry, GeometryValue, Result, Srid};
+use geon_core::{decode_wkb_with_srid, GeoNError, GeometryValue, Result, Srid};
 use parquet::arrow::arrow_reader::{ParquetRecordBatchReader, ParquetRecordBatchReaderBuilder};
 use parquet::file::metadata::ParquetMetaData;
 
@@ -117,10 +117,10 @@ impl ParquetFile {
 
     /// Number of rows in a row group.
     pub fn row_group_rows(&self, rg: usize) -> i64 {
-        self.metadata
-            .row_group(rg)
-            .map(|g| g.num_rows())
-            .unwrap_or(0)
+        if rg >= self.metadata.num_row_groups() {
+            return 0;
+        }
+        self.metadata.row_group(rg).num_rows()
     }
 
     /// Reads all row groups as Arrow record batches.
@@ -130,7 +130,7 @@ impl ParquetFile {
     /// decode path is batched).
     pub fn read_batches(&self, batch_size: usize) -> Result<ParquetRecordBatchReader> {
         let file = File::open(&self.path)?;
-        let builder = ParquetRecordBatchReaderBuilder::try_new(file)?;
+        let builder = ParquetRecordBatchReaderBuilder::try_new(file).map_err(parquet_err)?;
         builder
             .with_batch_size(batch_size)
             .build()
@@ -140,7 +140,7 @@ impl ParquetFile {
     /// Reads a single row group as record batches.
     pub fn read_row_group(&self, rg: usize, batch_size: usize) -> Result<ParquetRecordBatchReader> {
         let file = File::open(&self.path)?;
-        let builder = ParquetRecordBatchReaderBuilder::try_new(file)?;
+        let builder = ParquetRecordBatchReaderBuilder::try_new(file).map_err(parquet_err)?;
         builder
             .with_row_groups(vec![rg])
             .with_batch_size(batch_size)
@@ -173,6 +173,14 @@ impl ParquetFile {
             })?;
         decode_geometry_cell(batch.column(gc.index).as_ref(), row, gc.srid)
     }
+}
+
+/// Maps a `parquet` error into GeoN's error type.
+///
+/// Kept here (not as a `From` impl in `geon-core`) because `geon-core` is
+/// deliberately dependency-free — it must not know that Parquet exists.
+fn parquet_err(e: parquet::errors::ParquetError) -> GeoNError {
+    GeoNError::Decode(format!("parquet: {e}"))
 }
 
 /// Decodes a WKB cell from a Binary array, reconciling the SRID.

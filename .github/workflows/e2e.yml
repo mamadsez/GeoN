@@ -21,10 +21,17 @@ jobs:
         run: python3 scripts/gen_test_geoparquet.py --rows 20000 --out /tmp/geon-e2e
       - name: Query GeoParquet end-to-end
         run: |
-          set -x
-          ./target/release/geon --format json --sql "SELECT count(*) AS n FROM read_geoparquet('/tmp/geon-e2e/cities.parquet')"
-          ./target/release/geon --format json --sql "SELECT zone_id, count(*) AS n FROM read_geoparquet('/tmp/geon-e2e/cities.parquet') c JOIN read_geoparquet('/tmp/geon-e2e/zones.parquet') z ON ST_Intersects(c.geometry, z.geometry) GROUP BY zone_id ORDER BY zone_id"
-          ./target/release/geon --format json --sql "SELECT ST_Area(geometry) AS a FROM read_geoparquet('/tmp/geon-e2e/zones.parquet') ORDER BY zone_id"
+          {
+            echo "== count =="
+            ./target/release/geon --format json --sql "SELECT count(*) AS n FROM read_geoparquet('/tmp/geon-e2e/cities.parquet')"
+            echo "== join =="
+            ./target/release/geon --format json --sql "SELECT z.zone_id, count(*) AS n FROM read_geoparquet('/tmp/geon-e2e/cities.parquet') c JOIN read_geoparquet('/tmp/geon-e2e/zones.parquet') z ON ST_Intersects(c.geometry, z.geometry) GROUP BY z.zone_id ORDER BY z.zone_id"
+            echo "== areas =="
+            ./target/release/geon --format json --sql "SELECT ST_Area(geometry) AS a FROM read_geoparquet('/tmp/geon-e2e/zones.parquet')"
+          } > /tmp/query.log 2>&1
+          status=$?
+          cat /tmp/query.log
+          exit $status
       - name: Cross-check against Shapely
         run: |
           python3 scripts/verify_e2e.py --dir /tmp/geon-e2e --bin ./target/release/geon > /tmp/verify.log 2>&1; echo "exit=$?" >> /tmp/verify.log
@@ -32,7 +39,9 @@ jobs:
       - name: Upload
         if: always()
         run: |
-          mkdir -p ci-logs && cp /tmp/verify.log ci-logs/ 2>/dev/null || true
+          mkdir -p ci-logs
+          cp /tmp/verify.log ci-logs/ 2>/dev/null || true
+          cp /tmp/query.log ci-logs/ 2>/dev/null || true
           git config user.name geon-ci; git config user.email ci@geon.invalid
           git add -A ci-logs && git commit -m "ci: e2e [skip ci]" || echo none
           git pull --rebase --autostash -q || true; git push || true

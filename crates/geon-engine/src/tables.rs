@@ -55,9 +55,7 @@ impl TableFunctionImpl for ReadGeoParquet {
     fn call(&self, args: &[Expr]) -> datafusion::error::Result<Arc<dyn TableProvider>> {
         let path = literal_path_arg("read_geoparquet", args)?;
         parquet_provider(&path).map_err(|e| {
-            datafusion::error::DataFusionError::Execution(format!(
-                "read_geoparquet('{path}'): {e}"
-            ))
+            datafusion::error::DataFusionError::Execution(format!("read_geoparquet('{path}'): {e}"))
         })
     }
 }
@@ -70,9 +68,7 @@ impl TableFunctionImpl for ReadGeoJson {
     fn call(&self, args: &[Expr]) -> datafusion::error::Result<Arc<dyn TableProvider>> {
         let path = literal_path_arg("read_geojson", args)?;
         geojson_provider(&path).map_err(|e| {
-            datafusion::error::DataFusionError::Execution(format!(
-                "read_geojson('{path}'): {e}"
-            ))
+            datafusion::error::DataFusionError::Execution(format!("read_geojson('{path}'): {e}"))
         })
     }
 }

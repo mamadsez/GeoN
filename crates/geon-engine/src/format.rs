@@ -188,7 +188,6 @@ macro_rules! int_cell {
     };
 }
 
-
 fn cell_to_string(a: &dyn Array, r: usize) -> String {
     if a.is_null(r) {
         return "NULL".to_string();
@@ -230,7 +229,6 @@ fn cell_to_string(a: &dyn Array, r: usize) -> String {
         _ => "<unsupported>".to_string(),
     }
 }
-
 
 fn fmt_f64(v: f64) -> String {
     if v == v.trunc() && v.abs() < 1e15 {

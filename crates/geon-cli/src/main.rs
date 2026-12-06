@@ -16,9 +16,7 @@ use std::io::{self, BufRead, Write};
 use std::process::ExitCode;
 
 use geon_core::{BUILD_VERSION, MATURITY, PRODUCT_NAME};
-use geon_engine::{
-    format::OutputFormat, ExecutionMode, QueryOutput, Session, SessionConfig,
-};
+use geon_engine::{format::OutputFormat, ExecutionMode, QueryOutput, Session, SessionConfig};
 
 const USAGE: &str = "\
 geon — the GeoN command line interface

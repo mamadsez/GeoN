@@ -1,10 +1,10 @@
-//! Conversion between GeoN's geometry model and `geo-types`.
+//! Conversion between GeoN's geometry model and the `geo` crate's types.
 //!
 //! GeoN's own model (`geon_core::Geometry`) is what storage and catalog layers
 //! carry because it is dependency-free. Predicate evaluation happens on
-//! `geo-types` values, which have the algorithms.
+//! `geo` values, which carry the algorithms.
 
-use geo_types::{
+use geo::{
     Coord as GeoCoord, Geometry as GeoGeometry, GeometryCollection, LineString, MultiLineString,
     MultiPoint, MultiPolygon, Point, Polygon,
 };
@@ -183,7 +183,7 @@ mod tests {
 
     #[test]
     fn rect_is_reported_not_implemented() {
-        let r = GeoGeometry::Rect(geo_types::Rect::new(
+        let r = GeoGeometry::Rect(geo::Rect::new(
             GeoCoord { x: 0.0, y: 0.0 },
             GeoCoord { x: 1.0, y: 1.0 },
         ));

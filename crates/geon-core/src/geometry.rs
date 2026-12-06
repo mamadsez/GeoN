@@ -31,6 +31,7 @@ impl Coord {
 
 /// A geometry value.
 #[derive(Debug, Clone, PartialEq)]
+#[allow(clippy::enum_variant_names)] // `Geometry::GeometryCollection` mirrors the OGC type name
 pub enum Geometry {
     /// A single position.
     Point(Coord),

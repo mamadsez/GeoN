@@ -37,7 +37,11 @@ fn geom_err(msg: impl std::fmt::Display) -> DataFusionError {
 
 /// Reads a `BinaryArray` out of a columnar argument, rejecting other types with
 /// an actionable message.
-fn as_binary_array(array: &ArrayRef, func: &str, position: usize) -> DfResult<&BinaryArray> {
+fn as_binary_array<'a>(
+    array: &'a ArrayRef,
+    func: &str,
+    position: usize,
+) -> DfResult<&'a BinaryArray> {
     array.as_any().downcast_ref::<BinaryArray>().ok_or_else(|| {
         DataFusionError::Plan(format!(
             "{func}: argument {position} must be Binary (WKB), found {}",

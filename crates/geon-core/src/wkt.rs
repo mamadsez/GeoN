@@ -244,7 +244,7 @@ impl<'a> Parser<'a> {
             }
         }
         match n {
-            2 | 3 | 4 => Ok(n),
+            2..=4 => Ok(n),
             _ => Err(self.err(format!(
                 "coordinate tuple has {n} ordinates; expected 2, 3, or 4"
             ))),

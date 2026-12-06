@@ -31,17 +31,28 @@ dedicated-hardware protocol in `docs/BENCHMARKING.md` §5.
 
 ## 2. Kernel microbenchmarks (`geon-core`, dependency-free)
 
-Command: `cargo bench -p geon-core` (Criterion).
+Command: `cargo bench -p geon-core`.
 
-| Benchmark | Result | Notes |
+The benchmark is **hand-written on `std::time::Instant`, not Criterion**. That is
+deliberate: `geon-core` is dependency-free (ADR-0009), and adding Criterion would
+put a 40-crate benchmark framework into the crate that must stay buildable
+offline. The trade-off is that there is no statistical analysis — timings are
+means over a fixed iteration count, printed to stdout.
+
+| Benchmark | Result | How it is measured |
 |---|---|---|
-| STRtree build, 1M boxes | **279.5 ms** | includes box construction |
-| STRtree query, 1M boxes | **1.55 µs** | vs **3.16 ms** brute force — **2036×** |
-| STRtree kNN (k=10), 1M boxes | **5.42 µs** | |
-| Memory per index entry | **~38.7 B** | boxes + node links |
+| STRtree build, 1M boxes | **279.5 ms** | one build, `Instant` around `StrTree::build` |
+| STRtree query, 1M boxes | **1.55 µs** | mean over N queries, compared against a brute-force scan over the same boxes in the same loop (the `brute=` column) |
+| Brute-force equivalent | **3.16 ms** | same loop, full scan — ratio **2036×** |
+| STRtree kNN (k=10), 1M boxes | **5.42 µs** | mean over N `nearest` calls |
+| Memory per entry | **~38.7 B** | `node_count()*40 + n*4 + n*32`, an estimate from the layout, not a memory profiler |
 
-These are the only numbers in this document with a stable methodology: the input
-is generated deterministically and the work is CPU-bound with no I/O.
+Input is deterministic (an LCG with a fixed seed), and the work is CPU-bound with
+no I/O, so these are the most stable numbers in this document. They are still
+measured on a shared 2-vCPU runner; treat ±20% as noise between runs.
+
+These numbers come from `benchmarks/results/kernel-<sha>.txt`; the file is
+regenerated on every green commit.
 
 ## 3. End-to-end SQL (analytic engine)
 

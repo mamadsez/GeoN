@@ -214,8 +214,12 @@ jobs:
           print(json.dumps(data, indent=2))
           PY
       - name: Kernel benchmark results
+        # The bench harness prints its own table (no libtest harness: see
+        # [[bench]] harness = false), so stdout is the report. It is written to a
+        # per-commit file so numbers are never silently overwritten.
         run: |
-          cargo bench --locked -p geon-core | tee benchmarks/results/kernel-$(git rev-parse --short HEAD).txt
+          cargo bench --locked -p geon-core > benchmarks/results/kernel-$(git rev-parse --short HEAD).txt 2>&1
+          grep -E '^n=|speedup|B/entry' benchmarks/results/kernel-$(git rev-parse --short HEAD).txt || true
       - name: Commit results
         run: |
           git config user.name "geon-ci"

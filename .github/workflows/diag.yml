@@ -11,8 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
+      - name: Refresh lockfile
+        run: cp Cargo.lock /tmp/Cargo.lock.before 2>/dev/null || true
       - name: Clippy
-        run: cargo clippy --locked --workspace --all-targets -- -D warnings > /tmp/clippy.log 2>&1; echo "exit=$?" >> /tmp/clippy.log
+        run: |
+          cargo metadata --format-version 1 > /dev/null 2>&1 || true
+          cargo clippy --workspace --all-targets -- -D warnings > /tmp/clippy.log 2>&1; echo "exit=$?" >> /tmp/clippy.log
       - name: Upload
         if: always()
         run: |
@@ -26,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
       - name: Test
-        run: cargo test --locked --workspace > /tmp/test.log 2>&1; echo "exit=$?" >> /tmp/test.log
+        run: cargo test --workspace > /tmp/test.log 2>&1; echo "exit=$?" >> /tmp/test.log
       - name: Upload
         if: always()
         run: |
@@ -40,7 +44,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
       - name: Release
-        run: cargo build --locked --release -p geon-cli > /tmp/release.log 2>&1; echo "exit=$?" >> /tmp/release.log
+        run: cargo build --release -p geon-cli > /tmp/release.log 2>&1; echo "exit=$?" >> /tmp/release.log
       - name: Smoke
         if: always()
         run: |

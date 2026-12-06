@@ -191,7 +191,19 @@ jobs:
           git add benchmarks/results
           if git diff --cached --quiet; then
             echo "no result changes"
-          else
-            git commit -m "chore(ci): record results for $(git rev-parse --short HEAD) [skip ci]"
-            git push
+            exit 0
           fi
+          git commit -m "chore(ci): record results for $(git rev-parse --short HEAD) [skip ci]"
+          # Another commit may have landed while this job ran; rebase onto it
+          # rather than failing the job over a non-fast-forward push. Result files
+          # are per-commit, so a rebase cannot conflict with source changes.
+          for attempt in 1 2 3; do
+            if git push; then
+              echo "results published"
+              exit 0
+            fi
+            echo "push attempt $attempt rejected, pulling and retrying"
+            git pull --rebase --autostash -q || true
+          done
+          echo "could not publish results after 3 attempts" >&2
+          exit 1

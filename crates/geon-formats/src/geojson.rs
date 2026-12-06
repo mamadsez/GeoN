@@ -16,7 +16,6 @@ use std::path::Path;
 use arrow_array::{ArrayRef, BooleanArray, Float64Array, RecordBatch, StringArray};
 use arrow_schema::{DataType, Field, Schema, SchemaRef};
 
-
 /// Builds a `BinaryArray` from owned byte vectors.
 ///
 /// `arrow` has no `From<Vec<Option<Vec<u8>>>>` impl, and the borrow-based

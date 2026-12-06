@@ -1,120 +1,120 @@
+    Checking zlib-rs v0.6.9
+    Checking humantime v2.4.0
+    Checking flate2 v1.1.11
+    Checking arrow-cast v60.2.0
+    Checking brotli v9.1.5
+    Checking regex v1.13.2
+    Checking indexmap v2.14.2
+    Checking csv-core v0.1.13
+   Compiling seq-macro v0.3.6
+    Checking log v0.4.35
+    Checking csv v1.4.0
+    Checking arrow-csv v60.2.0
+    Checking arrow-json v60.2.0
+    Checking arrow-string v60.2.0
+    Checking arrow-row v60.2.0
+    Checking arrow-arith v60.2.0
+   Compiling sqlparser_derive v0.6.0
+    Checking sqlparser v0.63.0
+    Checking object_store v0.14.2
+    Checking parquet v60.2.0
+    Checking arrow v60.2.0
+    Checking uuid v1.29.3
+    Checking lock_api v0.5.0
+    Checking parking_lot_core v0.10.0
+   Compiling pin-project-internal v1.2.0
+    Checking datafusion-common v56.0.0
+   Compiling serde v1.0.229
+    Checking datafusion-expr-common v56.0.0
+    Checking parking_lot v0.13.0
+   Compiling serde_derive v1.0.229
+    Checking pin-project v1.2.0
+    Checking datafusion-physical-expr-common v56.0.0
+    Checking ppv-lite86 v0.2.21
+   Compiling getrandom v0.3.4
+    Checking datafusion-functions-aggregate-common v56.0.0
+    Checking datafusion-functions-window-common v56.0.0
+    Checking datafusion-doc v56.0.0
+    Checking foldhash v0.1.5
+   Compiling rustix v1.1.6
+   Compiling crossbeam-utils v0.8.23
+    Checking hashbrown v0.15.5
+    Checking rand_core v0.9.5
+    Checking fixedbitset v0.5.9
+    Checking linux-raw-sys v0.12.1
+    Checking petgraph v0.8.3
+    Checking rand_chacha v0.9.0
+    Checking tokio-util v0.7.20
+    Checking hashbrown v0.14.5
+    Checking fastrand v2.5.0
+    Checking tempfile v3.27.0
+   Compiling datafusion-macros v56.0.0
+    Checking datafusion-expr v56.0.0
+    Checking dashmap v6.2.1
+    Checking rand v0.9.5
+    Checking hex v0.4.3
+    Checking datafusion-common-runtime v56.0.0
+    Checking glob v0.3.4
+   Compiling heapless v0.8.0
+    Checking byteorder v1.5.1
+    Checking hash32 v0.3.1
+    Checking getrandom v0.2.17
+   Compiling bigdecimal v0.4.11
+    Checking rand_core v0.6.4
+    Checking num-bigint v0.4.8
+    Checking datafusion-physical-expr v56.0.0
+    Checking datafusion-execution v56.0.0
+    Checking datafusion-functions v56.0.0
+    Checking datafusion-functions-aggregate v56.0.0
+    Checking datafusion-physical-plan v56.0.0
+    Checking datafusion-physical-expr-adapter v56.0.0
+    Checking i_float v1.15.0
+    Checking geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
+    Checking i_shape v1.14.0
+    Checking datafusion-functions-nested v56.0.0
+    Checking datafusion-functions-window v56.0.0
+    Checking rstar v0.12.2
+    Checking rand_chacha v0.3.1
+    Checking tokio-stream v0.1.19
+    Checking approx v0.5.1
+    Checking i_tree v0.16.0
+    Checking i_key_sort v0.6.0
+    Checking i_overlay v4.0.7
+    Checking geo-types v0.7.21
+    Checking rand v0.8.8
+    Checking datafusion-sql v56.0.0
+    Checking datafusion-optimizer v56.0.0
+    Checking datafusion-session v56.0.0
+    Checking datafusion-datasource v56.0.0
+    Checking geographiclib-rs v0.2.7
+    Checking sif-itree v0.4.1
+    Checking robust v1.2.0
+    Checking float_next_after v1.0.0
+    Checking geo v0.32.0
+    Checking datafusion-catalog v56.0.0
+    Checking datafusion-pruning v56.0.0
+    Checking datafusion-physical-optimizer v56.0.0
+    Checking datafusion-datasource-parquet v56.0.0
+    Checking datafusion-catalog-listing v56.0.0
+    Checking datafusion-functions-table v56.0.0
+    Checking datafusion-datasource-arrow v56.0.0
+    Checking datafusion-datasource-csv v56.0.0
+    Checking datafusion-datasource-json v56.0.0
+    Checking geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
+error[E0425]: cannot find type `BinaryArray` in this scope
+  --> crates/geon-formats/src/geojson.rs:24:50
    |
-13 |     Area, BoundingRect, Contains, Covers, EuclideanDistance, EuclideanLength, Intersects, Relate,
-   |                                                              ^^^^^^^^^^^^^^^
+24 | fn binary_array_from(v: Vec<Option<Vec<u8>>>) -> BinaryArray {
+   |                                                  ^^^^^^^^^^^ not found in this scope
 
-error[E0277]: the trait bound `GenericByteArray<GenericBinaryType<i32>>: From<Vec<std::option::Option<Vec<u8>>>>` is not satisfied
-   --> crates/geon-formats/src/geojson.rs:158:42
-    |
-158 |         columns.push(std::sync::Arc::new(arrow_array::BinaryArray::from(wkb)) as ArrayRef);
-    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^ the trait `From<Vec<std::option::Option<Vec<u8>>>>` is not implemented for `GenericByteArray<GenericBinaryType<i32>>`
-    |
-    = help: the following other types implement trait `From<T>`:
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `From<GenericByteArray<GenericStringType<OffsetSize>>>`
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `From<Vec<&[u8]>>`
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `From<Vec<std::option::Option<&[u8]>>>`
-              `GenericByteArray<GenericBinaryType<T>>` implements `From<GenericListArray<T>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `From<GenericByteArray<GenericBinaryType<OffsetSize>>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `From<GenericListArray<OffsetSize>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `From<Vec<&str>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `From<Vec<std::option::Option<&str>>>`
-            and 3 others
+error[E0433]: cannot find type `BinaryArray` in this scope
+  --> crates/geon-formats/src/geojson.rs:25:5
+   |
+25 |     BinaryArray::from_iter(v.iter().map(|o| o.as_deref()))
+   |     ^^^^^^^^^^^ use of undeclared type `BinaryArray`
 
-error[E0277]: can't compare `std::string::String` with `&std::string::String`
-   --> crates/geon-formats/src/parquet_file.rs:321:71
-    |
-321 |             if let Some(gc) = geometry_columns.iter().find(|g| g.name == f.name()) {
-    |                                                                       ^^ no implementation for `std::string::String == &std::string::String`
-    |
-    = help: the trait `PartialEq<&std::string::String>` is not implemented for `std::string::String`
-help: consider dereferencing here
-    |
-321 |             if let Some(gc) = geometry_columns.iter().find(|g| g.name == *f.name()) {
-    |                                                                          +
-
-For more information about this error, try `rustc --explain E0277`.
+    Checking datafusion v56.0.0
+Some errors have detailed explanations: E0425, E0433.
+For more information about an error, try `rustc --explain E0425`.
 error: could not compile `geon-formats` (lib) due to 2 previous errors
 warning: build failed, waiting for other jobs to finish...
-error[E0277]: the trait bound `GenericByteArray<GenericBinaryType<i32>>: std::convert::From<Vec<Option<Vec<u8>>>>` is not satisfied
-   --> crates/geon-spatial/src/udf.rs:272:22
-    |
-272 |             Arc::new(BinaryArray::from(out)) as ArrayRef
-    |                      ^^^^^^^^^^^ the trait `std::convert::From<Vec<Option<Vec<u8>>>>` is not implemented for `GenericByteArray<GenericBinaryType<i32>>`
-    |
-    = help: the following other types implement trait `std::convert::From<T>`:
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericStringType<OffsetSize>>>`
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<&[u8]>>`
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<Option<&[u8]>>>`
-              `GenericByteArray<GenericBinaryType<T>>` implements `std::convert::From<GenericListArray<T>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericBinaryType<OffsetSize>>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericListArray<OffsetSize>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<&str>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<Option<&str>>>`
-            and 3 others
-
-error[E0277]: the trait bound `GenericByteArray<GenericBinaryType<i32>>: std::convert::From<Vec<Option<Vec<u8>>>>` is not satisfied
-   --> crates/geon-spatial/src/udf.rs:328:22
-    |
-328 |             Arc::new(BinaryArray::from(out)) as ArrayRef
-    |                      ^^^^^^^^^^^ the trait `std::convert::From<Vec<Option<Vec<u8>>>>` is not implemented for `GenericByteArray<GenericBinaryType<i32>>`
-    |
-    = help: the following other types implement trait `std::convert::From<T>`:
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericStringType<OffsetSize>>>`
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<&[u8]>>`
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<Option<&[u8]>>>`
-              `GenericByteArray<GenericBinaryType<T>>` implements `std::convert::From<GenericListArray<T>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericBinaryType<OffsetSize>>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericListArray<OffsetSize>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<&str>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<Option<&str>>>`
-            and 3 others
-
-error[E0277]: the trait bound `GenericByteArray<GenericBinaryType<i32>>: std::convert::From<Vec<Option<Vec<u8>>>>` is not satisfied
-   --> crates/geon-spatial/src/udf.rs:520:22
-    |
-520 |             Arc::new(BinaryArray::from(out)) as ArrayRef
-    |                      ^^^^^^^^^^^ the trait `std::convert::From<Vec<Option<Vec<u8>>>>` is not implemented for `GenericByteArray<GenericBinaryType<i32>>`
-    |
-    = help: the following other types implement trait `std::convert::From<T>`:
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericStringType<OffsetSize>>>`
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<&[u8]>>`
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<Option<&[u8]>>>`
-              `GenericByteArray<GenericBinaryType<T>>` implements `std::convert::From<GenericListArray<T>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericBinaryType<OffsetSize>>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericListArray<OffsetSize>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<&str>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<Option<&str>>>`
-            and 3 others
-
-error[E0277]: the trait bound `GenericByteArray<GenericBinaryType<i32>>: std::convert::From<Vec<Option<Vec<u8>>>>` is not satisfied
-   --> crates/geon-spatial/src/udf.rs:793:22
-    |
-793 |             Arc::new(BinaryArray::from(out)) as ArrayRef
-    |                      ^^^^^^^^^^^ the trait `std::convert::From<Vec<Option<Vec<u8>>>>` is not implemented for `GenericByteArray<GenericBinaryType<i32>>`
-    |
-    = help: the following other types implement trait `std::convert::From<T>`:
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericStringType<OffsetSize>>>`
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<&[u8]>>`
-              `GenericByteArray<GenericBinaryType<OffsetSize>>` implements `std::convert::From<Vec<Option<&[u8]>>>`
-              `GenericByteArray<GenericBinaryType<T>>` implements `std::convert::From<GenericListArray<T>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericByteArray<GenericBinaryType<OffsetSize>>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<GenericListArray<OffsetSize>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<&str>>`
-              `GenericByteArray<GenericStringType<OffsetSize>>` implements `std::convert::From<Vec<Option<&str>>>`
-            and 3 others
-
-warning: unused import: `EuclideanDistance`
-  --> crates/geon-spatial/src/ops.rs:13:43
-   |
-13 |     Area, BoundingRect, Contains, Covers, EuclideanDistance, EuclideanLength, Intersects, Relate,
-   |                                           ^^^^^^^^^^^^^^^^^
-
-warning: unused import: `EuclideanLength`
-  --> crates/geon-spatial/src/ops.rs:13:62
-   |
-13 |     Area, BoundingRect, Contains, Covers, EuclideanDistance, EuclideanLength, Intersects, Relate,
-   |                                                              ^^^^^^^^^^^^^^^
-
-Some errors have detailed explanations: E0106, E0277, E0432.
-For more information about an error, try `rustc --explain E0106`.
-warning: `geon-spatial` (lib) generated 5 warnings
-error: could not compile `geon-spatial` (lib) due to 6 previous errors; 5 warnings emitted

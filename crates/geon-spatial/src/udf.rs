@@ -46,7 +46,6 @@ fn as_binary_array(array: &ArrayRef, func: &str, position: usize) -> DfResult<&B
     })
 }
 
-
 /// Builds a `BinaryArray` from owned byte vectors.
 ///
 /// `arrow` has no `From<Vec<Option<Vec<u8>>>>` impl, and the borrow-based

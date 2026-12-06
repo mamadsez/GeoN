@@ -39,9 +39,9 @@ pub fn to_geo(g: &Geometry) -> GeoGeometry<f64> {
                 interiors,
             ))
         }
-        Geometry::MultiPoint(pts) => {
-            GeoGeometry::MultiPoint(MultiPoint::new(pts.iter().map(|c| Point::from(gc(c))).collect()))
-        }
+        Geometry::MultiPoint(pts) => GeoGeometry::MultiPoint(MultiPoint::new(
+            pts.iter().map(|c| Point::from(gc(c))).collect(),
+        )),
         Geometry::MultiLineString(ls) => GeoGeometry::MultiLineString(MultiLineString::new(
             ls.iter()
                 .map(|l| LineString::new(l.iter().map(gc).collect()))
@@ -143,10 +143,7 @@ mod tests {
                 ],
             ]),
             Geometry::MultiPoint(vec![Coord::new(1.0, 1.0), Coord::new(2.0, 2.0)]),
-            Geometry::MultiLineString(vec![vec![
-                Coord::new(0.0, 0.0),
-                Coord::new(1.0, 1.0),
-            ]]),
+            Geometry::MultiLineString(vec![vec![Coord::new(0.0, 0.0), Coord::new(1.0, 1.0)]]),
             Geometry::MultiPolygon(vec![vec![vec![
                 Coord::new(0.0, 0.0),
                 Coord::new(1.0, 0.0),
@@ -190,9 +187,6 @@ mod tests {
             GeoCoord { x: 0.0, y: 0.0 },
             GeoCoord { x: 1.0, y: 1.0 },
         ));
-        assert!(matches!(
-            from_geo(&r),
-            Err(GeoNError::NotImplemented(_))
-        ));
+        assert!(matches!(from_geo(&r), Err(GeoNError::NotImplemented(_))));
     }
 }

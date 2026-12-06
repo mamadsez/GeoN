@@ -271,7 +271,10 @@ mod tests {
         let a = GeometryValue::new(Geometry::Point(Coord::new(0.0, 0.0)), Srid::UNKNOWN);
         let b = GeometryValue::new(Geometry::Point(Coord::new(0.0, 0.0)), Srid::WGS84);
         assert!(intersects(&a, &b).unwrap());
-        assert_eq!(reconcile_srid(Srid::UNKNOWN, Srid::WGS84).unwrap(), Srid::WGS84);
+        assert_eq!(
+            reconcile_srid(Srid::UNKNOWN, Srid::WGS84).unwrap(),
+            Srid::WGS84
+        );
     }
 
     #[test]

@@ -95,9 +95,7 @@ fn parse_args() -> Result<Option<Args>, String> {
             }
             "--batch-size" => {
                 let v = it.next().ok_or("--batch-size requires a number")?;
-                args.batch_size = v
-                    .parse()
-                    .map_err(|_| format!("invalid batch size '{v}'"))?;
+                args.batch_size = v.parse().map_err(|_| format!("invalid batch size '{v}'"))?;
                 if args.batch_size == 0 {
                     return Err("batch size must be greater than zero".into());
                 }

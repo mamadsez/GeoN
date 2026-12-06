@@ -612,9 +612,8 @@ mod tests {
 
     #[test]
     fn wkb_roundtrip_all_types() {
-        let coords = |c: &[(f64, f64)]| -> Vec<Coord> {
-            c.iter().map(|&(x, y)| Coord::new(x, y)).collect()
-        };
+        let coords =
+            |c: &[(f64, f64)]| -> Vec<Coord> { c.iter().map(|&(x, y)| Coord::new(x, y)).collect() };
         let cases = vec![
             Geometry::Point(Coord::new(1.0, 2.0)),
             ls(&[(0.0, 0.0), (1.0, 1.0)]),
@@ -671,7 +670,10 @@ mod tests {
         v.extend_from_slice(&1u32.to_be_bytes());
         v.extend_from_slice(&3.5f64.to_be_bytes());
         v.extend_from_slice(&(-2.25f64).to_be_bytes());
-        assert_eq!(decode_wkb(&v).unwrap(), Geometry::Point(Coord::new(3.5, -2.25)));
+        assert_eq!(
+            decode_wkb(&v).unwrap(),
+            Geometry::Point(Coord::new(3.5, -2.25))
+        );
     }
 
     #[test]

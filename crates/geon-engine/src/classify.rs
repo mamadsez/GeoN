@@ -170,14 +170,22 @@ pub fn classify(sql: &str, mode: ExecutionMode) -> Classification {
 
     let (workload, reason) = match mode {
         ExecutionMode::Analytical => (Workload::Analytical, "execution_mode = 'analytical'"),
-        ExecutionMode::Transactional => (Workload::Transactional, "execution_mode = 'transactional'"),
+        ExecutionMode::Transactional => {
+            (Workload::Transactional, "execution_mode = 'transactional'")
+        }
         ExecutionMode::Auto => match kind {
-            StatementKind::Write => (Workload::Transactional, "write statements are transactional"),
+            StatementKind::Write => (
+                Workload::Transactional,
+                "write statements are transactional",
+            ),
             StatementKind::Ddl => (Workload::Transactional, "DDL is transactional"),
             StatementKind::Session => (Workload::Transactional, "session control is transactional"),
             StatementKind::Query => {
                 if looks_like_large_scan(trimmed) {
-                    (Workload::Analytical, "analytical signature (aggregate/join/spatial scan)")
+                    (
+                        Workload::Analytical,
+                        "analytical signature (aggregate/join/spatial scan)",
+                    )
                 } else if looks_like_point_lookup(trimmed) {
                     (Workload::Transactional, "single-row lookup by key")
                 } else {
@@ -213,7 +221,9 @@ pub fn parse_set_statement(sql: &str) -> Option<(String, String)> {
 /// Returns true when the statement is a `SHOW` of a GeoN setting.
 pub fn parse_show_setting(sql: &str) -> Option<String> {
     let s = sql.trim().trim_end_matches(';');
-    let rest = s.strip_prefix("SHOW ").or_else(|| s.strip_prefix("show "))?;
+    let rest = s
+        .strip_prefix("SHOW ")
+        .or_else(|| s.strip_prefix("show "))?;
     Some(rest.trim().to_ascii_lowercase())
 }
 
@@ -244,12 +254,18 @@ mod tests {
     #[test]
     fn statement_kinds() {
         assert_eq!(auto("SELECT 1").kind, StatementKind::Query);
-        assert_eq!(auto("with x as (select 1) select * from x").kind, StatementKind::Query);
+        assert_eq!(
+            auto("with x as (select 1) select * from x").kind,
+            StatementKind::Query
+        );
         assert_eq!(auto("INSERT INTO t VALUES (1)").kind, StatementKind::Write);
         assert_eq!(auto("update t set a = 1").kind, StatementKind::Write);
         assert_eq!(auto("DELETE FROM t").kind, StatementKind::Write);
         assert_eq!(auto("CREATE TABLE t (a INT)").kind, StatementKind::Ddl);
-        assert_eq!(auto("SET execution_mode = 'auto'").kind, StatementKind::Session);
+        assert_eq!(
+            auto("SET execution_mode = 'auto'").kind,
+            StatementKind::Session
+        );
         assert_eq!(auto("BEGIN").kind, StatementKind::Session);
     }
 

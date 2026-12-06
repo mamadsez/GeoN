@@ -57,9 +57,8 @@ fn default_encoding() -> String {
 impl GeoParquetMetadata {
     /// Parses the `geo` metadata JSON.
     pub fn parse(json: &str) -> Result<Self> {
-        let md: GeoParquetMetadata = serde_json::from_str(json).map_err(|e| {
-            GeoNError::Decode(format!("invalid GeoParquet 'geo' metadata: {e}"))
-        })?;
+        let md: GeoParquetMetadata = serde_json::from_str(json)
+            .map_err(|e| GeoNError::Decode(format!("invalid GeoParquet 'geo' metadata: {e}")))?;
         md.validate()?;
         Ok(md)
     }
@@ -237,10 +236,7 @@ mod tests {
         assert_eq!(md.version, "1.0.0");
         assert_eq!(md.primary_column, "geometry");
         assert_eq!(md.srid_for("geometry").unwrap(), Srid::WGS84);
-        assert_eq!(
-            md.bbox_for("geometry"),
-            Some([-180.0, -90.0, 180.0, 90.0])
-        );
+        assert_eq!(md.bbox_for("geometry"), Some([-180.0, -90.0, 180.0, 90.0]));
         assert_eq!(md.geometry_types_for("geometry"), ["Point", "Polygon"]);
         assert_eq!(md.geometry_column_names(), vec!["geometry"]);
     }
@@ -258,7 +254,10 @@ mod tests {
         let json = r#"{"version":"1.1.0","primary_column":"g","columns":{
           "g":{"encoding":"WKB","crs":"OGC:CRS84"}}}"#;
         assert_eq!(
-            GeoParquetMetadata::parse(json).unwrap().srid_for("g").unwrap(),
+            GeoParquetMetadata::parse(json)
+                .unwrap()
+                .srid_for("g")
+                .unwrap(),
             Srid::WGS84
         );
     }
@@ -268,7 +267,10 @@ mod tests {
         let json = r#"{"version":"1.0.0","primary_column":"g","columns":{
           "g":{"encoding":"WKB"}}}"#;
         assert_eq!(
-            GeoParquetMetadata::parse(json).unwrap().srid_for("g").unwrap(),
+            GeoParquetMetadata::parse(json)
+                .unwrap()
+                .srid_for("g")
+                .unwrap(),
             Srid::WGS84
         );
     }
@@ -278,7 +280,10 @@ mod tests {
         let json = r#"{"version":"1.0.0","primary_column":"g","columns":{
           "g":{"encoding":"WKB","crs":null}}}"#;
         assert_eq!(
-            GeoParquetMetadata::parse(json).unwrap().srid_for("g").unwrap(),
+            GeoParquetMetadata::parse(json)
+                .unwrap()
+                .srid_for("g")
+                .unwrap(),
             Srid::UNKNOWN
         );
     }

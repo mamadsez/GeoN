@@ -30,7 +30,7 @@ pub use geometry::{Coord, Geometry, GeometryEnvelope, GeometryValue};
 pub use id::{ColumnId, SegmentId, TableId};
 pub use strtree::StrTree;
 pub use version::{BUILD_VERSION, MATURITY, PRODUCT_NAME, SQL_DIALECT_VERSION};
-pub use wkt::{parse_wkt_srid, parse as parse_wkt};
+pub use wkt::{parse as parse_wkt, parse_wkt_srid};
 
 /// Spatial Reference Identifier (EPSG code).
 ///

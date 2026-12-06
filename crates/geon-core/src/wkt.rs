@@ -514,10 +514,7 @@ mod tests {
 
     #[test]
     fn polygon_with_hole() {
-        let g = parse(
-            "POLYGON((0 0, 10 0, 10 10, 0 10, 0 0), (2 2, 4 2, 4 4, 2 2))",
-        )
-        .unwrap();
+        let g = parse("POLYGON((0 0, 10 0, 10 10, 0 10, 0 0), (2 2, 4 2, 4 4, 2 2))").unwrap();
         match g {
             Geometry::Polygon(rings) => {
                 assert_eq!(rings.len(), 2);
@@ -601,7 +598,10 @@ mod tests {
         ] {
             let e = parse(bad).unwrap_err();
             let msg = e.to_string();
-            assert!(msg.contains("byte"), "error for {bad:?} lacks byte offset: {msg}");
+            assert!(
+                msg.contains("byte"),
+                "error for {bad:?} lacks byte offset: {msg}"
+            );
         }
     }
 
@@ -613,9 +613,18 @@ mod tests {
 
     #[test]
     fn tuple_width_is_inferred_when_untagged() {
-        assert_eq!(parse("POINT(1 2)").unwrap(), Geometry::Point(Coord::new(1.0, 2.0)));
-        assert_eq!(parse("POINT(1 2 3)").unwrap(), Geometry::Point(Coord::new(1.0, 2.0)));
-        assert_eq!(parse("POINT(1 2 3 4)").unwrap(), Geometry::Point(Coord::new(1.0, 2.0)));
+        assert_eq!(
+            parse("POINT(1 2)").unwrap(),
+            Geometry::Point(Coord::new(1.0, 2.0))
+        );
+        assert_eq!(
+            parse("POINT(1 2 3)").unwrap(),
+            Geometry::Point(Coord::new(1.0, 2.0))
+        );
+        assert_eq!(
+            parse("POINT(1 2 3 4)").unwrap(),
+            Geometry::Point(Coord::new(1.0, 2.0))
+        );
         // A LINESTRING with 3D tuples parses and drops Z.
         let g = parse("LINESTRING(0 0 5, 1 1 6)").unwrap();
         match g {

@@ -261,7 +261,9 @@ impl StrTree {
 
     /// Nearest entries to a query box (used by `ST_DWithin` and KNN joins).
     pub fn nearest_bbox(&self, pt: &BBox, k: usize) -> Vec<(u32, f64)> {
-        let Some(root) = self.root else { return Vec::new() };
+        let Some(root) = self.root else {
+            return Vec::new();
+        };
         if k == 0 {
             return Vec::new();
         }
@@ -313,7 +315,10 @@ impl StrTree {
                 Some(id) => {
                     results.push((id, c.dist));
                     if results.len() == k {
-                        worst = results.iter().map(|r| r.1).fold(f64::NEG_INFINITY, f64::max);
+                        worst = results
+                            .iter()
+                            .map(|r| r.1)
+                            .fold(f64::NEG_INFINITY, f64::max);
                     }
                 }
                 None => {
@@ -430,7 +435,9 @@ mod tests {
         assert_eq!(t.len(), 1);
         assert_eq!(order, vec![0]);
         assert_eq!(t.query(&BBox::new(0.0, 0.0, 5.0, 5.0).unwrap()), vec![0]);
-        assert!(t.query(&BBox::new(10.0, 10.0, 11.0, 11.0).unwrap()).is_empty());
+        assert!(t
+            .query(&BBox::new(10.0, 10.0, 11.0, 11.0).unwrap())
+            .is_empty());
         assert_eq!(t.depth(), 1);
     }
 
@@ -469,7 +476,9 @@ mod tests {
         // Deterministic LCG so the test is reproducible without a rand dependency.
         let mut state: u64 = 0x9E3779B97F4A7C15;
         let mut next = || {
-            state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             ((state >> 33) as f64) / ((1u64 << 31) as f64)
         };
         let items: Vec<BBox> = (0..2000)
@@ -628,7 +637,9 @@ mod invariants {
     fn lcg_boxes(n: usize) -> Vec<BBox> {
         let mut state: u64 = 0x9E3779B97F4A7C15;
         let mut next = || {
-            state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            state = state
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             ((state >> 33) as f64) / ((1u64 << 31) as f64)
         };
         (0..n)

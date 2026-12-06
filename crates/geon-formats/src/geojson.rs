@@ -13,9 +13,7 @@
 
 use std::path::Path;
 
-use arrow_array::{
-    ArrayRef, BooleanArray, Float64Array, RecordBatch, StringArray,
-};
+use arrow_array::{ArrayRef, BooleanArray, Float64Array, RecordBatch, StringArray};
 use arrow_schema::{DataType, Field, Schema, SchemaRef};
 use geon_core::{Coord, GeoNError, Geometry, Result, Srid};
 use serde_json::Value;
@@ -51,9 +49,8 @@ impl GeoJsonTable {
     /// Reads GeoJSON from a file.
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref();
-        let text = std::fs::read_to_string(path).map_err(|e| {
-            GeoNError::Io(format!("cannot read '{}': {e}", path.display()))
-        })?;
+        let text = std::fs::read_to_string(path)
+            .map_err(|e| GeoNError::Io(format!("cannot read '{}': {e}", path.display())))?;
         Self::parse_str(&text)
     }
 
@@ -164,14 +161,10 @@ impl GeoJsonTable {
             let values = self.features.iter().map(|f| &f.properties[i]);
             let col: ArrayRef = match dt {
                 DataType::Float64 => std::sync::Arc::new(Float64Array::from(
-                    values
-                        .map(|v| v.as_f64())
-                        .collect::<Vec<Option<f64>>>(),
+                    values.map(|v| v.as_f64()).collect::<Vec<Option<f64>>>(),
                 )),
                 DataType::Boolean => std::sync::Arc::new(BooleanArray::from(
-                    values
-                        .map(|v| v.as_bool())
-                        .collect::<Vec<Option<bool>>>(),
+                    values.map(|v| v.as_bool()).collect::<Vec<Option<bool>>>(),
                 )),
                 DataType::Utf8 => std::sync::Arc::new(StringArray::from(
                     values
@@ -259,9 +252,9 @@ pub fn parse_geometry(v: &Value) -> Result<Geometry> {
         "MultiPoint" => Geometry::MultiPoint(parse_positions(coords()?)?),
         "MultiLineString" => Geometry::MultiLineString(parse_rings(coords()?)?),
         "MultiPolygon" => {
-            let arr = coords()?
-                .as_array()
-                .ok_or_else(|| GeoNError::Decode("MultiPolygon coordinates must be an array".into()))?;
+            let arr = coords()?.as_array().ok_or_else(|| {
+                GeoNError::Decode("MultiPolygon coordinates must be an array".into())
+            })?;
             let mut polys = Vec::with_capacity(arr.len());
             for p in arr {
                 polys.push(parse_rings(p)?);

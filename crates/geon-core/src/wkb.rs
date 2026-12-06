@@ -401,7 +401,11 @@ fn probe_into(
             if (n as usize) * 5 > r.remaining() {
                 return Err(r.err("collection declares more members than the buffer holds"));
             }
-            let inherited = if h.srid != 0 { Some(h.srid) } else { inherited_srid };
+            let inherited = if h.srid != 0 {
+                Some(h.srid)
+            } else {
+                inherited_srid
+            };
             for _ in 0..n {
                 probe_into(r, inherited, acc, depth + 1)?;
             }
@@ -432,7 +436,11 @@ fn probe_into(
             // Curve types contain nested geometries after their counts.
             let n = r.u32(h.le)?;
             acc.part_count += u64::from(n);
-            let inherited = if h.srid != 0 { Some(h.srid) } else { inherited_srid };
+            let inherited = if h.srid != 0 {
+                Some(h.srid)
+            } else {
+                inherited_srid
+            };
             for _ in 0..n {
                 probe_into(r, inherited, acc, depth + 1)?;
             }
@@ -441,7 +449,11 @@ fn probe_into(
         GeometryKind::PolyhedralSurface | GeometryKind::Tin => {
             let n = r.u32(h.le)?;
             acc.part_count += u64::from(n);
-            let inherited = if h.srid != 0 { Some(h.srid) } else { inherited_srid };
+            let inherited = if h.srid != 0 {
+                Some(h.srid)
+            } else {
+                inherited_srid
+            };
             for _ in 0..n {
                 probe_into(r, inherited, acc, depth + 1)?;
             }
@@ -568,7 +580,13 @@ mod tests {
 
     #[test]
     fn probe_polygon_with_hole() {
-        let outer = vec![(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0), (0.0, 0.0)];
+        let outer = vec![
+            (0.0, 0.0),
+            (10.0, 0.0),
+            (10.0, 10.0),
+            (0.0, 10.0),
+            (0.0, 0.0),
+        ];
         let hole = vec![(2.0, 2.0), (4.0, 2.0), (4.0, 4.0), (2.0, 2.0)];
         let h = probe_wkb(&polygon_wkb(&[outer, hole])).unwrap();
         assert_eq!(h.kind, GeometryKind::Polygon);

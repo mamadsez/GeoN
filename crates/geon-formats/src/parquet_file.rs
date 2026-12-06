@@ -57,11 +57,13 @@ impl ParquetFile {
     /// non-spatial file.
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
         let path = path.as_ref().to_path_buf();
-        let file = File::open(&path).map_err(|e| {
-            GeoNError::Io(format!("cannot open '{}': {e}", path.display()))
-        })?;
+        let file = File::open(&path)
+            .map_err(|e| GeoNError::Io(format!("cannot open '{}': {e}", path.display())))?;
         let builder = ParquetRecordBatchReaderBuilder::try_new(file).map_err(|e| {
-            GeoNError::Io(format!("cannot read Parquet footer of '{}': {e}", path.display()))
+            GeoNError::Io(format!(
+                "cannot read Parquet footer of '{}': {e}",
+                path.display()
+            ))
         })?;
         let metadata = builder.metadata().clone();
         let schema = builder.schema().clone();
@@ -136,11 +138,7 @@ impl ParquetFile {
     }
 
     /// Reads a single row group as record batches.
-    pub fn read_row_group(
-        &self,
-        rg: usize,
-        batch_size: usize,
-    ) -> Result<ParquetRecordBatchReader> {
+    pub fn read_row_group(&self, rg: usize, batch_size: usize) -> Result<ParquetRecordBatchReader> {
         let file = File::open(&self.path)?;
         let builder = ParquetRecordBatchReaderBuilder::try_new(file)?;
         builder
@@ -157,7 +155,12 @@ impl ParquetFile {
     /// - the column is not binary/WKB
     /// - the WKB is malformed
     /// - an EWKB SRID disagrees with the GeoParquet CRS
-    pub fn geometry_at(&self, batch: &RecordBatch, column: &str, row: usize) -> Result<GeometryValue> {
+    pub fn geometry_at(
+        &self,
+        batch: &RecordBatch,
+        column: &str,
+        row: usize,
+    ) -> Result<GeometryValue> {
         let gc = self
             .geometry_columns
             .iter()
@@ -173,7 +176,11 @@ impl ParquetFile {
 }
 
 /// Decodes a WKB cell from a Binary array, reconciling the SRID.
-pub fn decode_geometry_cell(array: &dyn Array, row: usize, declared_srid: Srid) -> Result<GeometryValue> {
+pub fn decode_geometry_cell(
+    array: &dyn Array,
+    row: usize,
+    declared_srid: Srid,
+) -> Result<GeometryValue> {
     let bytes: &[u8] = match array.data_type() {
         DataType::Binary => {
             let a = array
@@ -236,9 +243,10 @@ fn extract_geo_metadata(md: &ParquetMetaData) -> Result<Option<GeoParquetMetadat
     };
     for pair in kv {
         if pair.key == crate::geoparquet::GEO_METADATA_KEY {
-            let value = pair.value.clone().ok_or_else(|| {
-                GeoNError::Decode("GeoParquet 'geo' key has no value".into())
-            })?;
+            let value = pair
+                .value
+                .clone()
+                .ok_or_else(|| GeoNError::Decode("GeoParquet 'geo' key has no value".into()))?;
             return GeoParquetMetadata::parse(&value).map(Some);
         }
     }
@@ -297,10 +305,7 @@ pub fn geometry_field(name: &str, srid: Srid, nullable: bool) -> Field {
 
 /// Builds a schema by mapping every non-geometry field through and marking
 /// geometry columns explicitly.
-pub fn schema_with_geometry(
-    base: &Schema,
-    geometry_columns: &[GeometryColumn],
-) -> SchemaRef {
+pub fn schema_with_geometry(base: &Schema, geometry_columns: &[GeometryColumn]) -> SchemaRef {
     let fields: Vec<Field> = base
         .fields()
         .iter()

@@ -120,11 +120,9 @@ impl Session {
                     "INSERT/UPDATE/DELETE (transactional engine arrives in Phase 2)",
                 ))
             }
-            StatementKind::Ddl => {
-                return Err(GeoNError::NotImplemented(
-                    "CREATE/DROP/ALTER on GeoN-owned tables (Phase 2–3; query files directly today)",
-                ))
-            }
+            StatementKind::Ddl => return Err(GeoNError::NotImplemented(
+                "CREATE/DROP/ALTER on GeoN-owned tables (Phase 2–3; query files directly today)",
+            )),
             _ => {}
         }
 
@@ -174,23 +172,23 @@ impl Session {
             }
             other => {
                 let value = raw_value.trim_matches('\'').to_string();
-                self.config.settings.insert(other.to_string(), value.clone());
+                self.config
+                    .settings
+                    .insert(other.to_string(), value.clone());
                 Ok(QueryOutput::Message(format!("{other} = {value}")))
             }
         }
     }
 
     fn handle_show(&self, name: &str) -> Result<QueryOutput> {
-        let value = match name {
-            "execution_mode" => self.config.execution_mode.to_string(),
-            "batch_size" => self.config.batch_size.to_string(),
-            other => self
-                .config
-                .settings
-                .get(other)
-                .cloned()
-                .ok_or_else(|| GeoNError::InvalidArgument(format!("unknown setting '{other}'")))?,
-        };
+        let value =
+            match name {
+                "execution_mode" => self.config.execution_mode.to_string(),
+                "batch_size" => self.config.batch_size.to_string(),
+                other => self.config.settings.get(other).cloned().ok_or_else(|| {
+                    GeoNError::InvalidArgument(format!("unknown setting '{other}'"))
+                })?,
+            };
         Ok(QueryOutput::Message(format!("{name} = {value}")))
     }
 
@@ -251,12 +249,21 @@ mod tests {
     #[tokio::test]
     async fn set_and_show_execution_mode() {
         let mut s = Session::with_defaults().unwrap();
-        let out = s.execute("SET execution_mode = 'analytical'").await.unwrap();
-        assert_eq!(out, QueryOutput::Message("execution_mode = analytical".into()));
+        let out = s
+            .execute("SET execution_mode = 'analytical'")
+            .await
+            .unwrap();
+        assert_eq!(
+            out,
+            QueryOutput::Message("execution_mode = analytical".into())
+        );
         assert_eq!(s.execution_mode(), ExecutionMode::Analytical);
 
         let out = s.execute("SHOW execution_mode").await.unwrap();
-        assert_eq!(out, QueryOutput::Message("execution_mode = analytical".into()));
+        assert_eq!(
+            out,
+            QueryOutput::Message("execution_mode = analytical".into())
+        );
     }
 
     #[tokio::test]
@@ -300,7 +307,10 @@ mod tests {
     #[tokio::test]
     async fn classification_is_recorded() {
         let mut s = Session::with_defaults().unwrap();
-        let _ = s.execute("SELECT count(*) FROM (VALUES (1),(2)) v(x)").await.unwrap();
+        let _ = s
+            .execute("SELECT count(*) FROM (VALUES (1),(2)) v(x)")
+            .await
+            .unwrap();
         let c = s.last_classification().expect("classification");
         assert_eq!(c.kind, StatementKind::Query);
         assert!(!c.reason.is_empty());
@@ -310,7 +320,11 @@ mod tests {
     async fn all_spatial_functions_registered() {
         let s = Session::with_defaults().unwrap();
         let names = udf::function_names();
-        assert!(names.len() >= 20, "expected at least 20 functions, got {}", names.len());
+        assert!(
+            names.len() >= 20,
+            "expected at least 20 functions, got {}",
+            names.len()
+        );
         // Spot-check that a few are callable.
         let mut s = s;
         for sql in [

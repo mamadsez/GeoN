@@ -268,7 +268,9 @@ impl ScalarUDFImpl for StGeomFromText {
             let g = parse_wkt(text.value(i)).map_err(geom_err)?;
             out.push(Some(geon_core::encode_ewkb(&g, Srid(srid))));
         }
-        Ok(ColumnarValue::Array(Arc::new(BinaryArray::from(out)) as ArrayRef))
+        Ok(ColumnarValue::Array(
+            Arc::new(BinaryArray::from(out)) as ArrayRef
+        ))
     }
 }
 
@@ -322,7 +324,9 @@ impl ScalarUDFImpl for StGeomFromWkb {
             let (g, _) = decode_wkb_with_srid(a.value(i)).map_err(geom_err)?;
             out.push(Some(geon_core::encode_ewkb(&g, Srid(srid))));
         }
-        Ok(ColumnarValue::Array(Arc::new(BinaryArray::from(out)) as ArrayRef))
+        Ok(ColumnarValue::Array(
+            Arc::new(BinaryArray::from(out)) as ArrayRef
+        ))
     }
 }
 
@@ -370,9 +374,9 @@ impl ScalarUDFImpl for StAsText {
             let (g, _) = decode_wkb_with_srid(a.value(i)).map_err(geom_err)?;
             out.push(Some(to_wkt(&g)));
         }
-        Ok(ColumnarValue::Array(Arc::new(
-            arrow_array::StringArray::from(out),
-        ) as ArrayRef))
+        Ok(ColumnarValue::Array(
+            Arc::new(arrow_array::StringArray::from(out)) as ArrayRef,
+        ))
     }
 }
 
@@ -512,7 +516,9 @@ impl ScalarUDFImpl for StSetSrid {
             let (g, _) = decode_wkb_with_srid(a.value(i)).map_err(geom_err)?;
             out.push(Some(geon_core::encode_ewkb(&g, Srid(srid))));
         }
-        Ok(ColumnarValue::Array(Arc::new(BinaryArray::from(out)) as ArrayRef))
+        Ok(ColumnarValue::Array(
+            Arc::new(BinaryArray::from(out)) as ArrayRef
+        ))
     }
 }
 
@@ -686,11 +692,7 @@ impl StDWithin {
     /// Creates the function.
     pub fn new() -> Self {
         Self {
-            signature: Signature::uniform(
-                3,
-                vec![GEOMETRY_ARROW_TYPE],
-                Volatility::Immutable,
-            ),
+            signature: Signature::uniform(3, vec![GEOMETRY_ARROW_TYPE], Volatility::Immutable),
         }
     }
 }
@@ -787,7 +789,9 @@ impl ScalarUDFImpl for StEnvelope {
             let env = ops::envelope(&g).map_err(geom_err)?;
             out.push(Some(geon_core::encode_ewkb(&env, g.srid)));
         }
-        Ok(ColumnarValue::Array(Arc::new(BinaryArray::from(out)) as ArrayRef))
+        Ok(ColumnarValue::Array(
+            Arc::new(BinaryArray::from(out)) as ArrayRef
+        ))
     }
 }
 
@@ -863,11 +867,17 @@ pub fn to_wkt(g: &geon_core::Geometry) -> String {
         Geometry::Point(c) => format!("POINT({})", pt(c)),
         Geometry::LineString(l) => format!("LINESTRING{}", line(l)),
         Geometry::Polygon(rings) => {
-            format!("POLYGON({})", rings.iter().map(|r| ring(r)).collect::<Vec<_>>().join(","))
+            format!(
+                "POLYGON({})",
+                rings.iter().map(|r| ring(r)).collect::<Vec<_>>().join(",")
+            )
         }
         Geometry::MultiPoint(ps) => format!(
             "MULTIPOINT({})",
-            ps.iter().map(|c| format!("({})", pt(c))).collect::<Vec<_>>().join(",")
+            ps.iter()
+                .map(|c| format!("({})", pt(c)))
+                .collect::<Vec<_>>()
+                .join(",")
         ),
         Geometry::MultiLineString(ls) => format!(
             "MULTILINESTRING({})",
@@ -953,5 +963,3 @@ pub fn function_names() -> Vec<String> {
 pub fn is_geometry_type(dt: &DataType) -> bool {
     matches!(dt, DataType::Binary)
 }
-
-

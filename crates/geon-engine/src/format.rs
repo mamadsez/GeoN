@@ -131,7 +131,11 @@ fn render_table(batches: &[RecordBatch]) -> Result<String> {
         out.push('\n');
     }
     border(&mut out);
-    out.push_str(&format!("{} row{}", rows.len(), if rows.len() == 1 { "" } else { "s" }));
+    out.push_str(&format!(
+        "{} row{}",
+        rows.len(),
+        if rows.len() == 1 { "" } else { "s" }
+    ));
     out.push('\n');
     Ok(out)
 }
@@ -339,7 +343,9 @@ mod tests {
 
     #[test]
     fn table_rendering_contains_values_and_count() {
-        let out = QueryOutput::Records(sample()).render(OutputFormat::Table).unwrap();
+        let out = QueryOutput::Records(sample())
+            .render(OutputFormat::Table)
+            .unwrap();
         assert!(out.contains('A'));
         assert!(out.contains("NULL"));
         assert!(out.contains("2 rows"));
@@ -347,7 +353,9 @@ mod tests {
 
     #[test]
     fn json_rendering_is_valid_json() {
-        let out = QueryOutput::Records(sample()).render(OutputFormat::Json).unwrap();
+        let out = QueryOutput::Records(sample())
+            .render(OutputFormat::Json)
+            .unwrap();
         let v: serde_json::Value = serde_json::from_str(&out).unwrap();
         assert_eq!(v[0]["id"], 1);
         assert_eq!(v[0]["name"], "A");
@@ -356,7 +364,9 @@ mod tests {
 
     #[test]
     fn csv_rendering_has_header_and_escapes() {
-        let out = QueryOutput::Records(sample()).render(OutputFormat::Csv).unwrap();
+        let out = QueryOutput::Records(sample())
+            .render(OutputFormat::Csv)
+            .unwrap();
         let lines: Vec<&str> = out.lines().collect();
         assert_eq!(lines[0], "id,name");
         assert_eq!(lines.len(), 3);
@@ -365,7 +375,9 @@ mod tests {
     #[test]
     fn message_and_empty_outputs() {
         assert_eq!(
-            QueryOutput::Message("x = 1".into()).render(OutputFormat::Table).unwrap(),
+            QueryOutput::Message("x = 1".into())
+                .render(OutputFormat::Table)
+                .unwrap(),
             "x = 1\n"
         );
         assert_eq!(QueryOutput::Empty.render(OutputFormat::Table).unwrap(), "");
@@ -386,7 +398,9 @@ mod tests {
             vec![Arc::new(StringArray::from(vec![long.clone()])) as _],
         )
         .unwrap();
-        let out = QueryOutput::Records(vec![b]).render(OutputFormat::Table).unwrap();
+        let out = QueryOutput::Records(vec![b])
+            .render(OutputFormat::Table)
+            .unwrap();
         assert!(!out.contains(&long), "long cell should be truncated");
         assert!(out.contains('…'));
     }

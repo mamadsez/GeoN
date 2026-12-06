@@ -222,8 +222,12 @@ impl BBox {
         if self.is_empty() || other.is_empty() {
             return f64::INFINITY;
         }
-        let dx = (self.min_x - other.max_x).max(other.min_x - self.max_x).max(0.0);
-        let dy = (self.min_y - other.max_y).max(other.min_y - self.max_y).max(0.0);
+        let dx = (self.min_x - other.max_x)
+            .max(other.min_x - self.max_x)
+            .max(0.0);
+        let dy = (self.min_y - other.max_y)
+            .max(other.min_y - self.max_y)
+            .max(0.0);
         (dx * dx + dy * dy).sqrt()
     }
 

@@ -33,7 +33,11 @@ macro_rules! id_type {
 }
 
 id_type!(TableId, "tbl_", "Identifies a table within a catalog.");
-id_type!(SegmentId, "seg_", "Identifies an immutable segment within a table.");
+id_type!(
+    SegmentId,
+    "seg_",
+    "Identifies an immutable segment within a table."
+);
 id_type!(ColumnId, "col_", "Identifies a column within a table.");
 
 #[cfg(test)]

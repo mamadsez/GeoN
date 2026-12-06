@@ -1,0 +1,24 @@
+name: fmt
+on: push
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all
+      - name: Commit
+        run: |
+          git config user.name geon-ci
+          git config user.email ci@geon.invalid
+          git add -A
+          if git diff --cached --quiet; then
+            echo "already formatted"
+          else
+            git commit -m "style: cargo fmt [skip ci]"
+            git pull --rebase --autostash -q || true
+            git push || true
+          fi

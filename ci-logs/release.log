@@ -4,16 +4,7 @@
    Compiling geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
    Compiling geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
    Compiling geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
-warning: unused import: `tables`
-  --> crates/geon-cli/src/main.rs:20:27
-   |
-20 |     format::OutputFormat, tables, ExecutionMode, QueryOutput, Session, SessionConfig,
-   |                           ^^^^^^
-   |
-   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
-
-warning: `geon-cli` (bin "geon") generated 1 warning (run `cargo fix --bin "geon" -p geon-cli` to apply 1 suggestion)
-    Finished `release` profile [optimized] target(s) in 1m 49s
+    Finished `release` profile [optimized] target(s) in 1m 22s
 exit=0
 GeoN 0.1.0-dev (experimental — not for production data)
 sql dialect 0.1

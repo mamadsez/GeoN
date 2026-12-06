@@ -100,7 +100,15 @@ def main() -> None:
     ]
     zone_ids, zone_names, zone_geoms, zone_shapes = [], [], [], []
     for zid, zname, rings in zone_polys:
-        poly = Polygon(rings[0], rings[1:])
+        # Two shapes are allowed in the table above: a flat ring (a list of
+        # points) for simple zones, and a list of rings when there are holes.
+        # Shapely also treats an empty second argument as a coordinate list, so
+        # holes are only passed when they exist.
+        if rings and isinstance(rings[0][0], (int, float)):
+            shell, holes = rings, []          # flat ring: no hole
+        else:
+            shell, holes = rings[0], rings[1:]
+        poly = Polygon(shell, holes) if holes else Polygon(shell)
         zone_ids.append(zid)
         zone_names.append(zname)
         zone_geoms.append(shapely_wkb.dumps(poly))
@@ -122,7 +130,7 @@ def main() -> None:
     center_box = shapely_wkt.loads("POLYGON((0 0,10 0,10 10,0 10,0 0))")
     in_center_box = sum(1 for p in city_pts if center_box.intersects(p))
 
-    total_area = sum(zones_shapes[i][1].area for i in range(len(zone_shapes)))
+    total_area = sum(zone_shapes[i][1].area for i in range(len(zone_shapes)))
     ring_area = dict((zid, poly.area) for zid, poly in zone_shapes)["z_ring"]
 
     per_zone = {}

@@ -332,6 +332,33 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn out_of_range_srid_is_rejected_not_truncated() {
+        let mut s = Session::with_defaults().unwrap();
+        let e = s
+            .execute("SELECT ST_GeomFromText('POINT(1 2)', 4294967297)")
+            .await
+            .unwrap_err();
+        let m = e.to_string();
+        assert!(
+            m.contains("out of range"),
+            "expected a range error, got: {m}"
+        );
+    }
+
+    #[tokio::test]
+    async fn negative_distance_is_rejected() {
+        let mut s = Session::with_defaults().unwrap();
+        let e = s
+            .execute(
+                "SELECT ST_DWithin(ST_GeomFromText('POINT(0 0)', 0), \
+                 ST_GeomFromText('POINT(1 1)', 0), -1)",
+            )
+            .await
+            .unwrap_err();
+        assert!(e.to_string().contains("non-negative"), "got: {e}");
+    }
+
     #[test]
     fn registered_names_are_lowercase() {
         let names = geon_spatial::udf::function_names();

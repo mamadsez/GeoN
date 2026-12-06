@@ -78,11 +78,23 @@ fn scalar_f64(v: &ColumnarValue, func: &str, position: usize) -> DfResult<f64> {
     }
 }
 
-/// Reads a scalar i32 argument.
+/// Reads a scalar integer argument, narrowing Int64 to i32 with a range check.
+///
+/// SQL literals arrive as Int64, so narrowing is the common case; truncating a
+/// value like 4294967297 to 1 would silently corrupt an SRID, so out-of-range
+/// input is an error rather than a cast.
 fn scalar_i32(v: &ColumnarValue, func: &str, position: usize) -> DfResult<i32> {
+    use datafusion::scalar::ScalarValue as S;
     match v {
-        ColumnarValue::Scalar(datafusion::scalar::ScalarValue::Int32(Some(x))) => Ok(*x),
-        ColumnarValue::Scalar(datafusion::scalar::ScalarValue::Int64(Some(x))) => Ok(*x as i32),
+        ColumnarValue::Scalar(S::Int32(Some(x))) => Ok(*x),
+        ColumnarValue::Scalar(S::Int64(Some(x))) => i32::try_from(*x).map_err(|_| {
+            DataFusionError::Plan(format!(
+                "{func}: argument {position} is out of range for a 32-bit integer: {x}"
+            ))
+        }),
+        ColumnarValue::Scalar(S::Null) => Err(DataFusionError::Plan(format!(
+            "{func}: argument {position} is NULL but must be an integer"
+        ))),
         other => Err(DataFusionError::Plan(format!(
             "{func}: argument {position} must be a constant integer, found {other:?}"
         ))),
@@ -250,11 +262,11 @@ impl StGeomFromText {
     /// Creates the function.
     pub fn new() -> Self {
         Self {
-            // Positional: WKT text then SRID. Signature::uniform would mean
-            // "either argument may be either type", which lets the planner
-            // coerce the integer literal 4326 to Utf8 and match the wrong slot.
+            // Positional: WKT text then SRID. The SRID slot is Int64 because
+            // DataFusion parses a bare SQL integer literal as Int64; declaring
+            // Int32 would make `ST_GeomFromText('...', 4326)` fail to coerce.
             signature: Signature::exact(
-                vec![DataType::Utf8, DataType::Int32],
+                vec![DataType::Utf8, DataType::Int64],
                 Volatility::Immutable,
             ),
         }
@@ -313,9 +325,9 @@ impl StGeomFromWkb {
     /// Creates the function.
     pub fn new() -> Self {
         Self {
-            // Positional: WKB bytes then SRID.
+            // Positional: WKB bytes then SRID (Int64, see StGeomFromText).
             signature: Signature::exact(
-                vec![DataType::Binary, DataType::Int32],
+                vec![DataType::Binary, DataType::Int64],
                 Volatility::Immutable,
             ),
         }
@@ -506,9 +518,9 @@ impl StSetSrid {
     /// Creates the function.
     pub fn new() -> Self {
         Self {
-            // Positional: geometry then the new SRID.
+            // Positional: geometry then the new SRID (Int64, see StGeomFromText).
             signature: Signature::exact(
-                vec![GEOMETRY_ARROW_TYPE, DataType::Int32],
+                vec![GEOMETRY_ARROW_TYPE, DataType::Int64],
                 Volatility::Immutable,
             ),
         }

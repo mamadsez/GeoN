@@ -246,6 +246,28 @@ planar area is in square degrees — usually not what you want. Use projected da
 for correct metric measures, or `ST_Area(geom, true)` for a geodesic result
 (planned). GeoN documents this explicitly rather than silently guessing.
 
+### 8.6 Type rules for spatial function arguments
+
+These rules are part of the contract, not an implementation accident. They exist
+so that a query written against PostGIS runs unchanged.
+
+| Argument | Accepted types | Notes |
+|---|---|---|
+| WKT text | `Utf8` (`VARCHAR`/`TEXT`) | no implicit cast from binary |
+| WKB geometry | `Binary` (`BYTEA`) | GeoN's canonical geometry type |
+| SRID | any integer, literal or column | SQL literals arrive as `Int64`; narrowed to `i32` with a range check, so a value that does not fit is an error, not a silent truncation |
+| distance (in `ST_DWithin`) | any numeric (`Float64`, `Int64`, `Float32`, …) | a bare `0` is accepted; `ST_DWithin(a, b, 0)` means "touching or overlapping" |
+| any geometry argument | `NULL` | propagates as `NULL`, never an error |
+
+`ST_GeomFromText(wkt, srid)` requires **both** arguments. There is no
+single-argument form that assumes SRID 0, because a silently assumed CRS is how
+wrong answers get produced. Use `ST_GeomFromText(wkt, 0)` to state "unknown CRS"
+explicitly.
+
+SQL identifiers are case-insensitive, so `ST_Area`, `st_area` and `St_Area` all
+resolve to the same function. GeoN registers the lowercase name (what the planner
+resolves) and prints the uppercase spelling.
+
 ---
 
 ## 9. Importing files

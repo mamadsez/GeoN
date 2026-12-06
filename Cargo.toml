@@ -14,7 +14,6 @@ edition = "2021"
 rust-version = "1.85"
 license = "Apache-2.0"
 repository = "https://github.com/mamadsez/GeoN"
-homepage = "https://github.com/mamadsez/GeoN"
 authors = ["GeoN contributors"]
 keywords = ["geospatial", "database", "gis", "arrow", "parquet"]
 categories = ["database", "science::geo"]
@@ -30,7 +29,7 @@ geon-engine = { path = "crates/geon-engine", version = "0.1.0-dev" }
 datafusion = { version = "56.0", default-features = false, features = ["parquet", "sql"] }
 arrow-array = { version = "60.1", default-features = false }
 arrow-schema = { version = "60.1", default-features = false }
-parquet = { version = "60.1", default-features = false, features = ["arrow", "std"] }
+parquet = { version = "60.1", default-features = false, features = ["arrow"] }
 
 # --- Geometry algorithms (planar predicates, see ADR-0004) ---
 geo = { version = "0.32", default-features = false }

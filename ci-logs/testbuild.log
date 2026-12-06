@@ -1,0 +1,363 @@
+warning: unused workspace dependency `arrow`
+  --> Cargo.toml:36:1
+   |
+36 | arrow = { version = "60.1", default-features = false }
+   | ^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `arrow`
+warning: unused workspace dependency `arrow-buffer`
+  --> Cargo.toml:39:1
+   |
+39 | arrow-buffer = { version = "60.1", default-features = false }
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `arrow-buffer`
+warning: unused workspace dependency `geo-types`
+  --> Cargo.toml:45:1
+   |
+45 | geo-types = { version = "0.7", default-features = false }
+   | ^^^^^^^^^
+   |
+help: consider removing the workspace dependency `geo-types`
+warning: unused workspace dependency `thiserror`
+  --> Cargo.toml:30:1
+   |
+30 | thiserror = "2"
+   | ^^^^^^^^^
+   |
+help: consider removing the workspace dependency `thiserror`
+warning: unused workspace dependency `wkb`
+  --> Cargo.toml:46:1
+   |
+46 | wkb = { version = "0.9", default-features = false }
+   | ^^^
+   |
+help: consider removing the workspace dependency `wkb`
+warning: unused workspace dependency `wkt`
+  --> Cargo.toml:47:1
+   |
+47 | wkt = { version = "0.15", default-features = false }
+   | ^^^
+   |
+help: consider removing the workspace dependency `wkt`
+warning: workspace (manifest) generated 6 warnings
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/geon-engine/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `geon-engine` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/geon-cli/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `geon-cli` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/geon-core/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `geon-core` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/geon-spatial/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `geon-spatial` (manifest) generated 1 warning
+warning: `package.homepage` is redundant with `package.repository`
+ --> crates/geon-formats/Cargo.toml:9:1
+  |
+8 | repository.workspace = true
+  | ----------
+9 | homepage.workspace = true
+  | ^^^^^^^^
+  |
+  = note: `cargo::redundant_homepage` is set to `warn` by default
+help: consider removing `package.homepage`
+warning: `geon-formats` (manifest) generated 1 warning
+   Compiling libm v0.2.16
+   Compiling cfg-if v1.0.5
+   Compiling libc v0.2.191
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.8.4
+   Compiling zerocopy v0.8.66
+   Compiling bytes v1.12.2
+   Compiling itoa v1.0.19
+   Compiling stable_deref_trait v1.2.1
+   Compiling once_cell v1.21.4
+   Compiling serde_core v1.0.229
+   Compiling num-integer v0.1.47
+   Compiling zmij v1.0.23
+   Compiling getrandom v0.4.3
+   Compiling iana-time-zone v0.1.65
+   Compiling equivalent v1.0.3
+   Compiling foldhash v0.2.0
+   Compiling allocator-api2 v0.2.22
+   Compiling siphasher v1.0.4
+   Compiling hashbrown v0.17.2
+   Compiling phf_shared v0.12.1
+   Compiling chrono v0.4.45
+   Compiling zerofrom v0.1.8
+   Compiling serde_json v1.0.154
+   Compiling num-bigint v0.5.1
+   Compiling half v2.7.1
+   Compiling arrow-buffer v60.2.0
+   Compiling yoke v0.8.4
+   Compiling arrow-schema v60.2.0
+   Compiling phf v0.12.1
+   Compiling smallvec v1.16.6
+   Compiling arrow-data v60.2.0
+   Compiling ahash v0.8.16
+   Compiling chrono-tz v0.10.4
+   Compiling num-complex v0.4.6
+   Compiling zerovec v0.11.9
+   Compiling pin-project-lite v0.2.19
+   Compiling tinystr v0.8.5
+   Compiling litemap v0.8.3
+   Compiling futures-core v0.3.34
+   Compiling writeable v0.6.4
+   Compiling utf_types v1.0.0
+   Compiling futures-sink v0.3.34
+   Compiling utf8_iter v1.1.0
+   Compiling icu_locale_core v2.4.0
+   Compiling arrow-array v60.2.0
+   Compiling zerotrie v0.2.5
+   Compiling arrow-cmp v60.2.0
+   Compiling arrow-select v60.2.0
+   Compiling potential_utf v0.1.6
+   Compiling bitflags v2.13.2
+   Compiling icu_collections v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling scopeguard v1.2.0
+   Compiling icu_properties_data v2.4.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling futures-channel v0.3.34
+   Compiling futures-io v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling lexical-util v1.0.7
+   Compiling slab v0.4.12
+   Compiling futures-util v0.3.34
+   Compiling tokio v1.54.1
+   Compiling icu_normalizer v2.4.0
+   Compiling icu_properties v2.4.0
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling base64 v0.23.1
+   Compiling thiserror v2.0.21
+   Compiling zstd-safe v8.4.0
+   Compiling idna_adapter v1.2.2
+   Compiling parking_lot_core v0.9.12
+   Compiling lock_api v0.4.14
+   Compiling percent-encoding v2.3.2
+   Compiling twox-hash v2.1.5
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling alloc-stdlib v0.3.0
+   Compiling lz4_flex v0.14.2
+   Compiling form_urlencoded v1.2.3
+   Compiling idna v1.1.0
+   Compiling flatbuffers v25.12.19
+   Compiling zstd v0.14.5
+   Compiling futures-executor v0.3.34
+   Compiling lexical-write-integer v1.0.6
+   Compiling lexical-parse-integer v1.0.6
+   Compiling tracing-core v0.1.36
+   Compiling same-file v1.0.6
+   Compiling simdutf8 v0.1.5
+   Compiling either v1.19.0
+   Compiling itertools v0.15.0
+   Compiling walkdir v2.5.1
+   Compiling tracing v0.1.44
+   Compiling lexical-parse-float v1.0.6
+   Compiling lexical-write-float v1.0.6
+   Compiling futures v0.3.34
+   Compiling nix v0.31.4
+   Compiling arrow-ipc v60.2.0
+   Compiling url v2.5.9
+   Compiling brotli-decompressor v6.4.2
+   Compiling parking_lot v0.12.5
+   Compiling http v1.6.0
+   Compiling aho-corasick v1.1.5
+   Compiling unicode-segmentation v1.13.3
+   Compiling zlib-rs v0.6.9
+   Compiling ryu v1.0.23
+   Compiling unicode-width v0.2.3
+   Compiling regex-syntax v0.8.12
+   Compiling humantime v2.4.0
+   Compiling object_store v0.14.2
+   Compiling regex-automata v0.4.19
+   Compiling comfy-table v8.0.1
+   Compiling flate2 v1.1.11
+   Compiling brotli v9.1.5
+   Compiling lexical-core v1.0.6
+   Compiling snap v1.1.2
+   Compiling arrow-ord v60.2.0
+   Compiling atoi v3.1.1
+   Compiling parquet v60.2.0
+   Compiling arrow-cast v60.2.0
+   Compiling regex v1.13.2
+   Compiling indexmap v2.14.2
+   Compiling csv-core v0.1.13
+   Compiling log v0.4.35
+   Compiling csv v1.4.0
+   Compiling arrow-csv v60.2.0
+   Compiling arrow-json v60.2.0
+   Compiling arrow-string v60.2.0
+   Compiling arrow-row v60.2.0
+   Compiling arrow-arith v60.2.0
+   Compiling sqlparser v0.63.0
+   Compiling arrow v60.2.0
+   Compiling uuid v1.29.3
+   Compiling datafusion-common v56.0.0
+   Compiling lock_api v0.5.0
+   Compiling parking_lot_core v0.10.0
+   Compiling pin-project v1.2.0
+   Compiling serde v1.0.229
+   Compiling parking_lot v0.13.0
+   Compiling datafusion-expr-common v56.0.0
+   Compiling datafusion-physical-expr-common v56.0.0
+   Compiling ppv-lite86 v0.2.21
+   Compiling datafusion-doc v56.0.0
+   Compiling datafusion-functions-aggregate-common v56.0.0
+   Compiling datafusion-functions-window-common v56.0.0
+   Compiling datafusion-expr v56.0.0
+   Compiling getrandom v0.3.4
+   Compiling foldhash v0.1.5
+   Compiling hashbrown v0.15.5
+   Compiling rand_core v0.9.5
+   Compiling fixedbitset v0.5.9
+   Compiling linux-raw-sys v0.12.1
+   Compiling rustix v1.1.6
+   Compiling petgraph v0.8.3
+   Compiling rand_chacha v0.9.0
+   Compiling crossbeam-utils v0.8.23
+   Compiling tokio-util v0.7.20
+   Compiling fastrand v2.5.0
+   Compiling hashbrown v0.14.5
+   Compiling dashmap v6.2.1
+   Compiling tempfile v3.27.0
+   Compiling rand v0.9.5
+   Compiling datafusion-physical-expr v56.0.0
+   Compiling datafusion-macros v56.0.0
+   Compiling datafusion-execution v56.0.0
+   Compiling hex v0.4.3
+   Compiling datafusion-functions v56.0.0
+   Compiling datafusion-common-runtime v56.0.0
+   Compiling datafusion-physical-plan v56.0.0
+   Compiling datafusion-session v56.0.0
+   Compiling datafusion-physical-expr-adapter v56.0.0
+   Compiling glob v0.3.4
+   Compiling datafusion-datasource v56.0.0
+   Compiling byteorder v1.5.1
+   Compiling hash32 v0.3.1
+   Compiling getrandom v0.2.17
+   Compiling geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
+   Compiling rand_core v0.6.4
+   Compiling heapless v0.8.0
+   Compiling datafusion-pruning v56.0.0
+   Compiling datafusion-catalog v56.0.0
+   Compiling datafusion-functions-aggregate v56.0.0
+   Compiling num-bigint v0.4.8
+   Compiling i_float v1.15.0
+   Compiling i_shape v1.14.0
+   Compiling bigdecimal v0.4.11
+   Compiling datafusion-functions-nested v56.0.0
+   Compiling rstar v0.12.2
+   Compiling rand_chacha v0.3.1
+   Compiling datafusion-functions-window v56.0.0
+   Compiling tokio-stream v0.1.19
+   Compiling approx v0.5.1
+   Compiling i_tree v0.16.0
+   Compiling i_key_sort v0.6.0
+   Compiling i_overlay v4.0.7
+   Compiling geo-types v0.7.21
+   Compiling datafusion-datasource-json v56.0.0
+   Compiling datafusion-physical-optimizer v56.0.0
+   Compiling rand v0.8.8
+   Compiling datafusion-sql v56.0.0
+   Compiling datafusion-catalog-listing v56.0.0
+   Compiling datafusion-functions-table v56.0.0
+   Compiling datafusion-datasource-parquet v56.0.0
+   Compiling datafusion-datasource-arrow v56.0.0
+   Compiling datafusion-datasource-csv v56.0.0
+   Compiling datafusion-optimizer v56.0.0
+   Compiling geographiclib-rs v0.2.7
+   Compiling sif-itree v0.4.1
+   Compiling robust v1.2.0
+   Compiling float_next_after v1.0.0
+   Compiling geo v0.32.0
+   Compiling datafusion v56.0.0
+   Compiling geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
+error[E0432]: unresolved import `geo_types`
+ --> crates/geon-spatial/src/convert.rs:7:5
+  |
+7 | use geo_types::{
+  |     ^^^^^^^^^ use of unresolved module or unlinked crate `geo_types`
+  |
+  = help: if you wanted to use a crate named `geo_types`, use `cargo add geo_types` to add it to your `Cargo.toml`
+
+error[E0106]: missing lifetime specifier
+  --> crates/geon-spatial/src/udf.rs:40:79
+   |
+40 | fn as_binary_array(array: &ArrayRef, func: &str, position: usize) -> DfResult<&BinaryArray> {
+   |                           ---------        ----                               ^ expected named lifetime parameter
+   |
+   = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `array` or `func`
+help: consider introducing a named lifetime parameter
+   |
+40 | fn as_binary_array<'a>(array: &'a ArrayRef, func: &'a str, position: usize) -> DfResult<&'a BinaryArray> {
+   |                   ++++         ++                  ++                                    ++
+
+warning: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+  --> crates/geon-spatial/src/ops.rs:12:41
+   |
+12 | use geo::algorithm::euclidean_distance::EuclideanDistance;
+   |                                         ^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated trait `geo::EuclideanLength`: Please use the `Euclidean.length(&line)` via the `Length` trait instead.
+  --> crates/geon-spatial/src/ops.rs:13:39
+   |
+13 | use geo::algorithm::euclidean_length::EuclideanLength;
+   |                                       ^^^^^^^^^^^^^^^
+
+warning: unused import: `geo::algorithm::euclidean_distance::EuclideanDistance`
+  --> crates/geon-spatial/src/ops.rs:12:5
+   |
+12 | use geo::algorithm::euclidean_distance::EuclideanDistance;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `geo::algorithm::euclidean_length::EuclideanLength`
+  --> crates/geon-spatial/src/ops.rs:13:5
+   |
+13 | use geo::algorithm::euclidean_length::EuclideanLength;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Some errors have detailed explanations: E0106, E0432.
+For more information about an error, try `rustc --explain E0106`.
+warning: `geon-spatial` (lib) generated 4 warnings
+error: could not compile `geon-spatial` (lib) due to 2 previous errors; 4 warnings emitted
+warning: build failed, waiting for other jobs to finish...

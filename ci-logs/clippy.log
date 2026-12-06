@@ -3,5 +3,5 @@
     Checking geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
     Checking geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
     Checking geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.80s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.75s
 exit=0

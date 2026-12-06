@@ -1,7 +1,35 @@
     Checking geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
-    Checking geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
     Checking geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
+    Checking geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
     Checking geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
-    Checking geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.80s
-exit=0
+error[E0425]: cannot find function `register_geoparquet` in module `crate::tables`
+   --> crates/geon-engine/src/engine.rs:200:24
+    |
+200 |         crate::tables::register_geoparquet(self.context(), name, path).await
+    |                        ^^^^^^^^^^^^^^^^^^^ not found in `crate::tables`
+
+error[E0425]: cannot find function `register_geojson` in module `crate::tables`
+   --> crates/geon-engine/src/engine.rs:205:24
+    |
+205 |         crate::tables::register_geojson(self.context(), name, path).await
+    |                        ^^^^^^^^^^^^^^^^ not found in `crate::tables`
+
+error: unused import: `datafusion::execution::context::SessionContext`
+  --> crates/geon-engine/src/tables.rs:26:5
+   |
+26 | use datafusion::execution::context::SessionContext;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D unused-imports` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: unused imports: `GeoNError` and `Result`
+  --> crates/geon-engine/src/tables.rs:35:17
+   |
+35 | use geon_core::{GeoNError, Result};
+   |                 ^^^^^^^^^  ^^^^^^
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `geon-engine` (lib) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `geon-engine` (lib test) due to 4 previous errors

@@ -189,10 +189,9 @@ async fn run_one(session: &mut Session, sql: &str, fmt: OutputFormat) -> ExitCod
 /// `Handle::block_on` from inside the `#[tokio::main]` runtime would panic
 /// ("Cannot block the current thread from within a runtime").
 async fn execute(session: &mut Session, sql: &str) -> Result<QueryOutput, geon_core::GeoNError> {
-    if tables::needs_materialization(sql) {
-        let ctx = session.context().clone();
-        tables::materialize_table_functions(&ctx, sql).await?;
-    }
+    // `read_geoparquet` / `read_geojson` are registered table functions (see
+    // geon-engine's tables module), so the planner resolves them itself; the CLI
+    // does not pre-scan the statement.
     session.execute(sql).await
 }
 

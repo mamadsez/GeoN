@@ -1,138 +1,139 @@
 //! Table functions: `read_geoparquet(...)` and `read_geojson(...)`.
 //!
 //! These let users query external files without importing them (the workflow the
-//! project brief calls for). They are registered as named tables in the session
-//! so that the SQL surface stays simple:
+//! project brief calls for), with ordinary SQL:
 //!
 //! ```sql
 //! SELECT * FROM read_geoparquet('data/roads.parquet') LIMIT 10;
 //! ```
 //!
-//! The implementation registers an Arrow-backed `MemTable` built from the file.
-//! That is correct and fast enough for Phase 1 datasets; Phase 3 replaces it with
-//! a streaming `TableProvider` that pushes projections and filters into the
-//! Parquet reader (tracked as T-105 in `PROJECT_MASTER.md` §F).
+//! They are registered with `SessionContext::register_udtf`, which is the
+//! registry the planner consults for `FROM f(...)`. Each call reads the file into
+//! an Arrow-backed `MemTable`.
+//!
+//! **Phase 1 limitation, stated rather than hidden:** the whole file is read into
+//! memory at planning time. That is correct and fast for the fixture sizes GeoN
+//! tests with, but a file larger than RAM fails. Phase 3 replaces the `MemTable`
+//! with a streaming `TableProvider` that pushes projections and filters into the
+//! Parquet reader (T-105 in `PROJECT_MASTER.md` §F).
+//!
+//! The path argument must be a string literal: it is resolved while planning, so
+//! a column or a session variable cannot be used as a path.
 
 use std::sync::Arc;
 
 use arrow_array::RecordBatch;
 use datafusion::execution::context::SessionContext;
+
+use arrow_schema::SchemaRef;
+use datafusion::catalog::TableFunctionImpl;
+use datafusion::catalog::TableProvider;
+use datafusion::datasource::memory::MemTable;
+use datafusion::logical_expr::Expr;
 use datafusion::prelude::SessionContext as Ctx;
+use datafusion::scalar::ScalarValue;
 use geon_core::{GeoNError, Result};
 use geon_formats::geojson::GeoJsonTable;
 use geon_formats::parquet_file::ParquetFile;
 
 use crate::classify::ExecutionMode;
 
-/// Resolves a `read_geoparquet('path')` argument and registers the file as a
-/// table under the function's own name so DataFusion can plan `SELECT` against it.
+/// `read_geoparquet('path')` as a real DataFusion table function.
 ///
-/// DataFusion resolves table functions before execution; GeoN therefore
-/// pre-registers the table when the statement is submitted. The engine calls
-/// [`materialize_table_functions`] before planning.
-pub async fn register_geoparquet(ctx: &Ctx, name: &str, path: &str) -> Result<()> {
-    let file = ParquetFile::open(path)?;
-    let mut batches: Vec<RecordBatch> = Vec::new();
-    let reader = file.read_batches(8192)?;
-    for b in reader {
-        let b = b.map_err(|e| GeoNError::Io(format!("Parquet read failed: {e}")))?;
-        batches.push(b);
-    }
-    let schema = file.schema().clone();
-    let provider = datafusion::datasource::memory::MemTable::try_new(schema, vec![batches])
-        .map_err(|e| GeoNError::Io(format!("cannot build table: {e}")))?;
-    ctx.register_table(name, Arc::new(provider))
-        .map_err(|e| GeoNError::Io(format!("cannot register table: {e}")))?;
-    Ok(())
-}
-
-/// Registers a GeoJSON file as a table.
-pub async fn register_geojson(ctx: &Ctx, name: &str, path: &str) -> Result<()> {
-    let table = GeoJsonTable::open(path)?;
-    let batch = table.to_record_batch()?;
-    let schema = batch.schema();
-    let provider = datafusion::datasource::memory::MemTable::try_new(schema, vec![vec![batch]])
-        .map_err(|e| GeoNError::Io(format!("cannot build table: {e}")))?;
-    ctx.register_table(name, Arc::new(provider))
-        .map_err(|e| GeoNError::Io(format!("cannot register table: {e}")))?;
-    Ok(())
-}
-
-/// Scans a SQL statement for `read_geoparquet('...')` / `read_geojson('...')`
-/// calls and registers each as a table named exactly as the function call.
+/// The first attempt registered a table whose *name* was the literal call text
+/// (`read_geoparquet('/data/x.parquet')`). That cannot work: `FROM f('x')` is
+/// parsed as a table-function call, so the planner looks up `f` in the function
+/// registry and never in the table registry. The error users saw was
+/// "table function 'read_geoparquet' not found".
 ///
-/// This is how a user can write the documented syntax without GeoN needing a
-/// custom SQL grammar extension.
-pub async fn materialize_table_functions(ctx: &SessionContext, sql: &str) -> Result<Vec<String>> {
-    let mut registered = Vec::new();
-    for (func, path) in find_file_functions(sql) {
-        let name = format!("{func}('{path}')");
-        match func {
-            "read_geoparquet" => register_geoparquet(ctx, &name, &path).await?,
-            "read_geojson" => register_geojson(ctx, &name, &path).await?,
-            _ => {
-                // find_file_functions only yields the two names above, so this
-                // arm exists to keep the match exhaustive if a third is added.
-                return Err(GeoNError::NotImplemented("this table function"));
-            }
+/// Registering a `TableFunctionImpl` puts the name where the planner looks. The
+/// path has to be known at planning time, so a non-literal argument is rejected
+/// with an explanation instead of being silently ignored.
+#[derive(Debug)]
+struct ReadGeoParquet;
+
+impl TableFunctionImpl for ReadGeoParquet {
+    fn call(&self, args: &[Expr]) -> datafusion::error::Result<Arc<dyn TableProvider>> {
+        let path = literal_path_arg("read_geoparquet", args)?;
+        let file = ParquetFile::open(&path).map_err(|e| {
+            datafusion::error::DataFusionError::Execution(format!(
+                "read_geoparquet('{path}'): {e}"
+            ))
+        })?;
+        let mut batches: Vec<RecordBatch> = Vec::new();
+        let reader = file.read_batches(8192).map_err(|e| {
+            datafusion::error::DataFusionError::Execution(format!(
+                "read_geoparquet('{path}'): {e}"
+            ))
+        })?;
+        for b in reader {
+            batches.push(b.map_err(|e| {
+                datafusion::error::DataFusionError::Execution(format!(
+                    "read_geoparquet('{path}'): {e}"
+                ))
+            })?);
         }
-        registered.push(name);
+        let schema = file.schema().clone();
+        let table = MemTable::try_new(schema, vec![batches])?;
+        Ok(Arc::new(table))
     }
-    Ok(registered)
 }
 
-/// Extracts `(function_name, path)` pairs from a statement.
+/// `read_geojson('path')` as a real DataFusion table function.
+#[derive(Debug)]
+struct ReadGeoJson;
+
+impl TableFunctionImpl for ReadGeoJson {
+    fn call(&self, args: &[Expr]) -> datafusion::error::Result<Arc<dyn TableProvider>> {
+        let path = literal_path_arg("read_geojson", args)?;
+        let table = GeoJsonTable::open(&path).map_err(|e| {
+            datafusion::error::DataFusionError::Execution(format!(
+                "read_geojson('{path}'): {e}"
+            ))
+        })?;
+        let batch = table.to_record_batch().map_err(|e| {
+            datafusion::error::DataFusionError::Execution(format!(
+                "read_geojson('{path}'): {e}"
+            ))
+        })?;
+        let schema: SchemaRef = batch.schema();
+        let provider = MemTable::try_new(schema, vec![vec![batch]])?;
+        Ok(Arc::new(provider))
+    }
+}
+
+/// Extracts the single string-literal argument of a table function call.
+fn literal_path_arg(func: &str, args: &[Expr]) -> datafusion::error::Result<String> {
+    if args.len() != 1 {
+        return Err(datafusion::error::DataFusionError::Plan(format!(
+            "{func} takes exactly one path argument, got {}",
+            args.len()
+        )));
+    }
+    match &args[0] {
+        Expr::Literal(ScalarValue::Utf8(Some(p)), _) => Ok(p.clone()),
+        Expr::Literal(ScalarValue::LargeUtf8(Some(p)), _) => Ok(p.clone()),
+        other => Err(datafusion::error::DataFusionError::Plan(format!(
+            "{func}: the path must be a string literal, found {other}. \
+             Paths are resolved while planning, so a column or variable cannot be used here."
+        ))),
+    }
+}
+
+/// Registers the file-reading table functions on a session context.
 ///
-/// Tolerant by design: a malformed call returns nothing and lets the SQL parser
-/// produce the authoritative syntax error.
-pub fn find_file_functions(sql: &str) -> Vec<(&'static str, String)> {
-    let mut out = Vec::new();
-    for func in ["read_geoparquet", "read_geojson"] {
-        let mut search_from = 0usize;
-        let lower = sql.to_ascii_lowercase();
-        while let Some(pos) = lower[search_from..].find(func) {
-            let start = search_from + pos + func.len();
-            if let Some(path) = parse_call_argument(&sql[start..]) {
-                out.push((func, path));
-            }
-            search_from = start;
-        }
-    }
-    out
-}
-
-fn parse_call_argument(rest: &str) -> Option<String> {
-    let rest = rest.trim_start();
-    let rest = rest.strip_prefix('(')?.trim_start();
-    let quote = rest.chars().next()?;
-    if quote != '\'' && quote != '"' {
-        return None;
-    }
-    let body = &rest[1..];
-    let end = body.find(quote)?;
-    let path = &body[..end];
-    if path.is_empty() {
-        return None;
-    }
-    // Require the closing paren so `read_geoparquet('a' ` cannot half-match.
-    let after = body[end + 1..].trim_start();
-    if !after.starts_with(')') {
-        return None;
-    }
-    Some(path.to_string())
+/// Called by [`crate::Session::new`], so `read_geoparquet(...)` and
+/// `read_geojson(...)` work in every session without the caller knowing they
+/// exist.
+pub fn register_file_table_functions(ctx: &Ctx) {
+    ctx.register_udtf("read_geoparquet", Arc::new(ReadGeoParquet));
+    ctx.register_udtf("read_geojson", Arc::new(ReadGeoJson));
 }
 
 /// Explains the phase-1 limitation in user-facing terms.
 pub fn phase1_note() -> &'static str {
     "GeoN 0.1 reads files fully into memory before querying. For files larger than \
      available RAM, convert to partitioned GeoParquet or wait for Phase 3 streaming scans."
-}
-
-/// Convenience for callers that only want to know whether a statement needs table
-/// materialization at all.
-pub fn needs_materialization(sql: &str) -> bool {
-    let lower = sql.to_ascii_lowercase();
-    lower.contains("read_geoparquet") || lower.contains("read_geojson")
 }
 
 /// Reports the mode in which a file scan will run (always analytical today).
@@ -143,39 +144,6 @@ pub fn scan_mode() -> ExecutionMode {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn finds_single_call() {
-        let sql = "SELECT * FROM read_geoparquet('data/roads.parquet')";
-        assert_eq!(
-            find_file_functions(sql),
-            vec![("read_geoparquet", "data/roads.parquet".to_string())]
-        );
-    }
-
-    #[test]
-    fn finds_multiple_and_case_insensitive() {
-        let sql = "SELECT * FROM READ_GEOPARQUET('a.parquet') r JOIN read_geojson(\"b.geojson\") g ON true";
-        let found = find_file_functions(sql);
-        assert_eq!(found.len(), 2);
-        assert_eq!(found[0].1, "a.parquet");
-        assert_eq!(found[1].0, "read_geojson");
-        assert_eq!(found[1].1, "b.geojson");
-    }
-
-    #[test]
-    fn ignores_incomplete_calls() {
-        assert!(find_file_functions("read_geoparquet('a'").is_empty());
-        assert!(find_file_functions("read_geoparquet()").is_empty());
-        assert!(find_file_functions("read_geoparquet(1)").is_empty());
-        assert!(find_file_functions("SELECT 1").is_empty());
-    }
-
-    #[test]
-    fn materialization_detection() {
-        assert!(needs_materialization("SELECT * FROM read_geojson('x')"));
-        assert!(!needs_materialization("SELECT * FROM t"));
-    }
 
     #[test]
     fn phase1_note_is_honest() {

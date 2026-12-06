@@ -58,6 +58,9 @@ impl Session {
         for f in udf::all_functions() {
             ctx.register_udf(f);
         }
+        // Register the file readers as real table functions, so
+        // `SELECT * FROM read_geoparquet('x.parquet')` resolves during planning.
+        crate::tables::register_file_table_functions(&ctx);
 
         Ok(Session {
             ctx,
@@ -357,6 +360,64 @@ mod tests {
             .await
             .unwrap_err();
         assert!(e.to_string().contains("non-negative"), "got: {e}");
+    }
+
+    #[tokio::test]
+    async fn read_geojson_table_function_resolves() {
+        // Regression test for a real bug: the readers were registered as tables
+        // named "read_geojson('path')" instead of as table functions, so
+        // `FROM read_geojson('...')` failed with "table function not found".
+        let dir = std::env::temp_dir().join("geon-engine-table-function-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("points.geojson");
+        std::fs::write(
+            &path,
+            r#"{"type":"FeatureCollection","features":[
+                 {"type":"Feature","geometry":{"type":"Point","coordinates":[1,2]},
+                  "properties":{"name":"a"}},
+                 {"type":"Feature","geometry":{"type":"Point","coordinates":[3,4]},
+                  "properties":{"name":"b"}}]}"#,
+        )
+        .unwrap();
+
+        let mut s = Session::with_defaults().unwrap();
+        let sql = format!(
+            "SELECT count(*) AS n FROM read_geojson('{}')",
+            path.to_string_lossy()
+        );
+        let out = s.execute(&sql).await.expect("table function must resolve");
+        assert_eq!(out.row_count(), 1);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[tokio::test]
+    async fn read_geoparquet_rejects_a_missing_file_by_name() {
+        let mut s = Session::with_defaults().unwrap();
+        let e = s
+            .execute("SELECT * FROM read_geoparquet('/nonexistent/x.parquet')")
+            .await
+            .unwrap_err();
+        let m = e.to_string();
+        assert!(
+            m.contains("x.parquet"),
+            "the error must name the file the user asked for: {m}"
+        );
+    }
+
+    #[tokio::test]
+    async fn table_function_path_must_be_a_literal() {
+        let mut s = Session::with_defaults().unwrap();
+        // A column reference cannot be constant-folded into a literal, so this
+        // exercises literal_path_arg itself.
+        let e = s
+            .execute("SELECT * FROM read_geoparquet(p) AS r(path)")
+            .await
+            .unwrap_err();
+        let m = e.to_string();
+        assert!(
+            m.contains("string literal"),
+            "a non-literal path must explain why it cannot work, got: {m}"
+        );
     }
 
     #[test]

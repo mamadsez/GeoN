@@ -1,0 +1,21 @@
+[package]
+name = "geon-cli"
+description = "The `geon` command line interface: interactive SQL shell and batch query runner."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "geon"
+path = "src/main.rs"
+
+[dependencies]
+geon-core.workspace = true
+geon-engine.workspace = true
+tokio.workspace = true

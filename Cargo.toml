@@ -1,6 +1,10 @@
 [workspace]
 members = [
     "crates/geon-core",
+    "crates/geon-spatial",
+    "crates/geon-formats",
+    "crates/geon-engine",
+    "crates/geon-cli",
 ]
 resolver = "2"
 

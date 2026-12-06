@@ -1,20 +1,189 @@
 name: CI
-on: [push, pull_request]
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
 permissions:
   contents: write
+
 jobs:
-  probe:
+  # Fast, dependency-free kernel build. This is the crate that must never break
+  # and never acquire dependencies (ADR-0009).
+  kernel:
+    name: kernel (no deps)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assert geon-core has no dependencies
+        run: |
+          python3 - <<'PY'
+          import tomllib, pathlib, sys
+          p = pathlib.Path("crates/geon-core/Cargo.toml")
+          d = tomllib.loads(p.read_text())
+          deps = d.get("dependencies", {})
+          dev = d.get("dev-dependencies", {})
+          if deps or dev:
+              print("geon-core must stay dependency-free, found:", deps, dev)
+              sys.exit(1)
+          print("geon-core: dependency-free as required")
+          PY
+      - name: Build kernel
+        run: cargo build -p geon-core --locked
+      - name: Test kernel (lib only)
+        run: cargo test -p geon-core --lib --locked
+      - name: Kernel benchmark
+        run: cargo bench -p geon-core --locked
+
+  fmt:
+    name: rustfmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --all -- --check
+
+  clippy:
+    name: clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  test:
+    name: test (workspace)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Unit and integration tests
+        run: cargo test --workspace --locked -- --nocapture
+      - name: Doc tests
+        run: cargo test --workspace --locked --doc
+
+  build-release:
+    name: release build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked -p geon-cli
+      - name: Smoke-test the binary
+        run: |
+          set -euo pipefail
+          BIN=target/release/geon
+          $BIN --version
+          $BIN --sql "SELECT 1 + 1 AS two"
+          $BIN --sql "SELECT ST_Area(ST_GeomFromText('POLYGON((0 0,0 2,2 2,2 0,0 0))', 4326)) AS area"
+          $BIN --sql "SELECT ST_Intersects(ST_GeomFromText('POINT(5 5)', 0), ST_GeomFromText('POLYGON((0 0,10 0,10 10,0 10,0 0))', 0)) AS hit"
+          $BIN --format json --sql "SELECT 42 AS answer"
+          $BIN --format csv --sql "SELECT 1 AS a, 2 AS b"
+          echo "SELECT ST_Length(ST_GeomFromText('LINESTRING(0 0,3 4)', 0)) AS len;" > /tmp/q.sql
+          $BIN --file /tmp/q.sql
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: geon-linux-x86_64
+          path: target/release/geon
+          retention-days: 14
+
+  e2e:
+    name: end-to-end GeoParquet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dataset tooling
+        run: pip install --quiet pyarrow shapely numpy
+      - name: Generate GeoParquet fixtures
+        run: |
+          python3 scripts/gen_test_geoparquet.py --rows 20000 --out /tmp/geon-test
+      - name: Build CLI
+        run: cargo build --release --locked -p geon-cli
+      - name: Query GeoParquet end-to-end
+        run: |
+          set -euo pipefail
+          BIN=target/release/geon
+          FILE=/tmp/geon-test/cities.parquet
+          test -f "$FILE"
+          echo "--- row count ---"
+          $BIN --sql "SELECT count(*) AS n FROM read_geoparquet('$FILE')"
+          echo "--- spatial filter ---"
+          $BIN --sql "SELECT count(*) AS n FROM read_geoparquet('$FILE') WHERE ST_Intersects(geometry, ST_GeomFromText('POLYGON((0 0,10 0,10 10,0 10,0 0))', 4326))"
+          echo "--- area aggregate ---"
+          $BIN --sql "SELECT round(sum(ST_Area(geometry)), 6) AS total FROM read_geoparquet('$FILE')"
+          echo "--- properties + order ---"
+          $BIN --format csv --sql "SELECT name, ST_XMin(geometry) AS xmin FROM read_geoparquet('$FILE') ORDER BY name LIMIT 5"
+      - name: Correctness cross-check against Shapely
+        run: python3 scripts/verify_e2e.py --dir /tmp/geon-test --bin target/release/geon
+
+  write-back:
+    name: publish results
+    needs: [kernel, test]
+    if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.ref_name)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
-      - name: Write result back
+      - uses: Swatinem/rust-cache@v2
+      - name: Capture environment
         run: |
           mkdir -p benchmarks/results
-          echo "{\"rustc\": \"$(rustc --version)\", \"cargo\": \"$(cargo --version)\", \"runner\": \"$RUNNER_OS $$(nproc)cpu\"}" > benchmarks/results/_probe.json
+          python3 - <<'PY'
+          import json, os, platform, subprocess
+
+          def sh(cmd):
+              try:
+                  return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout.strip()
+              except Exception as e:
+                  return f"error: {e}"
+
+          data = {
+              "env": {
+                  "os": f"{platform.system()} {platform.release()}",
+                  "arch": platform.machine(),
+                  "cpu": sh("grep -m1 'model name' /proc/cpuinfo | cut -d: -f2"),
+                  "cores": os.cpu_count(),
+                  "runner_image": os.environ.get("ImageOS"),
+              },
+              "versions": {
+                  "rustc": sh("rustc --version"),
+                  "cargo": sh("cargo --version"),
+                  "geon": sh("grep -m1 '^version' crates/geon-core/Cargo.toml"),
+                  "datafusion": sh("grep -m1 '^datafusion' Cargo.toml"),
+                  "arrow": sh("grep -m1 '^arrow =' Cargo.toml"),
+              },
+              "commit": sh("git rev-parse HEAD"),
+              "commit_short": sh("git rev-parse --short HEAD"),
+          }
+          with open("benchmarks/results/env.json", "w") as f:
+              json.dump(data, f, indent=2)
+          print(json.dumps(data, indent=2))
+          PY
+      - name: Kernel benchmark results
+        run: |
+          cargo bench -p geon-core --locked | tee benchmarks/results/kernel-$(git rev-parse --short HEAD).txt
+      - name: Test summary
+        run: |
+          cargo test --workspace --locked 2>&1 | tee benchmarks/results/tests-$(git rev-parse --short HEAD).txt | tail -20
+      - name: Commit results
+        run: |
           git config user.name "geon-ci"
-          git config user.email "ci@geon.local"
-          git add benchmarks/results/_probe.json
-          git commit -m "ci: probe writeback [skip ci]" || echo "nothing to commit"
-          git push
+          git config user.email "ci@geon.invalid"
+          git add benchmarks/results
+          if git diff --cached --quiet; then
+            echo "no result changes"
+          else
+            git commit -m "chore(ci): record results for $(git rev-parse --short HEAD) [skip ci]"
+            git push
+          fi

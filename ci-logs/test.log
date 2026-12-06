@@ -273,244 +273,244 @@
       Adding zstd-sys v2.2.0+zstd.1.6.0
  Downloading crates ...
   Downloaded alloc-no-stdlib v3.0.0
-  Downloaded ahash v0.8.16
   Downloaded alloc-stdlib v0.3.0
   Downloaded allocator-api2 v0.2.22
-  Downloaded thiserror-impl v2.0.21
-  Downloaded tempfile v3.27.0
-  Downloaded zerofrom-derive v0.1.8
-  Downloaded futures-macro v0.3.34
-  Downloaded tiny-keccak v2.0.2
-  Downloaded getrandom v0.2.17
-  Downloaded thiserror v2.0.21
-  Downloaded futures-sink v0.3.34
-  Downloaded datafusion-doc v56.0.0
-  Downloaded glob v0.3.4
-  Downloaded zerotrie v0.2.5
-  Downloaded zerovec-derive v0.11.7
-  Downloaded cfg-if v1.0.5
-  Downloaded cfg_aliases v0.2.2
-  Downloaded const-random v0.1.20
-  Downloaded const-random-macro v0.1.18
-  Downloaded heapless v0.8.0
-  Downloaded crunchy v0.2.4
-  Downloaded stable_deref_trait v1.2.1
-  Downloaded half v2.7.1
-  Downloaded hex v0.4.3
-  Downloaded humantime v2.4.0
-  Downloaded form_urlencoded v1.2.3
-  Downloaded futures-core v0.3.34
-  Downloaded datafusion-common-runtime v56.0.0
-  Downloaded datafusion-macros v56.0.0
-  Downloaded i_float v1.15.0
-  Downloaded idna_adapter v1.2.2
-  Downloaded float_next_after v1.0.0
-  Downloaded futures-io v0.3.34
-  Downloaded i_key_sort v0.6.0
-  Downloaded utf8_iter v1.1.0
   Downloaded approx v0.5.1
-  Downloaded byteorder v1.5.1
-  Downloaded displaydoc v0.2.7
+  Downloaded datafusion-doc v56.0.0
+  Downloaded arrow-data v60.2.0
+  Downloaded arrow-string v60.2.0
+  Downloaded datafusion-execution v56.0.0
+  Downloaded ahash v0.8.16
+  Downloaded aho-corasick v1.1.5
+  Downloaded datafusion v56.0.0
+  Downloaded datafusion-physical-expr-adapter v56.0.0
+  Downloaded futures-task v0.3.34
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded datafusion-physical-expr-common v56.0.0
   Downloaded equivalent v1.0.3
+  Downloaded futures-channel v0.3.34
+  Downloaded const-random v0.1.20
+  Downloaded datafusion-pruning v56.0.0
   Downloaded errno v0.3.15
-  Downloaded hash32 v0.3.1
-  Downloaded phf_shared v0.12.1
-  Downloaded percent-encoding v2.3.2
-  Downloaded itoa v1.0.19
-  Downloaded tokio-macros v2.7.2
-  Downloaded yoke-derive v0.8.4
-  Downloaded zerofrom v0.1.8
+  Downloaded flatbuffers v25.12.19
+  Downloaded futures-executor v0.3.34
+  Downloaded futures-io v0.3.34
+  Downloaded geo v0.32.0
+  Downloaded synstructure v0.14.0
+  Downloaded comfy-table v8.0.1
+  Downloaded dashmap v6.2.1
+  Downloaded getrandom v0.2.17
+  Downloaded arrow-schema v60.2.0
+  Downloaded cfg-if v1.0.5
+  Downloaded const-random-macro v0.1.18
+  Downloaded displaydoc v0.2.7
+  Downloaded flate2 v1.1.11
+  Downloaded futures v0.3.34
+  Downloaded futures-core v0.3.34
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded datafusion-common-runtime v56.0.0
+  Downloaded datafusion-session v56.0.0
+  Downloaded syn v2.0.119
+  Downloaded syn v3.0.10
   Downloaded arrow-cmp v60.2.0
   Downloaded atoi v3.1.1
-  Downloaded autocfg v1.5.1
-  Downloaded dashmap v6.2.1
-  Downloaded datafusion-functions-table v56.0.0
-  Downloaded datafusion-functions-window-common v56.0.0
-  Downloaded either v1.19.0
+  Downloaded crunchy v0.2.4
   Downloaded fastrand v2.5.0
   Downloaded find-msvc-tools v0.1.17
   Downloaded fixedbitset v0.5.9
-  Downloaded flatbuffers v25.12.19
   Downloaded foldhash v0.1.5
-  Downloaded foldhash v0.2.0
-  Downloaded futures-executor v0.3.34
-  Downloaded futures-task v0.3.34
-  Downloaded geographiclib-rs v0.2.7
-  Downloaded quote v1.0.47
-  Downloaded rand_chacha v0.3.1
-  Downloaded rustc_version v0.4.1
-  Downloaded scopeguard v1.2.0
-  Downloaded sif-itree v0.4.1
-  Downloaded tinystr v0.8.5
-  Downloaded utf_types v1.0.0
-  Downloaded version_check v0.9.5
-  Downloaded walkdir v2.5.1
-  Downloaded writeable v0.6.4
+  Downloaded form_urlencoded v1.2.3
+  Downloaded futures-macro v0.3.34
+  Downloaded futures-sink v0.3.34
   Downloaded zmij v1.0.23
-  Downloaded arrow-string v60.2.0
-  Downloaded async-trait v0.1.92
-  Downloaded bitflags v2.13.2
-  Downloaded crossbeam-utils v0.8.23
-  Downloaded csv-core v0.1.13
-  Downloaded datafusion-catalog v56.0.0
+  Downloaded zstd-safe v8.4.0
+  Downloaded foldhash v0.2.0
+  Downloaded getrandom v0.4.3
+  Downloaded hex v0.4.3
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded zerotrie v0.2.5
+  Downloaded zerovec v0.11.9
+  Downloaded zlib-rs v0.6.9
+  Downloaded glob v0.3.4
+  Downloaded heapless v0.8.0
+  Downloaded humantime v2.4.0
+  Downloaded i_key_sort v0.6.0
+  Downloaded icu_collections v2.4.0
+  Downloaded half v2.7.1
+  Downloaded idna_adapter v1.2.2
   Downloaded datafusion-catalog-listing v56.0.0
-  Downloaded datafusion-datasource-arrow v56.0.0
+  Downloaded float_next_after v1.0.0
+  Downloaded zerofrom v0.1.8
+  Downloaded zerovec-derive v0.11.7
+  Downloaded autocfg v1.5.1
+  Downloaded zstd v0.14.5
+  Downloaded datafusion-macros v56.0.0
+  Downloaded cfg_aliases v0.2.2
+  Downloaded siphasher v1.0.4
+  Downloaded percent-encoding v2.3.2
+  Downloaded phf_shared v0.12.1
+  Downloaded arrow-row v60.2.0
+  Downloaded byteorder v1.5.1
+  Downloaded csv-core v0.1.13
+  Downloaded potential_utf v0.1.6
+  Downloaded rustc_version v0.4.1
+  Downloaded same-file v1.0.6
+  Downloaded scopeguard v1.2.0
+  Downloaded seq-macro v0.3.6
+  Downloaded sqlparser_derive v0.6.0
+  Downloaded rand_chacha v0.3.1
+  Downloaded sif-itree v0.4.1
+  Downloaded arrow-csv v60.2.0
+  Downloaded async-trait v0.1.92
+  Downloaded datafusion-functions-table v56.0.0
+  Downloaded geographiclib-rs v0.2.7
+  Downloaded pin-project-internal v1.2.0
+  Downloaded pkg-config v0.3.34
+  Downloaded quote v1.0.47
+  Downloaded i_tree v0.16.0
   Downloaded datafusion-datasource-csv v56.0.0
   Downloaded datafusion-datasource-json v56.0.0
+  Downloaded datafusion-functions-window-common v56.0.0
+  Downloaded rand_chacha v0.9.0
+  Downloaded rand_core v0.6.4
+  Downloaded rand_core v0.9.5
+  Downloaded shlex v2.0.1
+  Downloaded simdutf8 v0.1.5
+  Downloaded slab v0.4.12
+  Downloaded bitflags v2.13.2
+  Downloaded datafusion-datasource-arrow v56.0.0
+  Downloaded either v1.19.0
+  Downloaded geo-types v0.7.21
+  Downloaded itoa v1.0.19
+  Downloaded phf v0.12.1
+  Downloaded pin-project-lite v0.2.19
+  Downloaded smallvec v1.16.6
+  Downloaded version_check v0.9.5
+  Downloaded yoke-derive v0.8.4
+  Downloaded arrow-arith v60.2.0
+  Downloaded arrow-ord v60.2.0
+  Downloaded bytes v1.12.2
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded datafusion-catalog v56.0.0
   Downloaded datafusion-functions-window v56.0.0
-  Downloaded datafusion-physical-expr-adapter v56.0.0
-  Downloaded datafusion-session v56.0.0
-  Downloaded futures-channel v0.3.34
-  Downloaded i_shape v1.14.0
-  Downloaded i_tree v0.16.0
-  Downloaded iana-time-zone v0.1.65
-  Downloaded jobserver v0.1.35
-  Downloaded lexical-core v1.0.6
-  Downloaded lexical-parse-integer v1.0.6
-  Downloaded litemap v0.8.3
-  Downloaded lock_api v0.4.14
-  Downloaded lock_api v0.5.0
+  Downloaded datafusion-physical-optimizer v56.0.0
+  Downloaded hash32 v0.3.1
+  Downloaded i_float v1.15.0
+  Downloaded icu_normalizer_data v2.4.0
   Downloaded num-complex v0.4.6
+  Downloaded pin-project v1.2.0
+  Downloaded rstar v0.12.2
+  Downloaded ryu v1.0.23
+  Downloaded semver v1.0.28
+  Downloaded serde_derive v1.0.229
+  Downloaded snap v1.1.2
+  Downloaded thiserror v2.0.21
+  Downloaded thiserror-impl v2.0.21
+  Downloaded tiny-keccak v2.0.2
+  Downloaded tokio-macros v2.7.2
+  Downloaded tokio-stream v0.1.19
+  Downloaded utf8_iter v1.1.0
+  Downloaded walkdir v2.5.1
+  Downloaded base64 v0.23.1
+  Downloaded i_shape v1.14.0
+  Downloaded iana-time-zone v0.1.65
+  Downloaded icu_provider v2.4.0
+  Downloaded jobserver v0.1.35
+  Downloaded lexical-parse-integer v1.0.6
+  Downloaded lexical-write-integer v1.0.6
+  Downloaded litemap v0.8.3
+  Downloaded lock_api v0.5.0
+  Downloaded lz4_flex v0.14.2
+  Downloaded num-integer v0.1.47
+  Downloaded once_cell v1.21.4
   Downloaded parking_lot v0.12.5
   Downloaded parking_lot_core v0.9.12
   Downloaded parking_lot_core v0.10.0
-  Downloaded phf v0.12.1
-  Downloaded pin-project-internal v1.2.0
-  Downloaded pin-project-lite v0.2.19
-  Downloaded ppv-lite86 v0.2.21
-  Downloaded rand_chacha v0.9.0
-  Downloaded rand_core v0.6.4
-  Downloaded shlex v2.0.1
-  Downloaded simdutf8 v0.1.5
-  Downloaded siphasher v1.0.4
-  Downloaded smallvec v1.16.6
-  Downloaded sqlparser_derive v0.6.0
-  Downloaded tokio-stream v0.1.19
+  Downloaded tempfile v3.27.0
   Downloaded tracing-attributes v0.1.31
   Downloaded twox-hash v2.1.5
   Downloaded unicode-ident v1.0.27
+  Downloaded utf_types v1.0.0
+  Downloaded writeable v0.6.4
   Downloaded yoke v0.8.4
-  Downloaded arrow-arith v60.2.0
-  Downloaded arrow-csv v60.2.0
-  Downloaded arrow-data v60.2.0
-  Downloaded arrow-ord v60.2.0
-  Downloaded arrow-row v60.2.0
-  Downloaded bytes v1.12.2
-  Downloaded comfy-table v8.0.1
-  Downloaded datafusion-functions-aggregate-common v56.0.0
-  Downloaded flate2 v1.1.11
-  Downloaded futures v0.3.34
-  Downloaded geo-types v0.7.21
-  Downloaded getrandom v0.3.4
-  Downloaded getrandom v0.4.3
-  Downloaded icu_provider v2.4.0
-  Downloaded lz4_flex v0.14.2
-  Downloaded num-integer v0.1.47
-  Downloaded num-traits v0.2.19
-  Downloaded once_cell v1.21.4
-  Downloaded parking_lot v0.13.0
-  Downloaded serde_core v1.0.229
-  Downloaded zstd v0.14.5
-  Downloaded zstd-safe v8.4.0
-  Downloaded arrow-schema v60.2.0
-  Downloaded base64 v0.23.1
-  Downloaded datafusion-execution v56.0.0
-  Downloaded datafusion-pruning v56.0.0
-  Downloaded icu_locale_core v2.4.0
-  Downloaded icu_normalizer_data v2.4.0
-  Downloaded lexical-write-integer v1.0.6
-  Downloaded log v0.4.35
-  Downloaded pin-project v1.2.0
-  Downloaded same-file v1.0.6
-  Downloaded seq-macro v0.3.6
-  Downloaded tracing-core v0.1.36
-  Downloaded uuid v1.29.3
+  Downloaded arrow-cast v60.2.0
   Downloaded arrow-json v60.2.0
+  Downloaded cc v1.13.0
+  Downloaded datafusion-functions-aggregate-common v56.0.0
+  Downloaded futures-util v0.3.34
+  Downloaded getrandom v0.3.4
+  Downloaded lexical-core v1.0.6
+  Downloaded lock_api v0.4.14
+  Downloaded num-traits v0.2.19
+  Downloaded parking_lot v0.13.0
+  Downloaded rand v0.8.8
+  Downloaded rand v0.9.5
+  Downloaded serde_core v1.0.229
+  Downloaded tinystr v0.8.5
+  Downloaded uuid v1.29.3
   Downloaded bigdecimal v0.4.11
-  Downloaded datafusion-physical-expr-common v56.0.0
+  Downloaded icu_locale_core v2.4.0
+  Downloaded log v0.4.35
+  Downloaded proc-macro2 v1.0.107
+  Downloaded serde v1.0.229
+  Downloaded tracing-core v0.1.36
+  Downloaded url v2.5.9
+  Downloaded arrow v60.2.0
+  Downloaded datafusion-expr-common v56.0.0
+  Downloaded num-bigint v0.4.8
+  Downloaded indexmap v2.14.2
   Downloaded lexical-util v1.0.7
   Downloaded lexical-write-float v1.0.6
-  Downloaded pkg-config v0.3.34
-  Downloaded potential_utf v0.1.6
-  Downloaded semver v1.0.28
-  Downloaded serde v1.0.229
-  Downloaded url v2.5.9
-  Downloaded zerovec v0.11.9
-  Downloaded arrow v60.2.0
-  Downloaded arrow-cast v60.2.0
-  Downloaded datafusion-expr-common v56.0.0
-  Downloaded datafusion-physical-optimizer v56.0.0
-  Downloaded icu_collections v2.4.0
   Downloaded memchr v2.8.4
-  Downloaded num-bigint v0.4.8
   Downloaded num-bigint v0.5.1
-  Downloaded slab v0.4.12
-  Downloaded synstructure v0.14.0
+  Downloaded serde_json v1.0.154
   Downloaded unicode-segmentation v1.13.3
-  Downloaded arrow-ipc v60.2.0
-  Downloaded cc v1.13.0
-  Downloaded futures-util v0.3.34
-  Downloaded hashbrown v0.17.2
-  Downloaded idna v1.1.0
-  Downloaded indexmap v2.14.2
-  Downloaded proc-macro2 v1.0.107
-  Downloaded ryu v1.0.23
-  Downloaded tokio-util v0.7.20
+  Downloaded zerocopy-derive v0.8.66
   Downloaded arrow-buffer v60.2.0
-  Downloaded datafusion-datasource v56.0.0
+  Downloaded arrow-ipc v60.2.0
+  Downloaded arrow-select v60.2.0
+  Downloaded http v1.6.0
+  Downloaded regex v1.13.2
+  Downloaded tokio-util v0.7.20
   Downloaded datafusion-functions-nested v56.0.0
   Downloaded hashbrown v0.14.5
   Downloaded hashbrown v0.15.5
-  Downloaded http v1.6.0
-  Downloaded rand v0.8.8
-  Downloaded rand v0.9.5
-  Downloaded rand_core v0.9.5
-  Downloaded serde_json v1.0.154
-  Downloaded snap v1.1.2
-  Downloaded zerocopy-derive v0.8.66
-  Downloaded aho-corasick v1.1.5
   Downloaded icu_properties v2.4.0
-  Downloaded itertools v0.15.0
   Downloaded libm v0.2.16
-  Downloaded rstar v0.12.2
-  Downloaded arrow-select v60.2.0
-  Downloaded datafusion-functions-aggregate v56.0.0
-  Downloaded serde_derive v1.0.229
-  Downloaded unicode-width v0.2.3
-  Downloaded zlib-rs v0.6.9
-  Downloaded i_overlay v4.0.7
-  Downloaded icu_properties_data v2.4.0
+  Downloaded datafusion-datasource v56.0.0
+  Downloaded idna v1.1.0
   Downloaded lexical-parse-float v1.0.6
-  Downloaded chrono v0.4.45
-  Downloaded datafusion-datasource-parquet v56.0.0
+  Downloaded datafusion-functions-aggregate v56.0.0
   Downloaded datafusion-sql v56.0.0
-  Downloaded regex v1.13.2
-  Downloaded syn v2.0.119
-  Downloaded arrow-array v60.2.0
+  Downloaded hashbrown v0.17.2
+  Downloaded i_overlay v4.0.7
+  Downloaded itertools v0.15.0
+  Downloaded unicode-width v0.2.3
+  Downloaded chrono v0.4.45
+  Downloaded icu_properties_data v2.4.0
   Downloaded brotli-decompressor v6.4.2
-  Downloaded datafusion v56.0.0
+  Downloaded datafusion-datasource-parquet v56.0.0
+  Downloaded arrow-array v60.2.0
   Downloaded datafusion-expr v56.0.0
   Downloaded object_store v0.14.2
-  Downloaded geo v0.32.0
   Downloaded regex-syntax v0.8.12
   Downloaded zerocopy v0.8.66
-  Downloaded datafusion-optimizer v56.0.0
-  Downloaded datafusion-common v56.0.0
-  Downloaded nix v0.31.4
-  Downloaded syn v3.0.10
   Downloaded datafusion-functions v56.0.0
-  Downloaded datafusion-physical-expr v56.0.0
-  Downloaded tracing v0.1.44
-  Downloaded rustix v1.1.6
+  Downloaded datafusion-common v56.0.0
+  Downloaded datafusion-optimizer v56.0.0
+  Downloaded nix v0.31.4
   Downloaded robust v1.2.0
-  Downloaded icu_normalizer v2.4.0
+  Downloaded rustix v1.1.6
+  Downloaded datafusion-physical-expr v56.0.0
   Downloaded sqlparser v0.63.0
+  Downloaded tracing v0.1.44
+  Downloaded icu_normalizer v2.4.0
   Downloaded regex-automata v0.4.19
-  Downloaded brotli v9.1.5
+  Downloaded petgraph v0.8.3
   Downloaded chrono-tz v0.10.4
+  Downloaded brotli v9.1.5
   Downloaded zstd-sys v2.2.0+zstd.1.6.0
   Downloaded csv v1.4.0
-  Downloaded petgraph v0.8.3
   Downloaded libc v0.2.191
   Downloaded tokio v1.54.1
   Downloaded parquet v60.2.0
@@ -533,24 +533,24 @@
    Compiling stable_deref_trait v1.2.1
    Compiling once_cell v1.21.4
    Compiling itoa v1.0.19
-   Compiling num-integer v0.1.47
    Compiling zerocopy-derive v0.8.66
+   Compiling num-integer v0.1.47
    Compiling synstructure v0.14.0
    Compiling zmij v1.0.23
    Compiling getrandom v0.4.3
    Compiling serde_json v1.0.154
    Compiling zerofrom-derive v0.1.8
-   Compiling equivalent v1.0.3
+   Compiling version_check v0.9.5
    Compiling siphasher v1.0.4
+   Compiling equivalent v1.0.3
    Compiling foldhash v0.2.0
    Compiling iana-time-zone v0.1.65
-   Compiling version_check v0.9.5
    Compiling allocator-api2 v0.2.22
    Compiling hashbrown v0.17.2
-   Compiling ahash v0.8.16
    Compiling chrono v0.4.45
    Compiling half v2.7.1
    Compiling phf_shared v0.12.1
+   Compiling ahash v0.8.16
    Compiling zerofrom v0.1.8
    Compiling yoke-derive v0.8.4
    Compiling num-bigint v0.5.1
@@ -564,23 +564,23 @@
    Compiling zerovec-derive v0.11.7
    Compiling num-complex v0.4.6
    Compiling zerovec v0.11.9
-   Compiling displaydoc v0.2.7
    Compiling arrow-array v60.2.0
+   Compiling displaydoc v0.2.7
    Compiling jobserver v0.1.35
    Compiling shlex v2.0.1
    Compiling find-msvc-tools v0.1.17
    Compiling pin-project-lite v0.2.19
-   Compiling cc v1.13.0
    Compiling arrow-cmp v60.2.0
+   Compiling cc v1.13.0
    Compiling tinystr v0.8.5
-   Compiling writeable v0.6.4
    Compiling utf_types v1.0.0
    Compiling pkg-config v0.3.34
    Compiling futures-sink v0.3.34
    Compiling litemap v0.8.3
    Compiling futures-core v0.3.34
-   Compiling icu_locale_core v2.4.0
+   Compiling writeable v0.6.4
    Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling icu_locale_core v2.4.0
    Compiling utf8_iter v1.1.0
    Compiling arrow-select v60.2.0
    Compiling zerotrie v0.2.5
@@ -596,32 +596,32 @@
    Compiling futures-channel v0.3.34
    Compiling futures-macro v0.3.34
    Compiling tokio-macros v2.7.2
-   Compiling futures-task v0.3.34
    Compiling thiserror v2.0.21
    Compiling parking_lot_core v0.9.12
    Compiling zstd-safe v8.4.0
    Compiling slab v0.4.12
    Compiling lexical-util v1.0.7
    Compiling futures-io v0.3.34
+   Compiling futures-task v0.3.34
    Compiling futures-util v0.3.34
    Compiling tokio v1.54.1
    Compiling icu_properties v2.4.0
    Compiling icu_normalizer v2.4.0
    Compiling flatbuffers v25.12.19
    Compiling thiserror-impl v2.0.21
-   Compiling base64 v0.23.1
    Compiling cfg_aliases v0.2.2
+   Compiling base64 v0.23.1
    Compiling nix v0.31.4
    Compiling idna_adapter v1.2.2
    Compiling lock_api v0.4.14
    Compiling twox-hash v2.1.5
    Compiling alloc-no-stdlib v3.0.0
    Compiling percent-encoding v2.3.2
-   Compiling lz4_flex v0.14.2
-   Compiling form_urlencoded v1.2.3
    Compiling alloc-stdlib v0.3.0
-   Compiling idna v1.1.0
+   Compiling form_urlencoded v1.2.3
+   Compiling lz4_flex v0.14.2
    Compiling zstd v0.14.5
+   Compiling idna v1.1.0
    Compiling futures-executor v0.3.34
    Compiling lexical-write-integer v1.0.6
    Compiling lexical-parse-integer v1.0.6
@@ -644,14 +644,14 @@
    Compiling http v1.6.0
    Compiling aho-corasick v1.1.5
    Compiling async-trait v0.1.92
-   Compiling zlib-rs v0.6.9
    Compiling humantime v2.4.0
    Compiling unicode-segmentation v1.13.3
    Compiling ryu v1.0.23
    Compiling unicode-width v0.2.3
    Compiling regex-syntax v0.8.12
-   Compiling flate2 v1.1.11
+   Compiling zlib-rs v0.6.9
    Compiling regex-automata v0.4.19
+   Compiling flate2 v1.1.11
    Compiling comfy-table v8.0.1
    Compiling object_store v0.14.2
    Compiling brotli v9.1.5
@@ -669,8 +669,8 @@
    Compiling arrow-csv v60.2.0
    Compiling arrow-json v60.2.0
    Compiling arrow-string v60.2.0
-   Compiling arrow-arith v60.2.0
    Compiling arrow-row v60.2.0
+   Compiling arrow-arith v60.2.0
    Compiling sqlparser_derive v0.6.0
    Compiling sqlparser v0.63.0
    Compiling arrow v60.2.0
@@ -683,50 +683,50 @@
    Compiling pin-project v1.2.0
    Compiling parking_lot v0.13.0
    Compiling ppv-lite86 v0.2.21
-   Compiling datafusion-doc v56.0.0
    Compiling getrandom v0.3.4
+   Compiling datafusion-doc v56.0.0
+   Compiling foldhash v0.1.5
    Compiling rustix v1.1.6
    Compiling crossbeam-utils v0.8.23
-   Compiling foldhash v0.1.5
    Compiling hashbrown v0.15.5
    Compiling rand_core v0.9.5
-   Compiling linux-raw-sys v0.12.1
    Compiling fixedbitset v0.5.9
-   Compiling petgraph v0.8.3
+   Compiling linux-raw-sys v0.12.1
    Compiling datafusion-common v56.0.0
    Compiling datafusion-expr-common v56.0.0
    Compiling datafusion-physical-expr-common v56.0.0
    Compiling datafusion-functions-aggregate-common v56.0.0
    Compiling datafusion-functions-window-common v56.0.0
+   Compiling datafusion-expr v56.0.0
+   Compiling petgraph v0.8.3
    Compiling rand_chacha v0.9.0
    Compiling tokio-util v0.7.20
-   Compiling datafusion-expr v56.0.0
    Compiling hashbrown v0.14.5
    Compiling fastrand v2.5.0
    Compiling tempfile v3.27.0
    Compiling dashmap v6.2.1
+   Compiling datafusion-physical-expr v56.0.0
    Compiling rand v0.9.5
    Compiling datafusion-macros v56.0.0
+   Compiling datafusion-execution v56.0.0
    Compiling hex v0.4.3
+   Compiling datafusion-functions v56.0.0
    Compiling datafusion-common-runtime v56.0.0
    Compiling glob v0.3.4
-   Compiling datafusion-physical-expr v56.0.0
-   Compiling datafusion-execution v56.0.0
-   Compiling datafusion-functions v56.0.0
-   Compiling heapless v0.8.0
    Compiling byteorder v1.5.1
+   Compiling datafusion-physical-plan v56.0.0
+   Compiling datafusion-physical-expr-adapter v56.0.0
+   Compiling heapless v0.8.0
    Compiling hash32 v0.3.1
    Compiling getrandom v0.2.17
    Compiling bigdecimal v0.4.11
    Compiling geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
-   Compiling datafusion-physical-plan v56.0.0
-   Compiling datafusion-physical-expr-adapter v56.0.0
    Compiling rand_core v0.6.4
    Compiling datafusion-functions-aggregate v56.0.0
    Compiling datafusion-session v56.0.0
    Compiling datafusion-datasource v56.0.0
-   Compiling datafusion-pruning v56.0.0
    Compiling datafusion-catalog v56.0.0
+   Compiling datafusion-pruning v56.0.0
    Compiling num-bigint v0.4.8
    Compiling i_float v1.15.0
    Compiling i_shape v1.14.0
@@ -741,26 +741,26 @@
    Compiling i_overlay v4.0.7
    Compiling geo-types v0.7.21
    Compiling datafusion-datasource-json v56.0.0
-   Compiling datafusion-sql v56.0.0
    Compiling datafusion-physical-optimizer v56.0.0
+   Compiling datafusion-sql v56.0.0
    Compiling rand v0.8.8
-   Compiling datafusion-catalog-listing v56.0.0
    Compiling datafusion-functions-table v56.0.0
+   Compiling datafusion-catalog-listing v56.0.0
    Compiling datafusion-datasource-parquet v56.0.0
-   Compiling datafusion-datasource-csv v56.0.0
    Compiling datafusion-datasource-arrow v56.0.0
+   Compiling datafusion-datasource-csv v56.0.0
    Compiling datafusion-optimizer v56.0.0
    Compiling geographiclib-rs v0.2.7
-   Compiling sif-itree v0.4.1
    Compiling robust v1.2.0
    Compiling float_next_after v1.0.0
+   Compiling sif-itree v0.4.1
    Compiling geo v0.32.0
    Compiling datafusion v56.0.0
    Compiling geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
    Compiling geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
    Compiling geon-engine v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-engine)
    Compiling geon-cli v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-cli)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 27s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 53s
      Running unittests src/main.rs (target/debug/build/geon-cli/597134e03c794157/out/geon-597134e03c794157)
 
 running 5 tests
@@ -775,13 +775,13 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running unittests src/lib.rs (target/debug/build/geon-core/723dec7f3612998e/out/geon_core-723dec7f3612998e)
 
 running 81 tests
-test bbox::tests::array_roundtrip ... ok
 test bbox::tests::contains_and_contains_point ... ok
+test bbox::tests::array_roundtrip ... ok
 test bbox::tests::distance_is_zero_when_overlapping ... ok
 test bbox::tests::empty_is_identity_for_union ... ok
 test bbox::tests::enlargement_matches_rstar_definition ... ok
-test bbox::tests::extend_point_ignores_nan ... ok
 test bbox::tests::expand_grows_symmetrically ... ok
+test bbox::tests::extend_point_ignores_nan ... ok
 test bbox::tests::intersection_of_disjoint_is_none ... ok
 test bbox::tests::intersects_is_inclusive_of_touching ... ok
 test bbox::tests::new_normalizes_corner_order ... ok
@@ -797,11 +797,11 @@ test geometry::tests::coord_count_is_recursive ... ok
 test geometry::tests::curve_types_report_not_implemented ... ok
 test geometry::tests::decoded_bbox_matches_probe ... ok
 test geometry::tests::envelope_merge_rules ... ok
-test geometry::tests::ewkb_carries_srid ... ok
 test geometry::tests::mixed_kinds_merge_to_collection ... ok
+test geometry::tests::ewkb_carries_srid ... ok
 test geometry::tests::truncated_wkb_is_rejected ... ok
-test geometry::tests::wkb_roundtrip_all_types ... ok
 test geometry::tests::wkb_roundtrip_point ... ok
+test geometry::tests::wkb_roundtrip_all_types ... ok
 test id::tests::display_uses_prefix ... ok
 test id::tests::ordering_is_by_value ... ok
 test strtree::invariants::children_is_a_permutation ... ok
@@ -857,29 +857,31 @@ test wkt::tests::trims_trailing_whitespace ... ok
 test wkt::tests::tuple_width_is_inferred_when_untagged ... ok
 test strtree::tests::depth_is_logarithmic ... ok
 
-test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
 
      Running unittests src/lib.rs (target/debug/build/geon-engine/c22db7e82de0ce7b/out/geon_engine-c22db7e82de0ce7b)
 
-running 31 tests
+running 33 tests
 test classify::tests::file_scans_route_analytical ... ok
 test classify::tests::aggregates_route_analytical ... ok
 test classify::tests::forced_modes_are_honoured_in_selection ... ok
 test classify::tests::mode_parsing_is_strict ... ok
-test classify::tests::reason_is_always_non_empty ... ok
 test classify::tests::point_lookup_routes_transactional ... ok
+test classify::tests::reason_is_always_non_empty ... ok
 test classify::tests::show_statement_parsing ... ok
 test classify::tests::set_statement_parsing ... ok
-test classify::tests::writes_route_transactional ... ok
 test classify::tests::statement_kinds ... ok
+test classify::tests::writes_route_transactional ... ok
 test engine::tests::bad_sql_gives_a_readable_error ... ok
 test engine::tests::all_spatial_functions_registered ... FAILED
+test engine::tests::classification_is_recorded ... ok
 test engine::tests::ddl_reports_not_implemented ... ok
 test engine::tests::empty_statement_is_a_no_op ... ok
+test engine::tests::registered_names_are_lowercase ... FAILED
 test engine::tests::invalid_execution_mode_is_rejected ... ok
 test engine::tests::set_and_show_execution_mode ... ok
 test engine::tests::spatial_function_is_registered ... FAILED
-test engine::tests::spatial_semantics_through_sql ... FAILED
+test engine::tests::spatial_names_are_case_insensitive ... FAILED
 test engine::tests::writes_report_not_implemented ... ok
 test format::tests::csv_rendering_has_header_and_escapes ... ok
 test format::tests::format_parsing ... ok
@@ -892,32 +894,46 @@ test tables::tests::finds_single_call ... ok
 test tables::tests::ignores_incomplete_calls ... ok
 test tables::tests::materialization_detection ... ok
 test tables::tests::phase1_note_is_honest ... ok
-test engine::tests::classification_is_recorded ... ok
+test engine::tests::spatial_semantics_through_sql ... FAILED
 
 failures:
 
 ---- engine::tests::all_spatial_functions_registered stdout ----
 
-thread 'engine::tests::all_spatial_functions_registered' (5686) panicked at crates/geon-engine/src/engine.rs:338:53:
-SELECT ST_SRID(ST_GeomFromText('POINT(1 2)', 4326)) failed: invalid argument: Error during planning: Invalid function 'st_srid'. Did you mean 'ST_SRID'?
+thread 'engine::tests::all_spatial_functions_registered' (5628) panicked at crates/geon-engine/src/engine.rs:366:53:
+SELECT ST_SRID(ST_GeomFromText('POINT(1 2)', 4326)) failed: invalid argument: Error during planning: ST_GeomFromText: argument 1 must be a constant integer, found Scalar(Utf8("4326"))
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- engine::tests::registered_names_are_lowercase stdout ----
+
+thread 'engine::tests::registered_names_are_lowercase' (5634) panicked at crates/geon-engine/src/engine.rs:343:9:
+assertion `left == right` failed
+  left: "St_Dwithin"
+ right: "ST_Dwithin"
 
 ---- engine::tests::spatial_function_is_registered stdout ----
 
-thread 'engine::tests::spatial_function_is_registered' (5693) panicked at crates/geon-engine/src/engine.rs:233:14:
-spatial query: InvalidArgument("Error during planning: Invalid function 'st_area'. Did you mean 'ST_Area'?")
+thread 'engine::tests::spatial_function_is_registered' (5636) panicked at crates/geon-engine/src/engine.rs:233:14:
+spatial query: InvalidArgument("Error during planning: ST_GeomFromText: argument 1 must be a constant integer, found Scalar(Utf8(\"4326\"))")
+
+---- engine::tests::spatial_names_are_case_insensitive stdout ----
+
+thread 'engine::tests::spatial_names_are_case_insensitive' (5637) panicked at crates/geon-engine/src/engine.rs:328:13:
+ST_Area should resolve to the same function
 
 ---- engine::tests::spatial_semantics_through_sql stdout ----
 
-thread 'engine::tests::spatial_semantics_through_sql' (5694) panicked at crates/geon-engine/src/engine.rs:352:14:
-called `Result::unwrap()` on an `Err` value: InvalidArgument("Error during planning: Invalid function 'st_contains'. Did you mean 'ST_Contains'?")
+thread 'engine::tests::spatial_semantics_through_sql' (5638) panicked at crates/geon-engine/src/engine.rs:380:14:
+called `Result::unwrap()` on an `Err` value: InvalidArgument("Error during planning: ST_GeomFromText: argument 1 must be a constant integer, found Scalar(Utf8(\"0\"))")
 
 
 failures:
     engine::tests::all_spatial_functions_registered
+    engine::tests::registered_names_are_lowercase
     engine::tests::spatial_function_is_registered
+    engine::tests::spatial_names_are_case_insensitive
     engine::tests::spatial_semantics_through_sql
 
-test result: FAILED. 28 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: FAILED. 28 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
 error: test failed, to rerun pass `-p geon-engine --lib`

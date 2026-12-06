@@ -1,0 +1,95 @@
+
+running 81 tests
+test bbox::tests::array_roundtrip ... ignored
+test bbox::tests::contains_and_contains_point ... ignored
+test bbox::tests::distance_is_zero_when_overlapping ... ignored
+test bbox::tests::empty_is_identity_for_union ... ignored
+test bbox::tests::enlargement_matches_rstar_definition ... ignored
+test bbox::tests::expand_grows_symmetrically ... ignored
+test bbox::tests::extend_point_ignores_nan ... ignored
+test bbox::tests::intersection_of_disjoint_is_none ... ignored
+test bbox::tests::intersects_is_inclusive_of_touching ... ignored
+test bbox::tests::new_normalizes_corner_order ... ignored
+test bbox::tests::new_rejects_non_finite ... ignored
+test bbox::tests::point_has_zero_area ... ignored
+test bbox::tests::union_grows ... ignored
+test bbox::tests::width_height_area ... ignored
+test error::tests::display_is_actionable ... ignored
+test error::tests::not_implemented_names_the_roadmap ... ignored
+test geometry::tests::bbox_of_empty_collection_is_empty ... ignored
+test geometry::tests::big_endian_wkb_decodes ... ignored
+test geometry::tests::coord_count_is_recursive ... ignored
+test geometry::tests::curve_types_report_not_implemented ... ignored
+test geometry::tests::decoded_bbox_matches_probe ... ignored
+test geometry::tests::envelope_merge_rules ... ignored
+test geometry::tests::ewkb_carries_srid ... ignored
+test geometry::tests::mixed_kinds_merge_to_collection ... ignored
+test geometry::tests::truncated_wkb_is_rejected ... ignored
+test geometry::tests::wkb_roundtrip_all_types ... ignored
+test geometry::tests::wkb_roundtrip_point ... ignored
+test id::tests::display_uses_prefix ... ignored
+test id::tests::ordering_is_by_value ... ignored
+test strtree::invariants::children_is_a_permutation ... ignored
+test strtree::invariants::internal_bboxes_match_their_children ... ignored
+test strtree::invariants::leaf_bboxes_match_their_entries ... ignored
+test strtree::tests::depth_is_logarithmic ... ignored
+test strtree::tests::empty_tree_is_valid ... ignored
+test strtree::tests::huge_coordinates_do_not_break_packing ... ignored
+test strtree::tests::nearest_k_larger_than_n_is_bounded ... ignored
+test strtree::tests::nearest_matches_brute_force_distances ... ignored
+test strtree::tests::nearest_returns_closest_point ... ignored
+test strtree::tests::nearest_with_nan_returns_empty ... ignored
+test strtree::tests::overlapping_boxes_all_returned ... ignored
+test strtree::tests::query_matches_brute_force_on_grid ... ignored
+test strtree::tests::query_matches_brute_force_on_random_data ... ignored
+test strtree::tests::single_entry ... ignored
+test strtree::tests::tree_bbox_contains_all_items ... ignored
+test strtree::tests::zero_size_boxes_are_indexed_and_found ... ignored
+test version::tests::maturity_never_claims_production ... ignored
+test version::tests::version_is_semverish ... ignored
+test wkb::tests::cost_units_grows_with_vertices ... ignored
+test wkb::tests::deep_nesting_is_bounded ... ignored
+test wkb::tests::empty_point_is_empty_bbox ... ignored
+test wkb::tests::probe_big_endian_point ... ignored
+test wkb::tests::probe_ewkb_with_srid_and_z ... ignored
+test wkb::tests::probe_iso_z_suffix ... ignored
+test wkb::tests::probe_linestring_bbox ... ignored
+test wkb::tests::probe_multipoint_nested ... ignored
+test wkb::tests::probe_point ... ignored
+test wkb::tests::probe_polygon_with_hole ... ignored
+test wkb::tests::rejects_bad_byte_order ... ignored
+test wkb::tests::rejects_bogus_counts ... ignored
+test wkb::tests::rejects_non_finite_coordinates ... ignored
+test wkb::tests::rejects_trailing_bytes ... ignored
+test wkb::tests::rejects_truncated_input ... ignored
+test wkb::tests::rejects_unknown_type_code ... ignored
+test wkb::tests::wkb_srid_helper ... ignored
+test wkt::tests::empty_geometries ... ignored
+test wkt::tests::empty_point_is_rejected_with_reason ... ignored
+test wkt::tests::errors_are_actionable ... ignored
+test wkt::tests::geometrycollection_nested ... ignored
+test wkt::tests::inconsistent_tuple_width_is_rejected ... ignored
+test wkt::tests::linestring ... ignored
+test wkt::tests::multilinestring_and_multipolygon ... ignored
+test wkt::tests::multipoint_both_syntaxes ... ignored
+test wkt::tests::point ... ignored
+test wkt::tests::point_case_and_spacing ... ignored
+test wkt::tests::point_with_z_is_projected_to_2d ... ignored
+test wkt::tests::polygon_with_hole ... ignored
+test wkt::tests::rejects_infinite_coordinates ... ignored
+test wkt::tests::scientific_notation_and_signs ... ignored
+test wkt::tests::srid_prefix_is_parsed ... ignored
+test wkt::tests::trims_trailing_whitespace ... ignored
+test wkt::tests::tuple_width_is_inferred_when_untagged ... ignored
+
+test result: ok. 0 passed; 0 failed; 81 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+geon-core spatial index benchmarks
+------------------------------------------------------------------------------
+n=    10000  build=    1.2ms (  8163399/s)  depth=4  query=    0.18µs  brute=      0.0  speedup=     91x  knn10=    2.72µs
+n=   100000  build=   10.7ms (  9370721/s)  depth=5  query=    0.19µs  brute=      0.0  speedup=    517x  knn10=    3.64µs
+n=  1000000  build=  248.1ms (  4030250/s)  depth=5  query=    0.98µs  brute=      0.0  speedup=   1126x  knn10=    4.16µs
+
+Target segment sizes:
+  n=    65536  build=   6.3ms  index_bytes=   2534056 (38.7 B/entry)
+  n=  1048576  build= 249.2ms  index_bytes=  40544936 (38.7 B/entry)

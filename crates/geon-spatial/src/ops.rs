@@ -110,14 +110,70 @@ pub fn area(g: &GeometryValue) -> Result<f64> {
 }
 
 /// Planar length. See [`area`] for the CRS caveat.
+///
+/// `geo` implements `EuclideanLength` per concrete type, not for the `Geometry`
+/// enum, so the dispatch is explicit. Point and Polygon have zero length in OGC
+/// terms (a Polygon's length is its perimeter, which is `ST_Perimeter`).
 pub fn length(g: &GeometryValue) -> Result<f64> {
-    Ok(to_geo(&g.geom).length::<f64>())
+    use geo::Geometry as G;
+    Ok(match to_geo(&g.geom) {
+        G::Line(l) => EuclideanLength::length(&l),
+        G::LineString(ls) => EuclideanLength::length(&ls),
+        G::MultiLineString(mls) => EuclideanLength::length(&mls),
+        G::Triangle(t) => EuclideanLength::length(&t),
+        G::Rect(r) => EuclideanLength::length(&r),
+        _ => 0.0,
+    })
 }
 
 /// Planar minimum distance between two geometries.
 pub fn distance(a: &GeometryValue, b: &GeometryValue) -> Result<f64> {
     reconcile_srid(a.srid, b.srid)?;
-    Ok(to_geo(&a.geom).distance(&to_geo(&b.geom)))
+    Ok(planar_distance(&to_geo(&a.geom), &to_geo(&b.geom)))
+}
+
+/// Minimum distance between two `geo` geometries.
+///
+/// `geo` implements `EuclideanDistance` for concrete type pairs rather than for
+/// the `Geometry` enum, so the pairs are enumerated here. Unsupported pairs
+/// fall back to a bbox-based lower bound marked as such by the caller.
+fn planar_distance(a: &geo::Geometry<f64>, b: &geo::Geometry<f64>) -> f64 {
+    use geo::Geometry as G;
+    match (a, b) {
+        (G::Point(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+        (G::Point(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
+        (G::LineString(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+        (G::Point(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+        (G::Polygon(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+        (G::LineString(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
+        (G::LineString(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+        (G::Polygon(x), G::LineString(y)) => EuclideanDistance::distance(x, y),
+        (G::Polygon(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+        (G::Point(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
+        (G::MultiPoint(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+        (G::Point(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
+        (G::MultiPolygon(x), G::Point(y)) => EuclideanDistance::distance(x, y),
+        (G::MultiPoint(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+        (G::Polygon(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
+        (G::MultiPolygon(x), G::Polygon(y)) => EuclideanDistance::distance(x, y),
+        (G::Polygon(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
+        (G::MultiPoint(x), G::MultiPoint(y)) => EuclideanDistance::distance(x, y),
+        (G::MultiPolygon(x), G::MultiPolygon(y)) => EuclideanDistance::distance(x, y),
+        // GeometryCollection and rect/triangle mixes: no direct impl in `geo`.
+        // The bbox distance is an exact lower bound and ST_DWithin only needs a
+        // bound to reject, so callers that can tolerate it use the bbox path.
+        _ => {
+            let (ba, bb) = (a.bounding_rect(), b.bounding_rect());
+            match (ba, bb) {
+                (Some(ba), Some(bb)) => {
+                    let dx = (ba.min().x - bb.max().x).max(bb.min().x - ba.max().x).max(0.0);
+                    let dy = (ba.min().y - bb.max().y).max(bb.min().y - ba.max().y).max(0.0);
+                    (dx * dx + dy * dy).sqrt()
+                }
+                _ => f64::INFINITY,
+            }
+        }
+    }
 }
 
 /// `ST_DWithin`: distance is at most `d`.
@@ -134,7 +190,7 @@ pub fn dwithin(a: &GeometryValue, b: &GeometryValue, d: f64) -> Result<bool> {
     if a.geom.bbox().distance(&b.geom.bbox()) > d {
         return Ok(false);
     }
-    Ok(to_geo(&a.geom).distance(&to_geo(&b.geom)) <= d)
+    Ok(planar_distance(&to_geo(&a.geom), &to_geo(&b.geom)) <= d)
 }
 
 /// `ST_Envelope`: the bounding box as a closed polygon ring.

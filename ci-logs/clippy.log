@@ -1,251 +1,251 @@
  Downloading crates ...
   Downloaded alloc-stdlib v0.3.0
-  Downloaded allocator-api2 v0.2.22
-  Downloaded alloc-no-stdlib v3.0.0
-  Downloaded datafusion-macros v56.0.0
-  Downloaded arrow-cmp v60.2.0
-  Downloaded csv-core v0.1.13
-  Downloaded cfg_aliases v0.2.2
-  Downloaded datafusion-functions-table v56.0.0
-  Downloaded const-random v0.1.20
-  Downloaded datafusion-doc v56.0.0
-  Downloaded futures-sink v0.3.34
-  Downloaded equivalent v1.0.3
-  Downloaded datafusion-datasource-csv v56.0.0
-  Downloaded cfg-if v1.0.5
   Downloaded approx v0.5.1
-  Downloaded const-random-macro v0.1.18
+  Downloaded datafusion-macros v56.0.0
+  Downloaded alloc-no-stdlib v3.0.0
+  Downloaded const-random v0.1.20
   Downloaded datafusion-common-runtime v56.0.0
-  Downloaded futures-macro v0.3.34
-  Downloaded futures-core v0.3.34
-  Downloaded getrandom v0.2.17
-  Downloaded thiserror-impl v2.0.21
-  Downloaded crunchy v0.2.4
-  Downloaded float_next_after v1.0.0
-  Downloaded futures-task v0.3.34
-  Downloaded errno v0.3.15
-  Downloaded either v1.19.0
-  Downloaded form_urlencoded v1.2.3
-  Downloaded ahash v0.8.16
+  Downloaded zmij v1.0.23
+  Downloaded url v2.5.9
+  Downloaded futures-sink v0.3.34
+  Downloaded half v2.7.1
+  Downloaded lexical-core v1.0.6
+  Downloaded parking_lot v0.12.5
   Downloaded stable_deref_trait v1.2.1
-  Downloaded futures-io v0.3.34
+  Downloaded synstructure v0.14.0
+  Downloaded tracing-attributes v0.1.31
+  Downloaded getrandom v0.2.17
+  Downloaded syn v3.0.10
   Downloaded tempfile v3.27.0
-  Downloaded arrow-row v60.2.0
-  Downloaded fastrand v2.5.0
   Downloaded tokio-macros v2.7.2
-  Downloaded async-trait v0.1.92
-  Downloaded dashmap v6.2.1
-  Downloaded datafusion-functions-window-common v56.0.0
-  Downloaded displaydoc v0.2.7
-  Downloaded foldhash v0.1.5
-  Downloaded futures-executor v0.3.34
-  Downloaded crossbeam-utils v0.8.23
-  Downloaded flatbuffers v25.12.19
-  Downloaded foldhash v0.2.0
-  Downloaded byteorder v1.5.1
-  Downloaded datafusion-datasource-arrow v56.0.0
-  Downloaded datafusion-datasource-json v56.0.0
-  Downloaded fixedbitset v0.5.9
-  Downloaded futures-channel v0.3.34
-  Downloaded pin-project-internal v1.2.0
-  Downloaded seq-macro v0.3.6
-  Downloaded thiserror v2.0.21
+  Downloaded tokio-stream v0.1.19
+  Downloaded equivalent v1.0.3
+  Downloaded syn v2.0.119
+  Downloaded arrow-row v60.2.0
+  Downloaded autocfg v1.5.1
+  Downloaded crunchy v0.2.4
+  Downloaded const-random-macro v0.1.18
+  Downloaded datafusion-doc v56.0.0
+  Downloaded errno v0.3.15
+  Downloaded futures-io v0.3.34
   Downloaded tiny-keccak v2.0.2
   Downloaded atoi v3.1.1
-  Downloaded find-msvc-tools v0.1.17
-  Downloaded geographiclib-rs v0.2.7
-  Downloaded rand_core v0.9.5
-  Downloaded utf_types v1.0.0
-  Downloaded arrow-csv v60.2.0
-  Downloaded arrow-ord v60.2.0
-  Downloaded autocfg v1.5.1
-  Downloaded bitflags v2.13.2
-  Downloaded comfy-table v8.0.1
-  Downloaded datafusion-catalog v56.0.0
-  Downloaded datafusion-catalog-listing v56.0.0
+  Downloaded cfg_aliases v0.2.2
+  Downloaded dashmap v6.2.1
+  Downloaded float_next_after v1.0.0
+  Downloaded form_urlencoded v1.2.3
+  Downloaded futures-core v0.3.34
+  Downloaded futures-macro v0.3.34
+  Downloaded futures-task v0.3.34
+  Downloaded rustc_version v0.4.1
+  Downloaded serde v1.0.229
+  Downloaded thiserror-impl v2.0.21
+  Downloaded tokio-util v0.7.20
+  Downloaded tracing-core v0.1.36
+  Downloaded byteorder v1.5.1
+  Downloaded cfg-if v1.0.5
+  Downloaded csv-core v0.1.13
+  Downloaded datafusion-functions-table v56.0.0
+  Downloaded datafusion-functions-window-common v56.0.0
+  Downloaded displaydoc v0.2.7
+  Downloaded either v1.19.0
+  Downloaded fastrand v2.5.0
+  Downloaded fixedbitset v0.5.9
+  Downloaded flatbuffers v25.12.19
+  Downloaded foldhash v0.1.5
+  Downloaded foldhash v0.2.0
+  Downloaded futures-executor v0.3.34
+  Downloaded phf_shared v0.12.1
+  Downloaded potential_utf v0.1.6
+  Downloaded tokio v1.54.1
+  Downloaded version_check v0.9.5
+  Downloaded datafusion-datasource-csv v56.0.0
+  Downloaded async-trait v0.1.92
+  Downloaded datafusion-datasource-arrow v56.0.0
   Downloaded datafusion-functions-window v56.0.0
   Downloaded datafusion-physical-expr-adapter v56.0.0
   Downloaded datafusion-session v56.0.0
+  Downloaded find-msvc-tools v0.1.17
+  Downloaded futures-channel v0.3.34
+  Downloaded geographiclib-rs v0.2.7
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded tinystr v0.8.5
+  Downloaded tracing v0.1.44
+  Downloaded unicode-ident v1.0.27
+  Downloaded unicode-segmentation v1.13.3
+  Downloaded utf8_iter v1.1.0
+  Downloaded utf_types v1.0.0
+  Downloaded uuid v1.29.3
+  Downloaded ahash v0.8.16
+  Downloaded allocator-api2 v0.2.22
+  Downloaded arrow-cmp v60.2.0
+  Downloaded arrow-csv v60.2.0
+  Downloaded arrow-ord v60.2.0
+  Downloaded arrow-string v60.2.0
+  Downloaded bitflags v2.13.2
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded datafusion-catalog v56.0.0
+  Downloaded datafusion-catalog-listing v56.0.0
+  Downloaded datafusion-datasource-json v56.0.0
+  Downloaded futures v0.3.34
   Downloaded geo-types v0.7.21
   Downloaded getrandom v0.3.4
-  Downloaded i_key_sort v0.6.0
-  Downloaded potential_utf v0.1.6
-  Downloaded ppv-lite86 v0.2.21
-  Downloaded shlex v2.0.1
+  Downloaded hashbrown v0.15.5
+  Downloaded hashbrown v0.17.2
+  Downloaded humantime v2.4.0
+  Downloaded i_shape v1.14.0
+  Downloaded idna_adapter v1.2.2
+  Downloaded lock_api v0.5.0
+  Downloaded num-bigint v0.4.8
+  Downloaded once_cell v1.21.4
+  Downloaded quote v1.0.47
+  Downloaded rand_core v0.9.5
+  Downloaded twox-hash v2.1.5
+  Downloaded zerovec-derive v0.11.7
+  Downloaded zlib-rs v0.6.9
+  Downloaded zstd v0.14.5
   Downloaded arrow-arith v60.2.0
   Downloaded arrow-data v60.2.0
-  Downloaded arrow-string v60.2.0
   Downloaded bytes v1.12.2
+  Downloaded datafusion-functions-aggregate-common v56.0.0
+  Downloaded datafusion-pruning v56.0.0
   Downloaded flate2 v1.1.11
-  Downloaded futures v0.3.34
-  Downloaded hex v0.4.3
-  Downloaded icu_locale_core v2.4.0
+  Downloaded getrandom v0.4.3
+  Downloaded glob v0.3.4
+  Downloaded hashbrown v0.14.5
+  Downloaded heapless v0.8.0
+  Downloaded i_key_sort v0.6.0
+  Downloaded itoa v1.0.19
+  Downloaded libm v0.2.16
+  Downloaded log v0.4.35
+  Downloaded parking_lot v0.13.0
   Downloaded rand_chacha v0.3.1
   Downloaded rand_core v0.6.4
-  Downloaded ryu v1.0.23
-  Downloaded utf8_iter v1.1.0
-  Downloaded version_check v0.9.5
-  Downloaded zerofrom v0.1.8
-  Downloaded arrow-ipc v60.2.0
-  Downloaded arrow-json v60.2.0
-  Downloaded arrow-schema v60.2.0
-  Downloaded cc v1.13.0
-  Downloaded datafusion-execution v56.0.0
-  Downloaded datafusion-functions-aggregate-common v56.0.0
-  Downloaded datafusion-physical-expr-common v56.0.0
-  Downloaded datafusion-pruning v56.0.0
-  Downloaded hash32 v0.3.1
-  Downloaded percent-encoding v2.3.2
-  Downloaded rand v0.9.5
-  Downloaded rand_chacha v0.9.0
-  Downloaded scopeguard v1.2.0
-  Downloaded sqlparser_derive v0.6.0
-  Downloaded yoke-derive v0.8.4
-  Downloaded aho-corasick v1.1.5
-  Downloaded arrow v60.2.0
-  Downloaded arrow-cast v60.2.0
-  Downloaded base64 v0.23.1
-  Downloaded bigdecimal v0.4.11
-  Downloaded datafusion-expr-common v56.0.0
-  Downloaded datafusion-physical-optimizer v56.0.0
-  Downloaded pin-project-lite v0.2.19
-  Downloaded quote v1.0.47
-  Downloaded semver v1.0.28
-  Downloaded serde v1.0.229
-  Downloaded snap v1.1.2
-  Downloaded arrow-buffer v60.2.0
-  Downloaded futures-util v0.3.34
-  Downloaded idna_adapter v1.2.2
-  Downloaded itoa v1.0.19
-  Downloaded rstar v0.12.2
-  Downloaded rustc_version v0.4.1
-  Downloaded serde_derive v1.0.229
-  Downloaded zerofrom-derive v0.1.8
-  Downloaded datafusion-datasource v56.0.0
-  Downloaded datafusion-functions-nested v56.0.0
-  Downloaded phf_shared v0.12.1
-  Downloaded rand v0.8.8
-  Downloaded same-file v1.0.6
-  Downloaded serde_json v1.0.154
-  Downloaded zerovec-derive v0.11.7
-  Downloaded arrow-select v60.2.0
-  Downloaded i_float v1.15.0
+  Downloaded shlex v2.0.1
   Downloaded sif-itree v0.4.1
-  Downloaded simdutf8 v0.1.5
-  Downloaded slab v0.4.12
-  Downloaded tinystr v0.8.5
-  Downloaded zerotrie v0.2.5
-  Downloaded glob v0.3.4
-  Downloaded lock_api v0.4.14
-  Downloaded siphasher v1.0.4
-  Downloaded smallvec v1.16.6
-  Downloaded walkdir v2.5.1
-  Downloaded writeable v0.6.4
-  Downloaded chrono v0.4.45
-  Downloaded datafusion-sql v56.0.0
+  Downloaded snap v1.1.2
+  Downloaded zerovec v0.11.9
+  Downloaded arrow-schema v60.2.0
+  Downloaded base64 v0.23.1
+  Downloaded comfy-table v8.0.1
+  Downloaded datafusion-execution v56.0.0
+  Downloaded datafusion-physical-expr-common v56.0.0
   Downloaded proc-macro2 v1.0.107
-  Downloaded regex v1.13.2
-  Downloaded arrow-array v60.2.0
-  Downloaded datafusion-datasource-parquet v56.0.0
-  Downloaded datafusion-functions-aggregate v56.0.0
-  Downloaded synstructure v0.14.0
-  Downloaded humantime v2.4.0
-  Downloaded brotli-decompressor v6.4.2
-  Downloaded num-integer v0.1.47
-  Downloaded i_tree v0.16.0
-  Downloaded lexical-core v1.0.6
-  Downloaded phf v0.12.1
-  Downloaded datafusion v56.0.0
-  Downloaded i_shape v1.14.0
-  Downloaded num-complex v0.4.6
-  Downloaded once_cell v1.21.4
-  Downloaded unicode-ident v1.0.27
-  Downloaded zmij v1.0.23
-  Downloaded datafusion-expr v56.0.0
-  Downloaded geo v0.32.0
-  Downloaded iana-time-zone v0.1.65
-  Downloaded parking_lot_core v0.9.12
-  Downloaded pkg-config v0.3.34
-  Downloaded tokio-stream v0.1.19
-  Downloaded yoke v0.8.4
-  Downloaded datafusion-common v56.0.0
-  Downloaded datafusion-functions v56.0.0
-  Downloaded datafusion-optimizer v56.0.0
-  Downloaded lock_api v0.5.0
-  Downloaded syn v3.0.10
-  Downloaded jobserver v0.1.35
-  Downloaded lexical-parse-integer v1.0.6
-  Downloaded litemap v0.8.3
-  Downloaded parking_lot_core v0.10.0
-  Downloaded tracing-attributes v0.1.31
-  Downloaded twox-hash v2.1.5
-  Downloaded getrandom v0.4.3
-  Downloaded lz4_flex v0.14.2
-  Downloaded zstd v0.14.5
-  Downloaded half v2.7.1
-  Downloaded log v0.4.35
-  Downloaded pin-project v1.2.0
-  Downloaded icu_provider v2.4.0
-  Downloaded parking_lot v0.13.0
-  Downloaded datafusion-physical-expr v56.0.0
-  Downloaded robust v1.2.0
-  Downloaded syn v2.0.119
-  Downloaded uuid v1.29.3
-  Downloaded regex-syntax v0.8.12
-  Downloaded sqlparser v0.63.0
-  Downloaded rustix v1.1.6
-  Downloaded lexical-write-integer v1.0.6
-  Downloaded num-traits v0.2.19
-  Downloaded parking_lot v0.12.5
-  Downloaded tracing-core v0.1.36
-  Downloaded zstd-safe v8.4.0
-  Downloaded heapless v0.8.0
-  Downloaded url v2.5.9
-  Downloaded icu_normalizer_data v2.4.0
-  Downloaded memchr v2.8.4
-  Downloaded lexical-write-float v1.0.6
-  Downloaded serde_core v1.0.229
-  Downloaded unicode-segmentation v1.13.3
+  Downloaded rand_chacha v0.9.0
+  Downloaded serde_derive v1.0.229
+  Downloaded sqlparser_derive v0.6.0
+  Downloaded thiserror v2.0.21
+  Downloaded zerocopy v0.8.66
+  Downloaded zerocopy-derive v0.8.66
+  Downloaded zerofrom v0.1.8
+  Downloaded arrow-json v60.2.0
+  Downloaded hex v0.4.3
   Downloaded icu_collections v2.4.0
   Downloaded indexmap v2.14.2
-  Downloaded num-bigint v0.5.1
-  Downloaded regex-automata v0.4.19
-  Downloaded num-bigint v0.4.8
-  Downloaded http v1.6.0
+  Downloaded lexical-write-float v1.0.6
+  Downloaded litemap v0.8.3
+  Downloaded phf v0.12.1
+  Downloaded rand v0.8.8
+  Downloaded rstar v0.12.2
+  Downloaded serde_core v1.0.229
+  Downloaded smallvec v1.16.6
+  Downloaded walkdir v2.5.1
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded zerotrie v0.2.5
+  Downloaded arrow v60.2.0
+  Downloaded arrow-cast v60.2.0
+  Downloaded arrow-ipc v60.2.0
+  Downloaded bigdecimal v0.4.11
+  Downloaded datafusion-physical-optimizer v56.0.0
+  Downloaded hash32 v0.3.1
+  Downloaded icu_properties_data v2.4.0
+  Downloaded jobserver v0.1.35
+  Downloaded lz4_flex v0.14.2
+  Downloaded nix v0.31.4
+  Downloaded percent-encoding v2.3.2
+  Downloaded rand v0.9.5
+  Downloaded ryu v1.0.23
+  Downloaded arrow-buffer v60.2.0
+  Downloaded i_float v1.15.0
+  Downloaded iana-time-zone v0.1.65
+  Downloaded lexical-write-integer v1.0.6
+  Downloaded parking_lot_core v0.10.0
+  Downloaded yoke v0.8.4
+  Downloaded yoke-derive v0.8.4
+  Downloaded aho-corasick v1.1.5
+  Downloaded datafusion-expr-common v56.0.0
+  Downloaded futures-util v0.3.34
+  Downloaded icu_locale_core v2.4.0
+  Downloaded icu_normalizer_data v2.4.0
+  Downloaded num-integer v0.1.47
+  Downloaded regex v1.13.2
+  Downloaded seq-macro v0.3.6
+  Downloaded arrow-select v60.2.0
+  Downloaded cc v1.13.0
+  Downloaded datafusion-datasource v56.0.0
+  Downloaded datafusion-functions-nested v56.0.0
+  Downloaded lexical-parse-integer v1.0.6
+  Downloaded lock_api v0.4.14
+  Downloaded scopeguard v1.2.0
+  Downloaded num-traits v0.2.19
+  Downloaded serde_json v1.0.154
+  Downloaded zstd-sys v2.2.0+zstd.1.6.0
+  Downloaded datafusion-functions-aggregate v56.0.0
   Downloaded lexical-util v1.0.7
-  Downloaded zerocopy-derive v0.8.66
-  Downloaded zerovec v0.11.9
-  Downloaded brotli v9.1.5
-  Downloaded hashbrown v0.14.5
-  Downloaded hashbrown v0.15.5
-  Downloaded zlib-rs v0.6.9
-  Downloaded chrono-tz v0.10.4
-  Downloaded hashbrown v0.17.2
+  Downloaded num-bigint v0.5.1
+  Downloaded parking_lot_core v0.9.12
+  Downloaded same-file v1.0.6
+  Downloaded chrono v0.4.45
+  Downloaded i_tree v0.16.0
+  Downloaded memchr v2.8.4
+  Downloaded num-complex v0.4.6
+  Downloaded pin-project v1.2.0
+  Downloaded pin-project-internal v1.2.0
+  Downloaded simdutf8 v0.1.5
+  Downloaded slab v0.4.12
+  Downloaded zstd-safe v8.4.0
+  Downloaded datafusion-datasource-parquet v56.0.0
+  Downloaded http v1.6.0
+  Downloaded icu_provider v2.4.0
+  Downloaded itertools v0.15.0
+  Downloaded pin-project-lite v0.2.19
+  Downloaded semver v1.0.28
+  Downloaded writeable v0.6.4
+  Downloaded datafusion-sql v56.0.0
+  Downloaded unicode-width v0.2.3
+  Downloaded arrow-array v60.2.0
+  Downloaded brotli-decompressor v6.4.2
+  Downloaded siphasher v1.0.4
+  Downloaded datafusion-expr v56.0.0
+  Downloaded geo v0.32.0
+  Downloaded datafusion v56.0.0
   Downloaded icu_properties v2.4.0
   Downloaded idna v1.1.0
-  Downloaded itertools v0.15.0
-  Downloaded libm v0.2.16
-  Downloaded tokio-util v0.7.20
-  Downloaded lexical-parse-float v1.0.6
-  Downloaded i_overlay v4.0.7
-  Downloaded unicode-width v0.2.3
-  Downloaded icu_properties_data v2.4.0
-  Downloaded csv v1.4.0
-  Downloaded zerocopy v0.8.66
-  Downloaded object_store v0.14.2
-  Downloaded nix v0.31.4
-  Downloaded tracing v0.1.44
+  Downloaded pkg-config v0.3.34
   Downloaded icu_normalizer v2.4.0
-  Downloaded zstd-sys v2.2.0+zstd.1.6.0
+  Downloaded datafusion-optimizer v56.0.0
+  Downloaded object_store v0.14.2
+  Downloaded regex-syntax v0.8.12
+  Downloaded datafusion-common v56.0.0
+  Downloaded datafusion-functions v56.0.0
+  Downloaded i_overlay v4.0.7
+  Downloaded lexical-parse-float v1.0.6
+  Downloaded datafusion-physical-expr v56.0.0
+  Downloaded robust v1.2.0
+  Downloaded sqlparser v0.63.0
+  Downloaded rustix v1.1.6
+  Downloaded regex-automata v0.4.19
+  Downloaded chrono-tz v0.10.4
+  Downloaded brotli v9.1.5
+  Downloaded csv v1.4.0
   Downloaded petgraph v0.8.3
-  Downloaded datafusion-physical-plan v56.0.0
   Downloaded libc v0.2.191
-  Downloaded tokio v1.54.1
+  Downloaded datafusion-physical-plan v56.0.0
   Downloaded parquet v60.2.0
   Downloaded linux-raw-sys v0.12.1
    Compiling proc-macro2 v1.0.107
-   Compiling unicode-ident v1.0.27
    Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
    Compiling libm v0.2.16
    Compiling libc v0.2.191
    Compiling syn v3.0.10
@@ -257,9 +257,9 @@
    Compiling zerocopy v0.8.66
     Checking bytes v1.12.2
    Compiling serde_core v1.0.229
+    Checking once_cell v1.21.4
     Checking stable_deref_trait v1.2.1
     Checking itoa v1.0.19
-    Checking once_cell v1.21.4
    Compiling zerocopy-derive v0.8.66
     Checking num-integer v0.1.47
    Compiling synstructure v0.14.0
@@ -267,16 +267,16 @@
    Compiling getrandom v0.4.3
    Compiling serde_json v1.0.154
    Compiling zerofrom-derive v0.1.8
-    Checking iana-time-zone v0.1.65
-   Compiling version_check v0.9.5
-    Checking allocator-api2 v0.2.22
     Checking equivalent v1.0.3
-    Checking siphasher v1.0.4
+   Compiling version_check v0.9.5
     Checking foldhash v0.2.0
+    Checking siphasher v1.0.4
+    Checking iana-time-zone v0.1.65
+    Checking allocator-api2 v0.2.22
     Checking hashbrown v0.17.2
+    Checking chrono v0.4.45
     Checking phf_shared v0.12.1
    Compiling ahash v0.8.16
-    Checking chrono v0.4.45
     Checking zerofrom v0.1.8
    Compiling yoke-derive v0.8.4
     Checking half v2.7.1
@@ -288,27 +288,27 @@
     Checking phf v0.12.1
     Checking smallvec v1.16.6
     Checking arrow-data v60.2.0
-    Checking num-complex v0.4.6
    Compiling zerovec-derive v0.11.7
+    Checking num-complex v0.4.6
     Checking zerovec v0.11.9
    Compiling displaydoc v0.2.7
    Compiling jobserver v0.1.35
-    Checking arrow-array v60.2.0
+   Compiling find-msvc-tools v0.1.17
    Compiling shlex v2.0.1
     Checking pin-project-lite v0.2.19
-   Compiling find-msvc-tools v0.1.17
    Compiling cc v1.13.0
+    Checking arrow-array v60.2.0
     Checking arrow-cmp v60.2.0
     Checking tinystr v0.8.5
-    Checking utf_types v1.0.0
-    Checking futures-sink v0.3.34
    Compiling pkg-config v0.3.34
     Checking litemap v0.8.3
     Checking futures-core v0.3.34
     Checking writeable v0.6.4
-   Compiling zstd-sys v2.2.0+zstd.1.6.0
+    Checking utf_types v1.0.0
+    Checking futures-sink v0.3.34
     Checking icu_locale_core v2.4.0
     Checking utf8_iter v1.1.0
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
     Checking arrow-select v60.2.0
     Checking zerotrie v0.2.5
     Checking potential_utf v0.1.6
@@ -317,71 +317,71 @@
    Compiling icu_properties_data v2.4.0
     Checking icu_collections v2.4.0
     Checking icu_provider v2.4.0
-    Checking scopeguard v1.2.0
     Checking lexical-util v1.0.7
+    Checking scopeguard v1.2.0
    Compiling semver v1.0.28
    Compiling rustc_version v0.4.1
     Checking futures-channel v0.3.34
-   Compiling tokio-macros v2.7.2
    Compiling futures-macro v0.3.34
+   Compiling tokio-macros v2.7.2
+    Checking futures-task v0.3.34
    Compiling thiserror v2.0.21
    Compiling parking_lot_core v0.9.12
     Checking slab v0.4.12
    Compiling zstd-safe v8.4.0
     Checking futures-io v0.3.34
-    Checking futures-task v0.3.34
     Checking futures-util v0.3.34
     Checking tokio v1.54.1
     Checking icu_properties v2.4.0
     Checking icu_normalizer v2.4.0
    Compiling flatbuffers v25.12.19
    Compiling thiserror-impl v2.0.21
-   Compiling cfg_aliases v0.2.2
     Checking base64 v0.23.1
+   Compiling cfg_aliases v0.2.2
    Compiling nix v0.31.4
     Checking idna_adapter v1.2.2
-    Checking lexical-write-integer v1.0.6
-    Checking lexical-parse-integer v1.0.6
     Checking lock_api v0.4.14
+    Checking lexical-parse-integer v1.0.6
+    Checking lexical-write-integer v1.0.6
     Checking twox-hash v2.1.5
     Checking alloc-no-stdlib v3.0.0
     Checking percent-encoding v2.3.2
+    Checking lexical-write-float v1.0.6
     Checking form_urlencoded v1.2.3
     Checking alloc-stdlib v0.3.0
     Checking lz4_flex v0.14.2
     Checking lexical-parse-float v1.0.6
-    Checking lexical-write-float v1.0.6
+    Checking zstd v0.14.5
     Checking idna v1.1.0
     Checking futures-executor v0.3.34
    Compiling tracing-attributes v0.1.31
     Checking tracing-core v0.1.36
     Checking aho-corasick v1.1.5
-    Checking same-file v1.0.6
-    Checking unicode-segmentation v1.13.3
-    Checking either v1.19.0
-   Compiling snap v1.1.2
     Checking ryu v1.0.23
     Checking unicode-width v0.2.3
+    Checking same-file v1.0.6
     Checking regex-syntax v0.8.12
+    Checking either v1.19.0
+   Compiling snap v1.1.2
+    Checking unicode-segmentation v1.13.3
     Checking simdutf8 v0.1.5
-    Checking regex-automata v0.4.19
     Checking comfy-table v8.0.1
     Checking itertools v0.15.0
+    Checking regex-automata v0.4.19
     Checking walkdir v2.5.1
     Checking tracing v0.1.44
+    Checking arrow-ipc v60.2.0
     Checking futures v0.3.34
     Checking url v2.5.9
     Checking lexical-core v1.0.6
     Checking brotli-decompressor v6.4.2
     Checking parking_lot v0.12.5
     Checking arrow-ord v60.2.0
-    Checking zstd v0.14.5
-    Checking arrow-ipc v60.2.0
     Checking http v1.6.0
-    Checking atoi v3.1.1
    Compiling async-trait v0.1.92
-    Checking humantime v2.4.0
+    Checking atoi v3.1.1
     Checking zlib-rs v0.6.9
+    Checking humantime v2.4.0
     Checking object_store v0.14.2
     Checking flate2 v1.1.11
     Checking arrow-cast v60.2.0
@@ -416,86 +416,345 @@
    Compiling crossbeam-utils v0.8.23
     Checking foldhash v0.1.5
     Checking hashbrown v0.15.5
-    Checking datafusion-common v56.0.0
     Checking rand_core v0.9.5
-    Checking fixedbitset v0.5.9
     Checking linux-raw-sys v0.12.1
+    Checking fixedbitset v0.5.9
     Checking petgraph v0.8.3
-    Checking datafusion-expr-common v56.0.0
+    Checking datafusion-common v56.0.0
     Checking rand_chacha v0.9.0
     Checking tokio-util v0.7.20
-    Checking datafusion-physical-expr-common v56.0.0
-    Checking fastrand v2.5.0
     Checking hashbrown v0.14.5
-    Checking datafusion-functions-aggregate-common v56.0.0
-    Checking datafusion-functions-window-common v56.0.0
-    Checking dashmap v6.2.1
+    Checking datafusion-expr-common v56.0.0
+    Checking fastrand v2.5.0
     Checking tempfile v3.27.0
-    Checking datafusion-expr v56.0.0
    Compiling datafusion-macros v56.0.0
+    Checking datafusion-physical-expr-common v56.0.0
+    Checking dashmap v6.2.1
     Checking rand v0.9.5
+    Checking datafusion-functions-window-common v56.0.0
+    Checking datafusion-functions-aggregate-common v56.0.0
     Checking hex v0.4.3
     Checking datafusion-common-runtime v56.0.0
     Checking glob v0.3.4
     Checking byteorder v1.5.1
+    Checking datafusion-expr v56.0.0
    Compiling heapless v0.8.0
-    Checking datafusion-physical-expr v56.0.0
-    Checking datafusion-execution v56.0.0
-    Checking datafusion-functions v56.0.0
     Checking hash32 v0.3.1
     Checking getrandom v0.2.17
    Compiling bigdecimal v0.4.11
     Checking rand_core v0.6.4
-    Checking datafusion-functions-aggregate v56.0.0
-    Checking datafusion-physical-plan v56.0.0
-    Checking datafusion-physical-expr-adapter v56.0.0
     Checking num-bigint v0.4.8
     Checking i_float v1.15.0
     Checking geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
-    Checking i_shape v1.14.0
+    Checking datafusion-physical-expr v56.0.0
+    Checking datafusion-execution v56.0.0
+    Checking datafusion-functions v56.0.0
+    Checking datafusion-functions-aggregate v56.0.0
+    Checking datafusion-physical-plan v56.0.0
+    Checking datafusion-physical-expr-adapter v56.0.0
     Checking datafusion-functions-nested v56.0.0
-    Checking datafusion-session v56.0.0
-    Checking rstar v0.12.2
-    Checking datafusion-datasource v56.0.0
-    Checking rand_chacha v0.3.1
     Checking datafusion-functions-window v56.0.0
+    Checking i_shape v1.14.0
+    Checking rstar v0.12.2
+    Checking rand_chacha v0.3.1
     Checking tokio-stream v0.1.19
     Checking approx v0.5.1
-    Checking i_tree v0.16.0
     Checking i_key_sort v0.6.0
-    Checking datafusion-catalog v56.0.0
-    Checking datafusion-pruning v56.0.0
-    Checking datafusion-physical-optimizer v56.0.0
-    Checking datafusion-catalog-listing v56.0.0
-    Checking datafusion-functions-table v56.0.0
-    Checking datafusion-datasource-parquet v56.0.0
+    Checking i_tree v0.16.0
     Checking i_overlay v4.0.7
-    Checking datafusion-datasource-arrow v56.0.0
-    Checking datafusion-datasource-csv v56.0.0
-    Checking datafusion-datasource-json v56.0.0
     Checking geo-types v0.7.21
     Checking rand v0.8.8
     Checking datafusion-sql v56.0.0
     Checking datafusion-optimizer v56.0.0
+    Checking datafusion-session v56.0.0
+    Checking datafusion-datasource v56.0.0
+    Checking datafusion-pruning v56.0.0
+    Checking datafusion-catalog v56.0.0
+    Checking datafusion-physical-optimizer v56.0.0
+    Checking datafusion-catalog-listing v56.0.0
+    Checking datafusion-functions-table v56.0.0
+    Checking datafusion-datasource-parquet v56.0.0
+    Checking datafusion-datasource-arrow v56.0.0
+    Checking datafusion-datasource-csv v56.0.0
+    Checking datafusion-datasource-json v56.0.0
     Checking geographiclib-rs v0.2.7
+    Checking sif-itree v0.4.1
     Checking robust v1.2.0
     Checking float_next_after v1.0.0
-    Checking sif-itree v0.4.1
     Checking datafusion v56.0.0
     Checking geo v0.32.0
     Checking geon-formats v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-formats)
-error: this match could be replaced by its body itself
+    Checking geon-spatial v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-spatial)
+error: use of deprecated trait `geo::EuclideanDistance`: Please use the `Euclidean.distance` method from the `Distance` trait instead
+  --> crates/geon-spatial/src/ops.rs:12:41
+   |
+12 | use geo::algorithm::euclidean_distance::EuclideanDistance;
+   |                                         ^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D deprecated` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(deprecated)]`
+
+error: use of deprecated trait `geo::EuclideanLength`: Please use the `Euclidean.length(&line)` via the `Length` trait instead.
+  --> crates/geon-spatial/src/ops.rs:13:39
+   |
+13 | use geo::algorithm::euclidean_length::EuclideanLength;
+   |                                       ^^^^^^^^^^^^^^^
+
+error[E0599]: no method named `length` found for struct `geo::Line<T>` in the current scope
+   --> crates/geon-spatial/src/ops.rs:120:25
+    |
+120 |         G::Line(l) => l.length(),
+    |                         ^^^^^^
+    |
+   ::: /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/geo-0.32.0/src/algorithm/line_measures/length.rs:52:8
+    |
+ 52 |     fn length(&self, metric_space: &impl Distance<F, Point<F>, Point<F>>) -> F;
+    |        ------ the method is available for `geo::Line` here
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: trait `LengthMeasurable` which provides `length` is implemented but not in scope; perhaps you want to import it
+    |
+ 12 + use geo::line_measures::LengthMeasurable;
+    |
+help: there is a method `rhumb_length` with a similar name
+    |
+120 |         G::Line(l) => l.rhumb_length(),
+    |                         ++++++
+
+error[E0599]: no method named `length` found for struct `geo::LineString<T>` in the current scope
+   --> crates/geon-spatial/src/ops.rs:121:33
+    |
+121 |         G::LineString(ls) => ls.length(),
+    |                                 ^^^^^^
+    |
+   ::: /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/geo-0.32.0/src/algorithm/line_measures/length.rs:52:8
+    |
+ 52 |     fn length(&self, metric_space: &impl Distance<F, Point<F>, Point<F>>) -> F;
+    |        ------ the method is available for `geo::LineString` here
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: trait `LengthMeasurable` which provides `length` is implemented but not in scope; perhaps you want to import it
+    |
+ 12 + use geo::line_measures::LengthMeasurable;
+    |
+help: there is a method `rhumb_length` with a similar name
+    |
+121 |         G::LineString(ls) => ls.rhumb_length(),
+    |                                 ++++++
+
+error[E0599]: no method named `length` found for struct `geo::MultiLineString<T>` in the current scope
+   --> crates/geon-spatial/src/ops.rs:122:40
+    |
+122 |         G::MultiLineString(mls) => mls.length(),
+    |                                        ^^^^^^
+    |
+   ::: /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/geo-0.32.0/src/algorithm/line_measures/length.rs:52:8
+    |
+ 52 |     fn length(&self, metric_space: &impl Distance<F, Point<F>, Point<F>>) -> F;
+    |        ------ the method is available for `geo::MultiLineString` here
+    |
+    = help: items from traits can only be used if the trait is in scope
+help: trait `LengthMeasurable` which provides `length` is implemented but not in scope; perhaps you want to import it
+    |
+ 12 + use geo::line_measures::LengthMeasurable;
+    |
+help: there is a method `rhumb_length` with a similar name
+    |
+122 |         G::MultiLineString(mls) => mls.rhumb_length(),
+    |                                        ++++++
+
+error[E0599]: no method named `length` found for struct `geo::Triangle<T>` in the current scope
+   --> crates/geon-spatial/src/ops.rs:123:29
+    |
+123 |         G::Triangle(t) => t.length(),
+    |                             ^^^^^^ method not found in `geo::Triangle`
+
+error[E0599]: no method named `length` found for struct `geo::Rect<T>` in the current scope
+   --> crates/geon-spatial/src/ops.rs:124:25
+    |
+124 |         G::Rect(r) => r.length(),
+    |                         ^^^^^^ method not found in `geo::Rect`
+
+error[E0599]: no method named `distance` found for reference `&geo::Point` in the current scope
+   --> crates/geon-spatial/src/ops.rs:143:41
+    |
+143 |         (G::Point(x), G::Point(y)) => x.distance(y),
+    |                                         ^^^^^^^^
+    |
+help: there is a method `rhumb_distance` with a similar name
+    |
+143 |         (G::Point(x), G::Point(y)) => x.rhumb_distance(y),
+    |                                         ++++++
+
+error[E0599]: no method named `distance` found for reference `&geo::Point` in the current scope
+   --> crates/geon-spatial/src/ops.rs:144:46
+    |
+144 |         (G::Point(x), G::LineString(y)) => x.distance(y),
+    |                                              ^^^^^^^^
+    |
+help: there is a method `rhumb_distance` with a similar name
+    |
+144 |         (G::Point(x), G::LineString(y)) => x.rhumb_distance(y),
+    |                                              ++++++
+
+error[E0599]: no method named `distance` found for reference `&geo::LineString` in the current scope
+   --> crates/geon-spatial/src/ops.rs:145:46
+    |
+145 |         (G::LineString(x), G::Point(y)) => x.distance(y),
+    |                                              ^^^^^^^^
+    |
+help: there is a method `distance_2` with a similar name
+    |
+145 |         (G::LineString(x), G::Point(y)) => x.distance_2(y),
+    |                                                      ++
+
+error[E0599]: no method named `distance` found for reference `&geo::Point` in the current scope
+   --> crates/geon-spatial/src/ops.rs:146:43
+    |
+146 |         (G::Point(x), G::Polygon(y)) => x.distance(y),
+    |                                           ^^^^^^^^
+    |
+help: there is a method `rhumb_distance` with a similar name
+    |
+146 |         (G::Point(x), G::Polygon(y)) => x.rhumb_distance(y),
+    |                                           ++++++
+
+error[E0308]: mismatched types
    --> crates/geon-formats/src/geojson.rs:193:58
     |
-193 |                       return Err(GeoNError::NotImplemented(match other {
+193 |                       return Err(GeoNError::NotImplemented(format!(
     |  __________________________________________________________^
-194 | |                         _ => "this GeoJSON property type",
-195 | |                     }))
-    | |_____________________^ help: consider using the match body instead: `"this GeoJSON property type"`
+194 | |                         "GeoJSON property type {other:?} in Arrow conversion"
+195 | |                     )))
+    | |_____________________^ expected `&str`, found `String`
+
+error[E0599]: no method named `distance` found for reference `&geo::Polygon` in the current scope
+   --> crates/geon-spatial/src/ops.rs:147:43
     |
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#match_single_binding
-    = note: `-D clippy::match-single-binding` implied by `-D warnings`
-    = help: to override `-D warnings` add `#[allow(clippy::match_single_binding)]`
+147 |         (G::Polygon(x), G::Point(y)) => x.distance(y),
+    |                                           ^^^^^^^^ method not found in `&geo::Polygon`
+
+error[E0599]: no method named `distance` found for reference `&geo::LineString` in the current scope
+   --> crates/geon-spatial/src/ops.rs:148:51
+    |
+148 |         (G::LineString(x), G::LineString(y)) => x.distance(y),
+    |                                                   ^^^^^^^^
+    |
+help: there is a method `distance_2` with a similar name
+    |
+148 |         (G::LineString(x), G::LineString(y)) => x.distance_2(y),
+    |                                                           ++
+
+error[E0599]: no method named `distance` found for reference `&geo::LineString` in the current scope
+   --> crates/geon-spatial/src/ops.rs:149:48
+    |
+149 |         (G::LineString(x), G::Polygon(y)) => x.distance(y),
+    |                                                ^^^^^^^^
+    |
+help: there is a method `distance_2` with a similar name
+    |
+149 |         (G::LineString(x), G::Polygon(y)) => x.distance_2(y),
+    |                                                        ++
+
+error[E0599]: no method named `distance` found for reference `&geo::Polygon` in the current scope
+   --> crates/geon-spatial/src/ops.rs:150:48
+    |
+150 |         (G::Polygon(x), G::LineString(y)) => x.distance(y),
+    |                                                ^^^^^^^^ method not found in `&geo::Polygon`
+
+error[E0599]: no method named `distance` found for reference `&geo::Polygon` in the current scope
+   --> crates/geon-spatial/src/ops.rs:151:45
+    |
+151 |         (G::Polygon(x), G::Polygon(y)) => x.distance(y),
+    |                                             ^^^^^^^^ method not found in `&geo::Polygon`
+
+error[E0599]: no method named `distance` found for reference `&geo::Point` in the current scope
+   --> crates/geon-spatial/src/ops.rs:152:46
+    |
+152 |         (G::Point(x), G::MultiPoint(y)) => x.distance(y),
+    |                                              ^^^^^^^^
+    |
+help: there is a method `rhumb_distance` with a similar name
+    |
+152 |         (G::Point(x), G::MultiPoint(y)) => x.rhumb_distance(y),
+    |                                              ++++++
+
+error[E0599]: no method named `distance` found for reference `&geo::MultiPoint` in the current scope
+   --> crates/geon-spatial/src/ops.rs:153:46
+    |
+153 |         (G::MultiPoint(x), G::Point(y)) => x.distance(y),
+    |                                              ^^^^^^^^ method not found in `&geo::MultiPoint`
+
+For more information about this error, try `rustc --explain E0308`.
+error[E0599]: no method named `distance` found for reference `&geo::Point` in the current scope
+   --> crates/geon-spatial/src/ops.rs:154:48
+    |
+154 |         (G::Point(x), G::MultiPolygon(y)) => x.distance(y),
+    |                                                ^^^^^^^^
+    |
+help: there is a method `rhumb_distance` with a similar name
+    |
+154 |         (G::Point(x), G::MultiPolygon(y)) => x.rhumb_distance(y),
+    |                                                ++++++
+
+error[E0599]: no method named `distance` found for reference `&geo::MultiPolygon` in the current scope
+   --> crates/geon-spatial/src/ops.rs:155:48
+    |
+155 |         (G::MultiPolygon(x), G::Point(y)) => x.distance(y),
+    |                                                ^^^^^^^^ method not found in `&geo::MultiPolygon`
+
+error[E0599]: no method named `distance` found for reference `&geo::MultiPoint` in the current scope
+   --> crates/geon-spatial/src/ops.rs:156:48
+    |
+156 |         (G::MultiPoint(x), G::Polygon(y)) => x.distance(y),
+    |                                                ^^^^^^^^ method not found in `&geo::MultiPoint`
 
 error: could not compile `geon-formats` (lib) due to 1 previous error
 warning: build failed, waiting for other jobs to finish...
+error[E0599]: no method named `distance` found for reference `&geo::Polygon` in the current scope
+   --> crates/geon-spatial/src/ops.rs:157:48
+    |
+157 |         (G::Polygon(x), G::MultiPoint(y)) => x.distance(y),
+    |                                                ^^^^^^^^ method not found in `&geo::Polygon`
+
+error[E0599]: no method named `distance` found for reference `&geo::MultiPolygon` in the current scope
+   --> crates/geon-spatial/src/ops.rs:158:50
+    |
+158 |         (G::MultiPolygon(x), G::Polygon(y)) => x.distance(y),
+    |                                                  ^^^^^^^^ method not found in `&geo::MultiPolygon`
+
+error[E0599]: no method named `distance` found for reference `&geo::Polygon` in the current scope
+   --> crates/geon-spatial/src/ops.rs:159:50
+    |
+159 |         (G::Polygon(x), G::MultiPolygon(y)) => x.distance(y),
+    |                                                  ^^^^^^^^ method not found in `&geo::Polygon`
+
+error[E0599]: no method named `distance` found for reference `&geo::MultiPoint` in the current scope
+   --> crates/geon-spatial/src/ops.rs:160:51
+    |
+160 |         (G::MultiPoint(x), G::MultiPoint(y)) => x.distance(y),
+    |                                                   ^^^^^^^^ method not found in `&geo::MultiPoint`
+
+error[E0599]: no method named `distance` found for reference `&geo::MultiPolygon` in the current scope
+   --> crates/geon-spatial/src/ops.rs:161:55
+    |
+161 |         (G::MultiPolygon(x), G::MultiPolygon(y)) => x.distance(y),
+    |                                                       ^^^^^^^^ method not found in `&geo::MultiPolygon`
+
+error: unused import: `geo::algorithm::euclidean_distance::EuclideanDistance`
+  --> crates/geon-spatial/src/ops.rs:12:5
+   |
+12 | use geo::algorithm::euclidean_distance::EuclideanDistance;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D unused-imports` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_imports)]`
+
+error: unused import: `geo::algorithm::euclidean_length::EuclideanLength`
+  --> crates/geon-spatial/src/ops.rs:13:5
+   |
+13 | use geo::algorithm::euclidean_length::EuclideanLength;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `geon-spatial` (lib) due to 28 previous errors

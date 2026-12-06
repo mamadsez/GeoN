@@ -1,5 +1,5 @@
    Compiling geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.18s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.04s
      Running unittests src/lib.rs (target/debug/build/geon-core/723dec7f3612998e/out/geon_core-723dec7f3612998e)
 
 running 81 tests
@@ -28,8 +28,8 @@ test geometry::tests::envelope_merge_rules ... ok
 test geometry::tests::ewkb_carries_srid ... ok
 test geometry::tests::mixed_kinds_merge_to_collection ... ok
 test geometry::tests::truncated_wkb_is_rejected ... ok
-test geometry::tests::wkb_roundtrip_all_types ... ok
 test geometry::tests::wkb_roundtrip_point ... ok
+test geometry::tests::wkb_roundtrip_all_types ... ok
 test id::tests::display_uses_prefix ... ok
 test id::tests::ordering_is_by_value ... ok
 test strtree::invariants::children_is_a_permutation ... ok
@@ -85,5 +85,5 @@ test wkt::tests::trims_trailing_whitespace ... ok
 test wkt::tests::tuple_width_is_inferred_when_untagged ... ok
 test strtree::tests::depth_is_logarithmic ... ok
 
-test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 81 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
 

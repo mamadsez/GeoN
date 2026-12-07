@@ -227,10 +227,15 @@ impl TransactionTable {
             Ok(s) => s,
             Err(_) => return 0,
         };
+        // The bootstrap xid is the identity of "wrote before any transaction
+        // existed" and must survive any horizon: forgetting it would make
+        // committed-at-bootstrap rows look invisible.
         let dead: Vec<Xid> = state
             .keys()
             .copied()
-            .filter(|x| *x < horizon && !matches!(state[x], TxnStatus::InProgress))
+            .filter(|x| {
+                !x.is_bootstrap() && *x < horizon && !matches!(state[x], TxnStatus::InProgress)
+            })
             .collect();
         for x in &dead {
             state.remove(x);

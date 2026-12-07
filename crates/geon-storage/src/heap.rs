@@ -162,7 +162,9 @@ impl Page {
             let rel = off - HEADER_SIZE;
             rebuilt.payload_mut()[rel..rel + bytes.len()].copy_from_slice(bytes);
         }
-        let reclaimed = self.free_ptr() - rebuilt.free_ptr();
+        // Compaction moves the free pointer *up*: the bytes that deleted
+        // records still occupied become available again.
+        let reclaimed = rebuilt.free_ptr().saturating_sub(self.free_ptr());
         *self = rebuilt;
         Ok(reclaimed)
     }

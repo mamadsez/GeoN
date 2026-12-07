@@ -116,7 +116,10 @@ impl LogRecord {
                 self.kind
             )));
         }
-        let body_len = 8 + 8 + 1 + 8 + self.payload.len();
+        // `len` counts everything after the len field, including the checksum
+        // itself. Omitting it here wrote four bytes more than the record
+        // declared, so every decode read a shifted window.
+        let body_len = 4 + 8 + 8 + 1 + 8 + self.payload.len();
         let mut buf = Vec::with_capacity(4 + 4 + body_len);
         buf.extend_from_slice(&(body_len as u32).to_le_bytes());
         buf.extend_from_slice(&0u32.to_le_bytes());
@@ -153,9 +156,9 @@ impl LogRecord {
         let kind = LogKind::from_code(bytes[24]).ok_or_else(|| {
             StorageError::Corrupt(format!("unknown wal record kind {}", bytes[24]))
         })?;
-        let page_raw = u64::from_le_bytes(bytes[25..33].try_into().unwrap());
-        let decoded_payload = if body_len > 29 {
-            bytes[33..total].to_vec()
+        let page_raw = u64::from_le_bytes(bytes[25..HEADER_LEN].try_into().unwrap());
+        let decoded_payload = if body_len > HEADER_LEN - 4 {
+            bytes[HEADER_LEN..total].to_vec()
         } else {
             Vec::new()
         };
@@ -316,15 +319,23 @@ impl Wal {
     }
 
     /// Reads every intact record from the start of the log.
+    /// Reads every intact record from the start of the log.
+    ///
+    /// Reads through the log's own handle rather than reopening the path: a
+    /// second handle has its own file position and, on the platforms this
+    /// targets, its own view of recently written bytes.
     pub fn read_all(&self) -> Result<Vec<LogRecord>> {
-        let st = self.state.lock().map_err(|_| StorageError::Closed)?;
-        let mut f = OpenOptions::new()
-            .read(true)
-            .open(&st.path)
-            .map_err(|e| StorageError::Io(format!("reopen wal: {e}")))?;
+        let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        st.file
+            .seek(SeekFrom::Start(0))
+            .map_err(|e| StorageError::Io(format!("seek wal: {e}")))?;
         let mut buf = Vec::new();
-        f.read_to_end(&mut buf)
+        st.file
+            .read_to_end(&mut buf)
             .map_err(|e| StorageError::Io(format!("read wal: {e}")))?;
+        st.file
+            .seek(SeekFrom::End(0))
+            .map_err(|e| StorageError::Io(format!("seek wal end: {e}")))?;
         Ok(decode_records(&buf).into_iter().map(|(r, _)| r).collect())
     }
 
@@ -350,7 +361,9 @@ pub fn decode_records(buf: &[u8]) -> Vec<(LogRecord, usize)> {
     while pos + 4 <= buf.len() {
         let body_len = u32::from_le_bytes(buf[pos..pos + 4].try_into().unwrap()) as usize;
         let total = 4 + body_len;
-        if pos + total > buf.len() {
+        // A truncated final record is the normal crash artifact: stop before it
+        // rather than treating it as corruption.
+        if body_len < HEADER_LEN - 4 || pos + total > buf.len() {
             break;
         }
         match LogRecord::decode(&buf[pos..pos + total]) {

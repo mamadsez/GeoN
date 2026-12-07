@@ -1,0 +1,76 @@
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+[1m[92m     Running[0m tests/crash_recovery.rs (target/debug/build/geon-storage/bb9e80d6fdaf141f/out/crash_recovery-bb9e80d6fdaf141f)
+
+running 1 test
+recovery: records=0 begun={} committed={} aborted={} losers={} redone=0 undone=0
+
+thread 'crash_during_load_leaves_either_all_or_nothing' (2390) panicked at crates/geon-storage/tests/crash_recovery.rs:404:5:
+assertion `left == right` failed: an uncommitted batch must not survive a crash
+  left: 200
+ right: 0
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/panicking.rs:676:5
+   1: core::panicking::panic_fmt
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:447:23
+   3: core::panicking::assert_failed::<usize, usize>
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:407:5
+   4: crash_recovery::crash_during_load_leaves_either_all_or_nothing
+             at ./tests/crash_recovery.rs:404:5
+   5: crash_recovery::crash_during_load_leaves_either_all_or_nothing::{closure#0}
+             at ./tests/crash_recovery.rs:380:52
+   6: <crash_recovery::crash_during_load_leaves_either_all_or_nothing::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test crash_during_load_leaves_either_all_or_nothing ... FAILED
+
+failures:
+
+failures:
+    crash_during_load_leaves_either_all_or_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.12s
+
+[1m[91merror[0m: test failed, to rerun pass `-p geon-storage --test crash_recovery`
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+[1m[92m     Running[0m tests/crash_recovery.rs (target/debug/build/geon-storage/bb9e80d6fdaf141f/out/crash_recovery-bb9e80d6fdaf141f)
+
+running 1 test
+recovery: records=3 begun={1} committed={1} aborted={} losers={} redone=1 undone=0
+
+thread 'uncommitted_transaction_is_fully_undone' (2397) panicked at crates/geon-storage/tests/crash_recovery.rs:161:5:
+assertion `left == right` failed
+  left: 0
+ right: 1
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/panicking.rs:676:5
+   1: core::panicking::panic_fmt
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:452:17
+   3: core::panicking::assert_failed::<usize, usize>
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:407:5
+   4: crash_recovery::uncommitted_transaction_is_fully_undone
+             at ./tests/crash_recovery.rs:161:5
+   5: crash_recovery::uncommitted_transaction_is_fully_undone::{closure#0}
+             at ./tests/crash_recovery.rs:136:45
+   6: <crash_recovery::uncommitted_transaction_is_fully_undone::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test uncommitted_transaction_is_fully_undone ... FAILED
+
+failures:
+
+failures:
+    uncommitted_transaction_is_fully_undone
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.02s
+
+[1m[91merror[0m: test failed, to rerun pass `-p geon-storage --test crash_recovery`

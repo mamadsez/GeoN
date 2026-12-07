@@ -265,9 +265,17 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
         after <= before,
         "recovery grew the table: {before} -> {after}"
     );
+    let log_bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+    let raw_records = wal.read_all().expect("read_all").len();
     assert_eq!(
         report.committed, durable,
-        "every committed transaction must be recognised as committed"
+        "every committed transaction must be recognised as committed \
+         (log {} bytes, {} records, next_lsn {:?}, durable {:?}, losers {})",
+        log_bytes,
+        raw_records,
+        wal.next_lsn(),
+        wal.durable_lsn(),
+        report.losers_rolled_back
     );
     assert_eq!(
         after, durable,

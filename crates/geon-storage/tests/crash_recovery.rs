@@ -268,7 +268,8 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
     let log_bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
     let raw_records = wal.read_all().expect("read_all").len();
     assert_eq!(
-        report.committed, durable,
+        report.committed,
+        durable,
         "every committed transaction must be recognised as committed \
          (log {} bytes, {} records, next_lsn {:?}, durable {:?}, losers {})",
         log_bytes,

@@ -153,7 +153,10 @@ fn uncommitted_transaction_is_fully_undone() {
         heap.insert(&mut open_txn, &mut mgr, &buffer, b"ghost")
             .expect("insert");
     }
-    buffer.flush_all().expect("flush");
+    // The log tail is not durable yet, so the pool must refuse to write these
+    // pages at all. A crash loses everything still in memory.
+    let withheld = buffer.flush_all().expect("flush");
+    assert_eq!(withheld, 0, "uncommitted pages must not reach the data file");
     drop(mgr);
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
@@ -390,7 +393,11 @@ fn crash_during_load_leaves_either_all_or_nothing() {
         heap.insert(&mut txn, &mut mgr, &buffer, b"batch")
             .expect("insert");
     }
-    buffer.flush_all().expect("flush");
+    assert_eq!(
+        buffer.flush_all().expect("flush"),
+        0,
+        "an open transaction's pages must stay in memory"
+    );
     let open_rows = count_live(&heap, &buffer).expect("count");
     assert_eq!(
         open_rows, 200,

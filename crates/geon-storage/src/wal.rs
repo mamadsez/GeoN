@@ -468,6 +468,12 @@ impl Wal {
 /// Shared handle so the WAL can be used from several threads without cloning the file.
 pub type SharedWal = Arc<Wal>;
 
+impl crate::buffer::DurabilityMark for Wal {
+    fn durable_lsn(&self) -> u64 {
+        Wal::durable_lsn(self).0
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -120,6 +120,14 @@ impl Shard {
     }
 }
 
+/// Guards the write-ahead rule: returns the highest lsn that may be persisted.
+///
+/// The pool asks this before every write. A page whose stamped lsn is above the
+/// answer stays in memory, which is what keeps the log ahead of the data file.
+pub trait DurabilityMark: Send + Sync {
+    fn durable_lsn(&self) -> u64;
+}
+
 /// Pool of frames covering a [`Pager`].
 pub struct BufferPool {
     pager: Arc<dyn Pager>,
@@ -131,6 +139,7 @@ pub struct BufferPool {
     evictions: AtomicU64,
     writes: AtomicU64,
     flushes: AtomicU64,
+    mark: std::sync::RwLock<Option<Arc<dyn DurabilityMark>>>,
 }
 
 /// A pinned page. Holds the shard lock, so reads and writes through it are
@@ -192,6 +201,26 @@ impl BufferPool {
             evictions: AtomicU64::new(0),
             writes: AtomicU64::new(0),
             flushes: AtomicU64::new(0),
+            mark: std::sync::RwLock::new(None),
+        }
+    }
+
+    /// Installs the durability source. Until one is set the pool writes freely,
+    /// which is what tests and read-only pools want.
+    pub fn set_durability_mark(&self, mark: Arc<dyn DurabilityMark>) {
+        if let Ok(mut slot) = self.mark.write() {
+            *slot = Some(mark);
+        }
+    }
+
+    fn may_write(&self, page: &Page) -> bool {
+        let guard = match self.mark.read() {
+            Ok(g) => g,
+            Err(_) => return true,
+        };
+        match guard.as_ref() {
+            Some(mark) => page.lsn() == 0 || page.lsn() <= mark.durable_lsn(),
+            None => true,
         }
     }
 
@@ -237,8 +266,17 @@ impl BufferPool {
                     StorageError::Conflict(format!("every frame in shard {shard_idx} is pinned"))
                 })?;
                 // A dirty victim is written back before its frame is reused;
-                // dropping it silently would lose a committed change.
+                // dropping it silently would lose a committed change — unless its
+                // log record is not durable, in which case it may not be written
+                // at all and the pool must fail loudly instead of evicting.
+                let write_blocked =
+                    shard.frames[victim].dirty && !self.may_write(&shard.frames[victim].page);
                 let page = shard.frames[victim].page.clone();
+                if write_blocked {
+                    return Err(StorageError::Conflict(format!(
+                        "shard {shard_idx} has only dirty frames whose log records are not durable"
+                    )));
+                }
                 if let Some((old_id, dirty)) = shard.detach(victim) {
                     if dirty {
                         self.pager.write_page(old_id.0, &page.to_disk())?;
@@ -280,14 +318,21 @@ impl BufferPool {
         for shard in &self.shards {
             let mut shard = shard.lock().map_err(|_| StorageError::Closed)?;
             for frame in &mut shard.frames {
-                if frame.dirty {
-                    if let Some(id) = frame.id {
-                        self.pager.write_page(id.0, &frame.page.to_disk())?;
-                        self.writes.fetch_add(1, Ordering::Relaxed);
-                        flushed += 1;
-                    }
-                    frame.dirty = false;
+                if !frame.dirty {
+                    continue;
                 }
+                // Write-ahead: a page whose change is not yet in stable log must
+                // stay dirty in memory. Writing it now would leave a change on
+                // disk with nothing to undo it after a crash.
+                if !self.may_write(&frame.page) {
+                    continue;
+                }
+                if let Some(id) = frame.id {
+                    self.pager.write_page(id.0, &frame.page.to_disk())?;
+                    self.writes.fetch_add(1, Ordering::Relaxed);
+                    flushed += 1;
+                }
+                frame.dirty = false;
             }
         }
         self.pager.sync()?;

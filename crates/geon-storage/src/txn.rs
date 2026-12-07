@@ -68,6 +68,10 @@ pub struct TransactionManager {
 
 impl TransactionManager {
     pub fn new(wal: Arc<Wal>, buffer: Arc<BufferPool>) -> Self {
+        // Making the log the pool's durability source is what enforces the
+        // write-ahead rule: a page may not reach the data file until the log
+        // record describing its change is on stable storage.
+        buffer.set_durability_mark(wal.clone());
         Self {
             wal,
             table: TransactionTable::new(),
@@ -120,6 +124,11 @@ impl TransactionManager {
     ///
     /// Logging happens here rather than at commit time so that a crash half way
     /// through a transaction leaves a complete undo trail.
+    /// Logs a page image and returns the lsn it was assigned.
+    ///
+    /// The returned lsn is also stamped into the page header so that the buffer
+    /// pool can refuse to write the page before that lsn is durable. Replay does
+    /// not depend on the stamp; it exists to enforce write-ahead ordering.
     pub fn log_page_image(
         &mut self,
         txn: &mut Transaction,
@@ -132,17 +141,27 @@ impl TransactionManager {
                 "read-only transaction cannot write".into(),
             ));
         }
-        let mut payload = Vec::with_capacity(before.as_bytes().len() + after.as_bytes().len());
+        let lsn = self.wal.next_lsn();
+        let mut stamped = after.clone();
+        stamped.set_lsn(lsn.0);
+
         let b = before.to_disk();
-        let a = after.to_disk();
+        let a = stamped.to_disk();
+        let mut payload = Vec::with_capacity(crate::page::PAGE_SIZE * 2);
         payload.extend_from_slice(&b);
         payload.extend_from_slice(&a);
+
         let lsn = self.wal.append(LogRecord::new(
             txn.xid.0,
             LogKind::PageImage,
             Some(page.0),
             payload,
         ))?;
+
+        if let mut guard = self.buffer.pin(page)? {
+            guard.page_mut().set_lsn(lsn.0);
+        }
+
         txn.changes.push(PageChange {
             page,
             before: b.to_vec(),

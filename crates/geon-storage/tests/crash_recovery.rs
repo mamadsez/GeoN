@@ -156,7 +156,10 @@ fn uncommitted_transaction_is_fully_undone() {
     // The log tail is not durable yet, so the pool must refuse to write these
     // pages at all. A crash loses everything still in memory.
     let withheld = buffer.flush_all().expect("flush");
-    assert_eq!(withheld, 0, "uncommitted pages must not reach the data file");
+    assert_eq!(
+        withheld, 0,
+        "uncommitted pages must not reach the data file"
+    );
     drop(mgr);
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));

@@ -1,486 +1,127 @@
-[1m[33mwarning[0m[1m: unused workspace dependency `geon-storage`[0m
-  [1m[94m--> [0mCargo.toml:28:1
-   [1m[94m|[0m
-[1m[94m28[0m [1m[94m|[0m geon-storage = { path = "crates/geon-storage", version = "0.1.0-dev" }
-   [1m[94m|[0m [1m[33m^^^^^^^^^^^^[0m
-   [1m[94m|[0m
-   [1m[94m= [0m[1mnote[0m: `cargo::unused_workspace_dependencies` is set to `warn` by default
-[1m[96mhelp[0m: consider removing the workspace dependency `geon-storage`
-[1m[33mwarning[0m: workspace (manifest) generated 1 warning
 [1m[92m    Updating[0m crates.io index
 [1m[92m   Compiling[0m geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
 [1m[92m   Compiling[0m geon-storage v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-storage)
-[1m[91merror[E0425][0m[1m: cannot find value `PAGE_SIZE` in this scope[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:35:26
+[1m[33mwarning[0m[1m: field `start_lsn` is never read[0m
+  [1m[94m--> [0mcrates/geon-storage/src/txn.rs:32:5
    [1m[94m|[0m
-[1m[94m35[0m [1m[94m|[0m         let mut lowest = PAGE_SIZE;
-   [1m[94m|[0m                          [1m[91m^^^^^^^^^[0m [1m[91mnot found in this scope[0m
-   [1m[94m|[0m
-[1m[96mhelp[0m: consider importing this constant through its public re-export
-   [1m[94m|[0m
-[1m[94m12[0m [92m+ use crate::PAGE_SIZE;[0m
-   [1m[94m|[0m
-
-[1m[91merror[E0425][0m[1m: cannot find value `PAGE_SIZE` in this scope[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:42:20
-   [1m[94m|[0m
-[1m[94m42[0m [1m[94m|[0m         lowest.min(PAGE_SIZE).max(HEADER_SIZE + dir_end)
-   [1m[94m|[0m                    [1m[91m^^^^^^^^^[0m [1m[91mnot found in this scope[0m
-   [1m[94m|[0m
-[1m[96mhelp[0m: consider importing this constant through its public re-export
-   [1m[94m|[0m
-[1m[94m12[0m [92m+ use crate::PAGE_SIZE;[0m
-   [1m[94m|[0m
-
-[1m[91merror[E0425][0m[1m: cannot find value `PAGE_SIZE` in this scope[0m
-   [1m[94m--> [0mcrates/geon-storage/src/heap.rs:144:24
-    [1m[94m|[0m
-[1m[94m144[0m [1m[94m|[0m         let mut high = PAGE_SIZE;
-    [1m[94m|[0m                        [1m[91m^^^^^^^^^[0m [1m[91mnot found in this scope[0m
-    [1m[94m|[0m
-[1m[96mhelp[0m: consider importing this constant through its public re-export
-    [1m[94m|[0m
-[1m[94m 12[0m [92m+ use crate::PAGE_SIZE;[0m
-    [1m[94m|[0m
-
-[1m[33mwarning[0m[1m: unused import: `std::collections::VecDeque`[0m
-  [1m[94m--> [0mcrates/geon-storage/src/wal.rs:14:5
-   [1m[94m|[0m
-[1m[94m14[0m [1m[94m|[0m use std::collections::VecDeque;
-   [1m[94m|[0m     [1m[33m^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
-   [1m[94m|[0m
-   [1m[94m= [0m[1mnote[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
-
-[1m[91merror[0m[1m: in expressions, `_` can only be used on the left-hand side of an assignment[0m
-   [1m[94m--> [0mcrates/geon-storage/src/txn.rs:172:45
-    [1m[94m|[0m
-[1m[94m172[0m [1m[94m|[0m         if txn.state == TxnState::Committed(_) {
-    [1m[94m|[0m                                             [1m[91m^[0m [1m[91m`_` not allowed here[0m
-
-[1m[91merror[E0277][0m[1m: the trait bound `SlotId: Ord` is not satisfied[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heapfile.rs:21:5
-   [1m[94m|[0m
-[1m[94m18[0m [1m[94m|[0m #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-   [1m[94m|[0m                                                         [1m[94m---[0m [1m[94min this derive macro expansion[0m
+[1m[94m26[0m [1m[94m|[0m pub struct Transaction {
+   [1m[94m|[0m            [1m[94m-----------[0m [1m[94mfield in this struct[0m
 [1m[94m...[0m
-[1m[94m21[0m [1m[94m|[0m     pub slot: SlotId,
-   [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^[0m [1m[91mthe trait `Ord` is not implemented for `SlotId`[0m
+[1m[94m32[0m [1m[94m|[0m     start_lsn: Lsn,
+   [1m[94m|[0m     [1m[33m^^^^^^^^^[0m
    [1m[94m|[0m
-[1m[96mhelp[0m: consider annotating `SlotId` with `#[derive(Ord)]`
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:19:1
+   [1m[94m= [0m[1mnote[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m: `geon-storage` (lib) generated 1 warning
+[1m[91merror[E0425][0m[1m: cannot find type `Result` in the crate root[0m
+  [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:49:36
    [1m[94m|[0m
-[1m[94m19[0m [92m+ #[derive(Ord)][0m
-[1m[94m20[0m [1m[94m|[0m pub struct SlotId(pub u16);
+[1m[94m49[0m [1m[94m|[0m     fn page_count(&self) -> crate::Result<u64> {
+   [1m[94m|[0m                                    [1m[91m^^^^^^[0m [1m[91mnot found in the crate root[0m
+   [1m[94m|[0m
+[1m[96mhelp[0m: consider importing one of these items
+   [1m[94m|[0m
+[1m[94m 9[0m [92m+ use std::fmt::Result;[0m
+   [1m[94m|[0m
+[1m[94m 9[0m [92m+ use std::io::Result;[0m
+   [1m[94m|[0m
+[1m[94m 9[0m [92m+ use std::result::Result;[0m
+   [1m[94m|[0m
+[1m[94m 9[0m [92m+ use std::thread::Result;[0m
+   [1m[94m|[0m
+   [1m[94m= [0mand 2 other candidates
+[1m[96mhelp[0m: if you import `Result`, refer to it directly
+   [1m[94m|[0m
+[1m[94m49[0m [91m- [0m    fn page_count(&self) -> [91mcrate::[0mResult<u64> {
+[1m[94m49[0m [92m+ [0m    fn page_count(&self) -> Result<u64> {
    [1m[94m|[0m
 
-[1m[91merror[E0277][0m[1m: the trait bound `SlotId: Hash` is not satisfied[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heapfile.rs:21:5
+[1m[91merror[E0425][0m[1m: cannot find type `Result` in the crate root[0m
+  [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:52:60
    [1m[94m|[0m
-[1m[94m18[0m [1m[94m|[0m #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-   [1m[94m|[0m                                                              [1m[94m----[0m [1m[94min this derive macro expansion[0m
-[1m[94m...[0m
-[1m[94m21[0m [1m[94m|[0m     pub slot: SlotId,
-   [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^[0m [1m[91mthe trait `Hash` is not implemented for `SlotId`[0m
+[1m[94m52[0m [1m[94m|[0m     fn append_page(&self, buf: &[u8; PAGE_SIZE]) -> crate::Result<u64> {
+   [1m[94m|[0m                                                            [1m[91m^^^^^^[0m [1m[91mnot found in the crate root[0m
    [1m[94m|[0m
-[1m[96mhelp[0m: consider annotating `SlotId` with `#[derive(Hash)]`
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:19:1
+[1m[96mhelp[0m: consider importing one of these items
    [1m[94m|[0m
-[1m[94m19[0m [92m+ #[derive(Hash)][0m
-[1m[94m20[0m [1m[94m|[0m pub struct SlotId(pub u16);
+[1m[94m 9[0m [92m+ use std::fmt::Result;[0m
    [1m[94m|[0m
-
-[1m[91merror[E0277][0m[1m: `(dyn pager::Pager + 'static)` cannot be shared between threads safely[0m
-   [1m[94m--> [0mcrates/geon-storage/src/buffer.rs:440:45
-    [1m[94m|[0m
-[1m[94m440[0m [1m[94m|[0m               handles.push(std::thread::spawn(move || {
-    [1m[94m|[0m [1m[91m __________________________[0m[1m[94m------------------[0m[1m[91m_^[0m
-    [1m[94m|[0m [1m[91m|[0m                          [1m[94m|[0m
-    [1m[94m|[0m [1m[91m|[0m                          [1m[94mrequired by a bound introduced by this call[0m
-[1m[94m441[0m [1m[94m|[0m [1m[91m|[0m                 for i in 0..200u64 {
-[1m[94m442[0m [1m[94m|[0m [1m[91m|[0m                     let id = PageId((t * 7 + i) % 32);
-[1m[94m443[0m [1m[94m|[0m [1m[91m|[0m                     let mut g = match pool.pin(id) {
-[1m[94m...[0m   [1m[91m|[0m
-[1m[94m452[0m [1m[94m|[0m [1m[91m|[0m             }));
-    [1m[94m|[0m [1m[91m|_____________^[0m [1m[91m`(dyn pager::Pager + 'static)` cannot be shared between threads safely[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mhelp[0m: the trait `Sync` is not implemented for `(dyn pager::Pager + 'static)`
-    [1m[94m= [0m[1mnote[0m: required for `std::sync::Arc<(dyn pager::Pager + 'static)>` to implement `Sync`
-[1m[92mnote[0m: required because it appears within the type `buffer::BufferPool`
-   [1m[94m--> [0mcrates/geon-storage/src/buffer.rs:75:5
-    [1m[94m|[0m
-[1m[94m 74[0m [1m[94m|[0m pub struct BufferPool {
-[1m[94m 75[0m [1m[94m|[0m     pager: Arc<dyn Pager>,
-    [1m[94m|[0m     [1m[92m^^^^^^^^^^^^^^^^^^^^^[0m [1m[92mrequired by this field[0m
-    [1m[94m= [0m[1mnote[0m: required for `std::sync::Arc<buffer::BufferPool>` to implement `Send`
-[1m[92mnote[0m: required because `pool` is used within this closure
-   [1m[94m--> [0mcrates/geon-storage/src/buffer.rs:443:39
-    [1m[94m|[0m
-[1m[94m443[0m [1m[94m|[0m                     let mut g = match pool.pin(id) {
-    [1m[94m|[0m                                       [1m[92m^^^^[0m
-[1m[92mnote[0m: required by a bound in `spawn`
-   [1m[94m--> [0m/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/functions.rs:125:0
-
-[1m[91merror[E0277][0m[1m: the trait bound `heap::SlotId: Ord` is not satisfied[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heapfile.rs:21:5
+[1m[94m 9[0m [92m+ use std::io::Result;[0m
    [1m[94m|[0m
-[1m[94m18[0m [1m[94m|[0m #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-   [1m[94m|[0m                                                         [1m[94m---[0m [1m[94min this derive macro expansion[0m
-[1m[94m...[0m
-[1m[94m21[0m [1m[94m|[0m     pub slot: SlotId,
-   [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^[0m [1m[91mthe trait `Ord` is not implemented for `heap::SlotId`[0m
+[1m[94m 9[0m [92m+ use std::result::Result;[0m
    [1m[94m|[0m
-[1m[96mhelp[0m: consider annotating `heap::SlotId` with `#[derive(Ord)]`
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:19:1
+[1m[94m 9[0m [92m+ use std::thread::Result;[0m
    [1m[94m|[0m
-[1m[94m19[0m [92m+ #[derive(Ord)][0m
-[1m[94m20[0m [1m[94m|[0m pub struct SlotId(pub u16);
+   [1m[94m= [0mand 2 other candidates
+[1m[96mhelp[0m: if you import `Result`, refer to it directly
+   [1m[94m|[0m
+[1m[94m52[0m [91m- [0m    fn append_page(&self, buf: &[u8; PAGE_SIZE]) -> [91mcrate::[0mResult<u64> {
+[1m[94m52[0m [92m+ [0m    fn append_page(&self, buf: &[u8; PAGE_SIZE]) -> Result<u64> {
    [1m[94m|[0m
 
-[1m[91merror[E0277][0m[1m: the trait bound `heap::SlotId: Hash` is not satisfied[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heapfile.rs:21:5
-   [1m[94m|[0m
-[1m[94m18[0m [1m[94m|[0m #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-   [1m[94m|[0m                                                              [1m[94m----[0m [1m[94min this derive macro expansion[0m
-[1m[94m...[0m
-[1m[94m21[0m [1m[94m|[0m     pub slot: SlotId,
-   [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^[0m [1m[91mthe trait `Hash` is not implemented for `heap::SlotId`[0m
-   [1m[94m|[0m
-[1m[96mhelp[0m: consider annotating `heap::SlotId` with `#[derive(Hash)]`
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:19:1
-   [1m[94m|[0m
-[1m[94m19[0m [92m+ #[derive(Hash)][0m
-[1m[94m20[0m [1m[94m|[0m pub struct SlotId(pub u16);
-   [1m[94m|[0m
-
-[1m[91merror[E0308][0m[1m: mismatched types[0m
-   [1m[94m--> [0mcrates/geon-storage/src/rtree.rs:211:40
-    [1m[94m|[0m
-[1m[94m209[0m [1m[94m|[0m     fn quadratic_split<T: Clone>(&self, items: &[(BBox, T)]) -> (Vec<(BBox, T)>, Vec<(BBox, T)>) {
-    [1m[94m|[0m                        [1m[94m-[0m [1m[94mfound this type parameter[0m
-[1m[94m210[0m [1m[94m|[0m         let mut remaining: Vec<(usize, (BBox, T))> = items.iter().cloned().enumerate().collect();
-[1m[94m211[0m [1m[94m|[0m         let (si, sj) = self.pick_seeds(items);
-    [1m[94m|[0m                             [1m[94m----------[0m [1m[91m^^^^^[0m [1m[91mexpected `&[(BBox, u64)]`, found `&[(BBox, T)]`[0m
-    [1m[94m|[0m                             [1m[94m|[0m
-    [1m[94m|[0m                             [1m[94marguments to this method are incorrect[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: expected reference `&[1m[35m[(BBox, u64)][0m`
-               found reference `&[1m[35m[(BBox, T)][0m`
-[1m[92mnote[0m: method defined here
-   [1m[94m--> [0mcrates/geon-storage/src/rtree.rs:193:8
-    [1m[94m|[0m
-[1m[94m193[0m [1m[94m|[0m     fn pick_seeds(&self, entries: &[(BBox, u64)]) -> (usize, usize) {
-    [1m[94m|[0m        [1m[92m^^^^^^^^^^[0m        [1m[94m-----------------------[0m
-
-[1m[91merror[E0308][0m[1m: mismatched types[0m
-   [1m[94m--> [0mcrates/geon-storage/src/rtree.rs:211:40
-    [1m[94m|[0m
-[1m[94m209[0m [1m[94m|[0m     fn quadratic_split<T: Clone>(&self, items: &[(BBox, T)]) -> (Vec<(BBox, T)>, Vec<(BBox, T)>) {
-    [1m[94m|[0m                        [1m[94m-[0m [1m[94mfound this type parameter[0m
-[1m[94m210[0m [1m[94m|[0m         let mut remaining: Vec<(usize, (BBox, T))> = items.iter().cloned().enumerate().collect();
-[1m[94m211[0m [1m[94m|[0m         let (si, sj) = self.pick_seeds(items);
-    [1m[94m|[0m                             [1m[94m----------[0m [1m[91m^^^^^[0m [1m[91mexpected `&[(BBox, u64)]`, found `&[(BBox, T)]`[0m
-    [1m[94m|[0m                             [1m[94m|[0m
-    [1m[94m|[0m                             [1m[94marguments to this method are incorrect[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: expected reference `&[1m[35m[(geon_core::BBox, u64)][0m`
-               found reference `&[1m[35m[(geon_core::BBox, T)][0m`
-[1m[92mnote[0m: method defined here
-   [1m[94m--> [0mcrates/geon-storage/src/rtree.rs:193:8
-    [1m[94m|[0m
-[1m[94m193[0m [1m[94m|[0m     fn pick_seeds(&self, entries: &[(BBox, u64)]) -> (usize, usize) {
-    [1m[94m|[0m        [1m[92m^^^^^^^^^^[0m        [1m[94m-----------------------[0m
-
-[1m[91merror[E0599][0m[1m: no method named `push_back` found for struct `Vec<wal::Lsn>` in the current scope[0m
-   [1m[94m--> [0mcrates/geon-storage/src/wal.rs:263:18
-    [1m[94m|[0m
-[1m[94m263[0m [1m[94m|[0m         st.queue.push_back(target);
-    [1m[94m|[0m                  [1m[91m^^^^^^^^^[0m
-    [1m[94m|[0m
-[1m[96mhelp[0m: you might have meant to use `push`
-    [1m[94m|[0m
-[1m[94m263[0m [91m- [0m        st.queue.[91mpush_back[0m(target);
-[1m[94m263[0m [92m+ [0m        st.queue.[92mpush[0m(target);
-    [1m[94m|[0m
-
-[1m[91merror[E0599][0m[1m: no method named `push_back` found for struct `Vec<Lsn>` in the current scope[0m
-   [1m[94m--> [0mcrates/geon-storage/src/wal.rs:263:18
-    [1m[94m|[0m
-[1m[94m263[0m [1m[94m|[0m         st.queue.push_back(target);
-    [1m[94m|[0m                  [1m[91m^^^^^^^^^[0m
-    [1m[94m|[0m
-[1m[96mhelp[0m: you might have meant to use `push`
-    [1m[94m|[0m
-[1m[94m263[0m [91m- [0m        st.queue.[91mpush_back[0m(target);
-[1m[94m263[0m [92m+ [0m        st.queue.[92mpush[0m(target);
-    [1m[94m|[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mcrates/geon-storage/src/buffer.rs:241:17
-    [1m[94m|[0m
-[1m[94m241[0m [1m[94m|[0m             let mut frame = shard.frames[i].lock().map_err(|_| StorageError::Closed)?;
-    [1m[94m|[0m                 [1m[94m----[0m[1m[33m^^^^^[0m
-    [1m[94m|[0m                 [1m[94m|[0m
-    [1m[94m|[0m                 [1m[94mhelp: remove this `mut`[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
-
-[1m[91merror[0m[1m: lifetime may not live long enough[0m
-   [1m[94m--> [0mcrates/geon-storage/src/txn.rs:267:9
-    [1m[94m|[0m
-[1m[94m263[0m [1m[94m|[0m     let split = |payload: &[u8]| -> Option<(&[u8], &[u8])> {
-    [1m[94m|[0m                           [1m[94m-[0m                 [1m[94m-[0m [1m[94mlet's call the lifetime of this reference `'2`[0m
-    [1m[94m|[0m                           [1m[94m|[0m
-    [1m[94m|[0m                           [1m[94mlet's call the lifetime of this reference `'1`[0m
-[1m[94m...[0m
-[1m[94m267[0m [1m[94m|[0m         Some(payload.split_at(crate::page::PAGE_SIZE))
-    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m [1m[91mreturning this value requires that `'1` must outlive `'2`[0m
-
-[1mSome errors have detailed explanations: E0277, E0308, E0425, E0599.[0m
-[1mFor more information about an error, try `rustc --explain E0277`.[0m
-[1m[33mwarning[0m: `geon-storage` (lib test) generated 2 warnings (2 duplicates)
-[1m[91merror[0m: could not compile `geon-storage` (lib test) due to 10 previous errors; 2 warnings emitted
+[1mFor more information about this error, try `rustc --explain E0425`.[0m
+[1m[91merror[0m: could not compile `geon-storage` (test "crash_recovery") due to 2 previous errors
 [1m[33mwarning[0m: build failed, waiting for other jobs to finish...
-[1m[33mwarning[0m: `geon-storage` (lib) generated 2 warnings
-[1m[91merror[0m: could not compile `geon-storage` (lib) due to 9 previous errors; 2 warnings emitted
-[1m[33mwarning[0m[1m: unused workspace dependency `geon-storage`[0m
-  [1m[94m--> [0mCargo.toml:28:1
+[1m[33mwarning[0m: `geon-storage` (lib test) generated 1 warning (1 duplicate)
+[1m[33mwarning[0m[1m: field `start_lsn` is never read[0m
+  [1m[94m--> [0mcrates/geon-storage/src/txn.rs:32:5
    [1m[94m|[0m
-[1m[94m28[0m [1m[94m|[0m geon-storage = { path = "crates/geon-storage", version = "0.1.0-dev" }
-   [1m[94m|[0m [1m[33m^^^^^^^^^^^^[0m
+[1m[94m26[0m [1m[94m|[0m pub struct Transaction {
+   [1m[94m|[0m            [1m[94m-----------[0m [1m[94mfield in this struct[0m
+[1m[94m...[0m
+[1m[94m32[0m [1m[94m|[0m     start_lsn: Lsn,
+   [1m[94m|[0m     [1m[33m^^^^^^^^^[0m
    [1m[94m|[0m
-   [1m[94m= [0m[1mnote[0m: `cargo::unused_workspace_dependencies` is set to `warn` by default
-[1m[96mhelp[0m: consider removing the workspace dependency `geon-storage`
-[1m[33mwarning[0m: workspace (manifest) generated 1 warning
+   [1m[94m= [0m[1mnote[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+[1m[33mwarning[0m: `geon-storage` (lib) generated 1 warning
 [1m[92m   Compiling[0m geon-storage v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-storage)
-[1m[91merror[E0425][0m[1m: cannot find value `PAGE_SIZE` in this scope[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:35:26
+[1m[33mwarning[0m: `geon-storage` (lib test) generated 1 warning (1 duplicate)
+[1m[91merror[E0425][0m[1m: cannot find type `Result` in the crate root[0m
+  [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:49:36
    [1m[94m|[0m
-[1m[94m35[0m [1m[94m|[0m         let mut lowest = PAGE_SIZE;
-   [1m[94m|[0m                          [1m[91m^^^^^^^^^[0m [1m[91mnot found in this scope[0m
+[1m[94m49[0m [1m[94m|[0m     fn page_count(&self) -> crate::Result<u64> {
+   [1m[94m|[0m                                    [1m[91m^^^^^^[0m [1m[91mnot found in the crate root[0m
    [1m[94m|[0m
-[1m[96mhelp[0m: consider importing this constant through its public re-export
+[1m[96mhelp[0m: consider importing one of these items
    [1m[94m|[0m
-[1m[94m12[0m [92m+ use crate::PAGE_SIZE;[0m
+[1m[94m 9[0m [92m+ use std::fmt::Result;[0m
    [1m[94m|[0m
-
-[1m[91merror[E0425][0m[1m: cannot find value `PAGE_SIZE` in this scope[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:42:20
+[1m[94m 9[0m [92m+ use std::io::Result;[0m
    [1m[94m|[0m
-[1m[94m42[0m [1m[94m|[0m         lowest.min(PAGE_SIZE).max(HEADER_SIZE + dir_end)
-   [1m[94m|[0m                    [1m[91m^^^^^^^^^[0m [1m[91mnot found in this scope[0m
+[1m[94m 9[0m [92m+ use std::result::Result;[0m
    [1m[94m|[0m
-[1m[96mhelp[0m: consider importing this constant through its public re-export
+[1m[94m 9[0m [92m+ use std::thread::Result;[0m
    [1m[94m|[0m
-[1m[94m12[0m [92m+ use crate::PAGE_SIZE;[0m
+   [1m[94m= [0mand 2 other candidates
+[1m[96mhelp[0m: if you import `Result`, refer to it directly
    [1m[94m|[0m
-
-[1m[91merror[E0425][0m[1m: cannot find value `PAGE_SIZE` in this scope[0m
-   [1m[94m--> [0mcrates/geon-storage/src/heap.rs:144:24
-    [1m[94m|[0m
-[1m[94m144[0m [1m[94m|[0m         let mut high = PAGE_SIZE;
-    [1m[94m|[0m                        [1m[91m^^^^^^^^^[0m [1m[91mnot found in this scope[0m
-    [1m[94m|[0m
-[1m[96mhelp[0m: consider importing this constant through its public re-export
-    [1m[94m|[0m
-[1m[94m 12[0m [92m+ use crate::PAGE_SIZE;[0m
-    [1m[94m|[0m
-
-[1m[33mwarning[0m[1m: unused import: `std::collections::VecDeque`[0m
-  [1m[94m--> [0mcrates/geon-storage/src/wal.rs:14:5
-   [1m[94m|[0m
-[1m[94m14[0m [1m[94m|[0m use std::collections::VecDeque;
-   [1m[94m|[0m     [1m[33m^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
-   [1m[94m|[0m
-   [1m[94m= [0m[1mnote[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
-
-[1m[91merror[0m[1m: in expressions, `_` can only be used on the left-hand side of an assignment[0m
-   [1m[94m--> [0mcrates/geon-storage/src/txn.rs:172:45
-    [1m[94m|[0m
-[1m[94m172[0m [1m[94m|[0m         if txn.state == TxnState::Committed(_) {
-    [1m[94m|[0m                                             [1m[91m^[0m [1m[91m`_` not allowed here[0m
-
-[1m[91merror[E0277][0m[1m: the trait bound `SlotId: Ord` is not satisfied[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heapfile.rs:21:5
-   [1m[94m|[0m
-[1m[94m18[0m [1m[94m|[0m #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-   [1m[94m|[0m                                                         [1m[94m---[0m [1m[94min this derive macro expansion[0m
-[1m[94m...[0m
-[1m[94m21[0m [1m[94m|[0m     pub slot: SlotId,
-   [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^[0m [1m[91mthe trait `Ord` is not implemented for `SlotId`[0m
-   [1m[94m|[0m
-[1m[96mhelp[0m: consider annotating `SlotId` with `#[derive(Ord)]`
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:19:1
-   [1m[94m|[0m
-[1m[94m19[0m [92m+ #[derive(Ord)][0m
-[1m[94m20[0m [1m[94m|[0m pub struct SlotId(pub u16);
+[1m[94m49[0m [91m- [0m    fn page_count(&self) -> [91mcrate::[0mResult<u64> {
+[1m[94m49[0m [92m+ [0m    fn page_count(&self) -> Result<u64> {
    [1m[94m|[0m
 
-[1m[91merror[E0277][0m[1m: the trait bound `SlotId: Hash` is not satisfied[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heapfile.rs:21:5
+[1m[91merror[E0425][0m[1m: cannot find type `Result` in the crate root[0m
+  [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:52:60
    [1m[94m|[0m
-[1m[94m18[0m [1m[94m|[0m #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-   [1m[94m|[0m                                                              [1m[94m----[0m [1m[94min this derive macro expansion[0m
-[1m[94m...[0m
-[1m[94m21[0m [1m[94m|[0m     pub slot: SlotId,
-   [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^[0m [1m[91mthe trait `Hash` is not implemented for `SlotId`[0m
+[1m[94m52[0m [1m[94m|[0m     fn append_page(&self, buf: &[u8; PAGE_SIZE]) -> crate::Result<u64> {
+   [1m[94m|[0m                                                            [1m[91m^^^^^^[0m [1m[91mnot found in the crate root[0m
    [1m[94m|[0m
-[1m[96mhelp[0m: consider annotating `SlotId` with `#[derive(Hash)]`
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:19:1
+[1m[96mhelp[0m: consider importing one of these items
    [1m[94m|[0m
-[1m[94m19[0m [92m+ #[derive(Hash)][0m
-[1m[94m20[0m [1m[94m|[0m pub struct SlotId(pub u16);
+[1m[94m 9[0m [92m+ use std::fmt::Result;[0m
    [1m[94m|[0m
-
-[1m[91merror[E0277][0m[1m: `(dyn pager::Pager + 'static)` cannot be shared between threads safely[0m
-   [1m[94m--> [0mcrates/geon-storage/src/buffer.rs:440:45
-    [1m[94m|[0m
-[1m[94m440[0m [1m[94m|[0m               handles.push(std::thread::spawn(move || {
-    [1m[94m|[0m [1m[91m __________________________[0m[1m[94m------------------[0m[1m[91m_^[0m
-    [1m[94m|[0m [1m[91m|[0m                          [1m[94m|[0m
-    [1m[94m|[0m [1m[91m|[0m                          [1m[94mrequired by a bound introduced by this call[0m
-[1m[94m441[0m [1m[94m|[0m [1m[91m|[0m                 for i in 0..200u64 {
-[1m[94m442[0m [1m[94m|[0m [1m[91m|[0m                     let id = PageId((t * 7 + i) % 32);
-[1m[94m443[0m [1m[94m|[0m [1m[91m|[0m                     let mut g = match pool.pin(id) {
-[1m[94m...[0m   [1m[91m|[0m
-[1m[94m452[0m [1m[94m|[0m [1m[91m|[0m             }));
-    [1m[94m|[0m [1m[91m|_____________^[0m [1m[91m`(dyn pager::Pager + 'static)` cannot be shared between threads safely[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mhelp[0m: the trait `Sync` is not implemented for `(dyn pager::Pager + 'static)`
-    [1m[94m= [0m[1mnote[0m: required for `std::sync::Arc<(dyn pager::Pager + 'static)>` to implement `Sync`
-[1m[92mnote[0m: required because it appears within the type `buffer::BufferPool`
-   [1m[94m--> [0mcrates/geon-storage/src/buffer.rs:75:5
-    [1m[94m|[0m
-[1m[94m 74[0m [1m[94m|[0m pub struct BufferPool {
-[1m[94m 75[0m [1m[94m|[0m     pager: Arc<dyn Pager>,
-    [1m[94m|[0m     [1m[92m^^^^^^^^^^^^^^^^^^^^^[0m [1m[92mrequired by this field[0m
-    [1m[94m= [0m[1mnote[0m: required for `std::sync::Arc<buffer::BufferPool>` to implement `Send`
-[1m[92mnote[0m: required because `pool` is used within this closure
-   [1m[94m--> [0mcrates/geon-storage/src/buffer.rs:443:39
-    [1m[94m|[0m
-[1m[94m443[0m [1m[94m|[0m                     let mut g = match pool.pin(id) {
-    [1m[94m|[0m                                       [1m[92m^^^^[0m
-[1m[92mnote[0m: required by a bound in `spawn`
-   [1m[94m--> [0m/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/thread/functions.rs:125:0
-
-[1m[91merror[E0308][0m[1m: mismatched types[0m
-   [1m[94m--> [0mcrates/geon-storage/src/rtree.rs:211:40
-    [1m[94m|[0m
-[1m[94m209[0m [1m[94m|[0m     fn quadratic_split<T: Clone>(&self, items: &[(BBox, T)]) -> (Vec<(BBox, T)>, Vec<(BBox, T)>) {
-    [1m[94m|[0m                        [1m[94m-[0m [1m[94mfound this type parameter[0m
-[1m[94m210[0m [1m[94m|[0m         let mut remaining: Vec<(usize, (BBox, T))> = items.iter().cloned().enumerate().collect();
-[1m[94m211[0m [1m[94m|[0m         let (si, sj) = self.pick_seeds(items);
-    [1m[94m|[0m                             [1m[94m----------[0m [1m[91m^^^^^[0m [1m[91mexpected `&[(BBox, u64)]`, found `&[(BBox, T)]`[0m
-    [1m[94m|[0m                             [1m[94m|[0m
-    [1m[94m|[0m                             [1m[94marguments to this method are incorrect[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: expected reference `&[1m[35m[(BBox, u64)][0m`
-               found reference `&[1m[35m[(BBox, T)][0m`
-[1m[92mnote[0m: method defined here
-   [1m[94m--> [0mcrates/geon-storage/src/rtree.rs:193:8
-    [1m[94m|[0m
-[1m[94m193[0m [1m[94m|[0m     fn pick_seeds(&self, entries: &[(BBox, u64)]) -> (usize, usize) {
-    [1m[94m|[0m        [1m[92m^^^^^^^^^^[0m        [1m[94m-----------------------[0m
-
-[1m[91merror[E0277][0m[1m: the trait bound `heap::SlotId: Ord` is not satisfied[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heapfile.rs:21:5
+[1m[94m 9[0m [92m+ use std::io::Result;[0m
    [1m[94m|[0m
-[1m[94m18[0m [1m[94m|[0m #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-   [1m[94m|[0m                                                         [1m[94m---[0m [1m[94min this derive macro expansion[0m
-[1m[94m...[0m
-[1m[94m21[0m [1m[94m|[0m     pub slot: SlotId,
-   [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^[0m [1m[91mthe trait `Ord` is not implemented for `heap::SlotId`[0m
+[1m[94m 9[0m [92m+ use std::result::Result;[0m
    [1m[94m|[0m
-[1m[96mhelp[0m: consider annotating `heap::SlotId` with `#[derive(Ord)]`
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:19:1
+[1m[94m 9[0m [92m+ use std::thread::Result;[0m
    [1m[94m|[0m
-[1m[94m19[0m [92m+ #[derive(Ord)][0m
-[1m[94m20[0m [1m[94m|[0m pub struct SlotId(pub u16);
+   [1m[94m= [0mand 2 other candidates
+[1m[96mhelp[0m: if you import `Result`, refer to it directly
+   [1m[94m|[0m
+[1m[94m52[0m [91m- [0m    fn append_page(&self, buf: &[u8; PAGE_SIZE]) -> [91mcrate::[0mResult<u64> {
+[1m[94m52[0m [92m+ [0m    fn append_page(&self, buf: &[u8; PAGE_SIZE]) -> Result<u64> {
    [1m[94m|[0m
 
-[1m[91merror[E0277][0m[1m: the trait bound `heap::SlotId: Hash` is not satisfied[0m
-  [1m[94m--> [0mcrates/geon-storage/src/heapfile.rs:21:5
-   [1m[94m|[0m
-[1m[94m18[0m [1m[94m|[0m #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-   [1m[94m|[0m                                                              [1m[94m----[0m [1m[94min this derive macro expansion[0m
-[1m[94m...[0m
-[1m[94m21[0m [1m[94m|[0m     pub slot: SlotId,
-   [1m[94m|[0m     [1m[91m^^^^^^^^^^^^^^^^[0m [1m[91mthe trait `Hash` is not implemented for `heap::SlotId`[0m
-   [1m[94m|[0m
-[1m[96mhelp[0m: consider annotating `heap::SlotId` with `#[derive(Hash)]`
-  [1m[94m--> [0mcrates/geon-storage/src/heap.rs:19:1
-   [1m[94m|[0m
-[1m[94m19[0m [92m+ #[derive(Hash)][0m
-[1m[94m20[0m [1m[94m|[0m pub struct SlotId(pub u16);
-   [1m[94m|[0m
-
-[1m[91merror[E0599][0m[1m: no method named `push_back` found for struct `Vec<Lsn>` in the current scope[0m
-   [1m[94m--> [0mcrates/geon-storage/src/wal.rs:263:18
-    [1m[94m|[0m
-[1m[94m263[0m [1m[94m|[0m         st.queue.push_back(target);
-    [1m[94m|[0m                  [1m[91m^^^^^^^^^[0m
-    [1m[94m|[0m
-[1m[96mhelp[0m: you might have meant to use `push`
-    [1m[94m|[0m
-[1m[94m263[0m [91m- [0m        st.queue.[91mpush_back[0m(target);
-[1m[94m263[0m [92m+ [0m        st.queue.[92mpush[0m(target);
-    [1m[94m|[0m
-
-[1m[33mwarning[0m[1m: variable does not need to be mutable[0m
-   [1m[94m--> [0mcrates/geon-storage/src/buffer.rs:241:17
-    [1m[94m|[0m
-[1m[94m241[0m [1m[94m|[0m             let mut frame = shard.frames[i].lock().map_err(|_| StorageError::Closed)?;
-    [1m[94m|[0m                 [1m[94m----[0m[1m[33m^^^^^[0m
-    [1m[94m|[0m                 [1m[94m|[0m
-    [1m[94m|[0m                 [1m[94mhelp: remove this `mut`[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
-
-[1m[91merror[E0308][0m[1m: mismatched types[0m
-   [1m[94m--> [0mcrates/geon-storage/src/rtree.rs:211:40
-    [1m[94m|[0m
-[1m[94m209[0m [1m[94m|[0m     fn quadratic_split<T: Clone>(&self, items: &[(BBox, T)]) -> (Vec<(BBox, T)>, Vec<(BBox, T)>) {
-    [1m[94m|[0m                        [1m[94m-[0m [1m[94mfound this type parameter[0m
-[1m[94m210[0m [1m[94m|[0m         let mut remaining: Vec<(usize, (BBox, T))> = items.iter().cloned().enumerate().collect();
-[1m[94m211[0m [1m[94m|[0m         let (si, sj) = self.pick_seeds(items);
-    [1m[94m|[0m                             [1m[94m----------[0m [1m[91m^^^^^[0m [1m[91mexpected `&[(BBox, u64)]`, found `&[(BBox, T)]`[0m
-    [1m[94m|[0m                             [1m[94m|[0m
-    [1m[94m|[0m                             [1m[94marguments to this method are incorrect[0m
-    [1m[94m|[0m
-    [1m[94m= [0m[1mnote[0m: expected reference `&[1m[35m[(geon_core::BBox, u64)][0m`
-               found reference `&[1m[35m[(geon_core::BBox, T)][0m`
-[1m[92mnote[0m: method defined here
-   [1m[94m--> [0mcrates/geon-storage/src/rtree.rs:193:8
-    [1m[94m|[0m
-[1m[94m193[0m [1m[94m|[0m     fn pick_seeds(&self, entries: &[(BBox, u64)]) -> (usize, usize) {
-    [1m[94m|[0m        [1m[92m^^^^^^^^^^[0m        [1m[94m-----------------------[0m
-
-[1m[91merror[E0599][0m[1m: no method named `push_back` found for struct `Vec<wal::Lsn>` in the current scope[0m
-   [1m[94m--> [0mcrates/geon-storage/src/wal.rs:263:18
-    [1m[94m|[0m
-[1m[94m263[0m [1m[94m|[0m         st.queue.push_back(target);
-    [1m[94m|[0m                  [1m[91m^^^^^^^^^[0m
-    [1m[94m|[0m
-[1m[96mhelp[0m: you might have meant to use `push`
-    [1m[94m|[0m
-[1m[94m263[0m [91m- [0m        st.queue.[91mpush_back[0m(target);
-[1m[94m263[0m [92m+ [0m        st.queue.[92mpush[0m(target);
-    [1m[94m|[0m
-
-[1m[91merror[0m[1m: lifetime may not live long enough[0m
-   [1m[94m--> [0mcrates/geon-storage/src/txn.rs:267:9
-    [1m[94m|[0m
-[1m[94m263[0m [1m[94m|[0m     let split = |payload: &[u8]| -> Option<(&[u8], &[u8])> {
-    [1m[94m|[0m                           [1m[94m-[0m                 [1m[94m-[0m [1m[94mlet's call the lifetime of this reference `'2`[0m
-    [1m[94m|[0m                           [1m[94m|[0m
-    [1m[94m|[0m                           [1m[94mlet's call the lifetime of this reference `'1`[0m
-[1m[94m...[0m
-[1m[94m267[0m [1m[94m|[0m         Some(payload.split_at(crate::page::PAGE_SIZE))
-    [1m[94m|[0m         [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m [1m[91mreturning this value requires that `'1` must outlive `'2`[0m
-
-[1mSome errors have detailed explanations: E0277, E0308, E0425, E0599.[0m
-[1mFor more information about an error, try `rustc --explain E0277`.[0m
-[1m[33mwarning[0m: `geon-storage` (lib) generated 2 warnings
-[1m[91merror[0m: could not compile `geon-storage` (lib) due to 9 previous errors; 2 warnings emitted
-[1m[33mwarning[0m: build failed, waiting for other jobs to finish...
-[1m[33mwarning[0m: `geon-storage` (lib test) generated 2 warnings (2 duplicates)
-[1m[91merror[0m: could not compile `geon-storage` (lib test) due to 10 previous errors; 2 warnings emitted
+[1mFor more information about this error, try `rustc --explain E0425`.[0m
+[1m[91merror[0m: could not compile `geon-storage` (test "crash_recovery") due to 2 previous errors

@@ -9,17 +9,11 @@ pub enum StorageError {
     /// The on-disk structure is inconsistent with itself.
     Corrupt(String),
     /// A read or write touched a page id outside the file.
-    PageOutOfRange {
-        page: u64,
-        page_count: u64,
-    },
+    PageOutOfRange { page: u64, page_count: u64 },
     /// A record or header field failed validation.
     Invalid(String),
     /// The requested page type does not match the slot content.
-    PageTypeMismatch {
-        expected: u8,
-        found: u8,
-    },
+    PageTypeMismatch { expected: u8, found: u8 },
     /// A transaction was aborted or is not visible to this snapshot.
     NotVisible(String),
     /// A duplicate key was inserted into a unique index.
@@ -48,7 +42,9 @@ impl fmt::Display for StorageError {
                 write!(f, "page type mismatch: expected {expected}, found {found}")
             }
             StorageError::NotVisible(m) => write!(f, "not visible to snapshot: {m}"),
-            StorageError::DuplicateKey(k) => write!(f, "duplicate key: {:?}", String::from_utf8_lossy(k)),
+            StorageError::DuplicateKey(k) => {
+                write!(f, "duplicate key: {:?}", String::from_utf8_lossy(k))
+            }
             StorageError::NotWritable => write!(f, "page is pinned read-only"),
             StorageError::Closed => write!(f, "handle is closed"),
             StorageError::Conflict(m) => write!(f, "write conflict: {m}"),

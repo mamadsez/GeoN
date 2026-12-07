@@ -154,7 +154,10 @@ fn torn_page_write_is_detected() {
     page.payload_mut()[10] = 0xFF;
     let mut bytes = page.to_disk();
     bytes[100] ^= 0x01;
-    assert!(Page::from_disk(&bytes).is_err(), "checksum must reject torn page");
+    assert!(
+        Page::from_disk(&bytes).is_err(),
+        "checksum must reject torn page"
+    );
 }
 
 #[test]
@@ -165,7 +168,12 @@ fn torn_record_write_is_detected() {
     let _ = std::fs::remove_file(&path);
     let wal = Wal::open(&path).expect("wal");
     let lsn = wal
-        .append_durable(LogRecord::new(1, LogKind::Insert, Some(0), vec![1, 2, 3, 4]))
+        .append_durable(LogRecord::new(
+            1,
+            LogKind::Insert,
+            Some(0),
+            vec![1, 2, 3, 4],
+        ))
         .expect("append");
     assert!(lsn.0 > 0);
     let mut raw = std::fs::read(&path).expect("read");
@@ -193,7 +201,8 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
     while durable < 3000 {
         let mut txn = mgr.begin().expect("begin");
         let payload = vec![(i % 200) as u8; 32];
-        heap.insert(&mut txn, &mut mgr, &buffer, &payload).expect("insert");
+        heap.insert(&mut txn, &mut mgr, &buffer, &payload)
+            .expect("insert");
         if i % 3 == 0 {
             mgr.commit(&mut txn).expect("commit");
             durable += 1;
@@ -215,11 +224,11 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
         after <= before,
         "recovery grew the table: {before} -> {after}"
     );
-    assert_eq!(report.committed, 0, "no transaction was left half-committed");
-    assert!(
-        after >= durable,
-        "committed rows lost: {after} < {durable}"
+    assert_eq!(
+        report.committed, 0,
+        "no transaction was left half-committed"
     );
+    assert!(after >= durable, "committed rows lost: {after} < {durable}");
     std::fs::remove_file(&path).ok();
 }
 
@@ -234,7 +243,8 @@ fn recovery_is_idempotent() {
 
     let mut txn = mgr.begin().expect("begin");
     for _ in 0..20 {
-        heap.insert(&mut txn, &mut mgr, &buffer, b"row").expect("insert");
+        heap.insert(&mut txn, &mut mgr, &buffer, b"row")
+            .expect("insert");
     }
     mgr.commit(&mut txn).expect("commit");
     buffer.flush_all().expect("flush");
@@ -280,10 +290,7 @@ fn checkpoint_then_crash_keeps_everything() {
         }
         mgr.commit(&mut txn).expect("commit");
         mgr.checkpoint().expect("checkpoint");
-        assert_eq!(
-            count_live(&heap, &buffer).expect("count"),
-            (round + 1) * 20
-        );
+        assert_eq!(count_live(&heap, &buffer).expect("count"), (round + 1) * 20);
     }
     drop(mgr);
 
@@ -305,7 +312,8 @@ fn every_truncation_point_yields_a_consistent_table() {
     let mut durable = 0;
     for i in 0..30 {
         let mut txn = mgr.begin().expect("begin");
-        heap.insert(&mut txn, &mut mgr, &buffer, &vec![i as u8; 48]).expect("insert");
+        heap.insert(&mut txn, &mut mgr, &buffer, &vec![i as u8; 48])
+            .expect("insert");
         mgr.commit(&mut txn).expect("commit");
         durable += 1;
     }
@@ -349,11 +357,15 @@ fn crash_during_load_leaves_either_all_or_nothing() {
 
     let mut txn = mgr.begin().expect("begin");
     for _ in 0..200 {
-        heap.insert(&mut txn, &mut mgr, &buffer, b"batch").expect("insert");
+        heap.insert(&mut txn, &mut mgr, &buffer, b"batch")
+            .expect("insert");
     }
     buffer.flush_all().expect("flush");
     let open_rows = count_live(&heap, &buffer).expect("count");
-    assert_eq!(open_rows, 200, "rows are visible inside their own transaction");
+    assert_eq!(
+        open_rows, 200,
+        "rows are visible inside their own transaction"
+    );
     drop(txn);
     drop(mgr);
 
@@ -378,7 +390,8 @@ fn committed_batch_survives_with_every_row() {
 
     let mut txn = mgr.begin().expect("begin");
     for i in 0..200 {
-        heap.insert(&mut txn, &mut mgr, &buffer, &[i as u8; 24]).expect("insert");
+        heap.insert(&mut txn, &mut mgr, &buffer, &[i as u8; 24])
+            .expect("insert");
     }
     mgr.commit(&mut txn).expect("commit");
     drop(mgr);

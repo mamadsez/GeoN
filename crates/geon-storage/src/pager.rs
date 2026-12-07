@@ -148,10 +148,12 @@ impl MemoryPager {
 impl Pager for MemoryPager {
     fn read_page(&self, page: u64, buf: &mut [u8; PAGE_SIZE]) -> Result<()> {
         let pages = self.pages.lock().map_err(|_| StorageError::Closed)?;
-        let src = pages.get(page as usize).ok_or(StorageError::PageOutOfRange {
-            page,
-            page_count: pages.len() as u64,
-        })?;
+        let src = pages
+            .get(page as usize)
+            .ok_or(StorageError::PageOutOfRange {
+                page,
+                page_count: pages.len() as u64,
+            })?;
         buf.copy_from_slice(src);
         Ok(())
     }
@@ -189,10 +191,7 @@ mod tests {
     use super::*;
 
     fn temp_path(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!(
-            "geon-pager-{}-{name}",
-            std::process::id()
-        ));
+        let dir = std::env::temp_dir().join(format!("geon-pager-{}-{name}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         dir.join("data.pages")
     }

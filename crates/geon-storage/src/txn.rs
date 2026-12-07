@@ -84,7 +84,9 @@ impl TransactionManager {
 
     pub fn begin(&self) -> Result<Transaction> {
         let xid = self.table.begin();
-        let start_lsn = self.wal.append(LogRecord::new(xid.0, LogKind::Begin, None, vec![]))?;
+        let start_lsn = self
+            .wal
+            .append(LogRecord::new(xid.0, LogKind::Begin, None, vec![]))?;
         Ok(Transaction {
             xid,
             snapshot: Snapshot::new(self.snapshot().stamp, xid),
@@ -113,9 +115,17 @@ impl TransactionManager {
     ///
     /// Logging happens here rather than at commit time so that a crash half way
     /// through a transaction leaves a complete undo trail.
-    pub fn log_page_image(&mut self, txn: &mut Transaction, page: PageId, before: &Page, after: &Page) -> Result<Lsn> {
+    pub fn log_page_image(
+        &mut self,
+        txn: &mut Transaction,
+        page: PageId,
+        before: &Page,
+        after: &Page,
+    ) -> Result<Lsn> {
         if txn.read_only {
-            return Err(StorageError::Invalid("read-only transaction cannot write".into()));
+            return Err(StorageError::Invalid(
+                "read-only transaction cannot write".into(),
+            ));
         }
         let mut payload = Vec::with_capacity(before.as_bytes().len() + after.as_bytes().len());
         let b = before.to_disk();
@@ -144,9 +154,9 @@ impl TransactionManager {
         if txn.state != TxnState::Active {
             return Err(StorageError::Invalid(format!("{} is not active", txn.xid)));
         }
-        let commit_lsn = self
-            .wal
-            .append(LogRecord::new(txn.xid.0, LogKind::Commit, None, vec![]))?;
+        let commit_lsn =
+            self.wal
+                .append(LogRecord::new(txn.xid.0, LogKind::Commit, None, vec![]))?;
         self.wal.flush_to(commit_lsn)?;
         let stamp = self.table.commit(txn.xid)?;
         txn.state = TxnState::Committed(stamp);
@@ -160,7 +170,9 @@ impl TransactionManager {
             return Ok(0);
         }
         if txn.state == TxnState::Committed(_) {
-            return Err(StorageError::Invalid("cannot abort a committed transaction".into()));
+            return Err(StorageError::Invalid(
+                "cannot abort a committed transaction".into(),
+            ));
         }
         let mut undone = 0;
         for change in txn.changes.iter().rev() {
@@ -297,4 +309,3 @@ pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
     buffer.flush_all()?;
     Ok(report)
 }
-

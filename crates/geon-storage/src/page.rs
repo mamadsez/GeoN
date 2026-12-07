@@ -266,7 +266,10 @@ mod tests {
         p.payload_mut()[500] = 0xAA;
         let mut disk = p.to_disk();
         disk[100] ^= 0xFF;
-        assert!(matches!(Page::from_disk(&disk), Err(StorageError::Corrupt(_))));
+        assert!(matches!(
+            Page::from_disk(&disk),
+            Err(StorageError::Corrupt(_))
+        ));
     }
 
     #[test]

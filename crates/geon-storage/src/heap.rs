@@ -258,10 +258,7 @@ mod tests {
         }
         assert!(n > 50, "only {n} records fit");
         for i in 0..n {
-            assert_eq!(
-                p.read_record(SlotId(i as u16)).unwrap().unwrap().len(),
-                100
-            );
+            assert_eq!(p.read_record(SlotId(i as u16)).unwrap().unwrap().len(), 100);
         }
     }
 
@@ -277,7 +274,11 @@ mod tests {
         for s in &slots {
             p.delete_record(*s).unwrap();
         }
-        assert_eq!(p.space().free_bytes, before, "bytes not freed until compact");
+        assert_eq!(
+            p.space().free_bytes,
+            before,
+            "bytes not freed until compact"
+        );
         let reclaimed = p.compact().unwrap();
         assert!(reclaimed > 500 * slots.len() / 2);
         assert!(p.space().free_bytes > before + reclaimed - 64);

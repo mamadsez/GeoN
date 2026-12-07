@@ -83,7 +83,10 @@ impl LogKind {
     }
 
     fn has_payload(self) -> bool {
-        matches!(self, LogKind::PageImage | LogKind::Insert | LogKind::Delete | LogKind::Checkpoint)
+        matches!(
+            self,
+            LogKind::PageImage | LogKind::Insert | LogKind::Delete | LogKind::Checkpoint
+        )
     }
 }
 
@@ -130,7 +133,9 @@ impl LogRecord {
 
     pub fn decode(bytes: &[u8]) -> Result<(Self, usize)> {
         if bytes.len() < HEADER_LEN {
-            return Err(StorageError::Corrupt("wal record shorter than header".into()));
+            return Err(StorageError::Corrupt(
+                "wal record shorter than header".into(),
+            ));
         }
         let body_len = u32::from_le_bytes(bytes[0..4].try_into().unwrap()) as usize;
         let total = 4 + body_len;
@@ -146,8 +151,9 @@ impl LogRecord {
         }
         let lsn = Lsn(u64::from_le_bytes(bytes[8..16].try_into().unwrap()));
         let xid = u64::from_le_bytes(bytes[16..24].try_into().unwrap());
-        let kind = LogKind::from_code(bytes[24])
-            .ok_or_else(|| StorageError::Corrupt(format!("unknown wal record kind {}", bytes[24])))?;
+        let kind = LogKind::from_code(bytes[24]).ok_or_else(|| {
+            StorageError::Corrupt(format!("unknown wal record kind {}", bytes[24]))
+        })?;
         let page_raw = u64::from_le_bytes(bytes[25..33].try_into().unwrap());
         let decoded_payload = if body_len > 29 {
             bytes[33..total].to_vec()
@@ -159,7 +165,11 @@ impl LogRecord {
                 lsn,
                 xid,
                 kind,
-                page: if page_raw == u64::MAX { None } else { Some(page_raw) },
+                page: if page_raw == u64::MAX {
+                    None
+                } else {
+                    Some(page_raw)
+                },
                 payload: decoded_payload,
             },
             total,
@@ -266,10 +276,7 @@ impl Wal {
             let highest = batch.iter().map(|l| l.0).max().unwrap_or(target.0);
             let bytes = std::mem::take(&mut st.buffer);
 
-            let result = st
-                .file
-                .write_all(&bytes)
-                .and_then(|_| st.file.sync_data());
+            let result = st.file.write_all(&bytes).and_then(|_| st.file.sync_data());
 
             match result {
                 Ok(()) => {
@@ -482,8 +489,12 @@ mod tests {
     fn appends_are_ordered_and_durable_after_flush() {
         let path = temp_wal("order");
         let wal = Wal::open(&path).unwrap();
-        let a = wal.append(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
-        let b = wal.append(LogRecord::new(1, LogKind::Insert, Some(0), vec![5; 32])).unwrap();
+        let a = wal
+            .append(LogRecord::new(1, LogKind::Begin, None, vec![]))
+            .unwrap();
+        let b = wal
+            .append(LogRecord::new(1, LogKind::Insert, Some(0), vec![5; 32]))
+            .unwrap();
         let c = wal
             .append(LogRecord::new(1, LogKind::Commit, None, vec![]))
             .unwrap();
@@ -501,7 +512,8 @@ mod tests {
         let path = temp_wal("reopen");
         let last = {
             let wal = Wal::open(&path).unwrap();
-            wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
+            wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![]))
+                .unwrap();
             wal.append_durable(LogRecord::new(1, LogKind::Commit, None, vec![]))
                 .unwrap()
         };
@@ -518,7 +530,8 @@ mod tests {
         let path = temp_wal("torn");
         let last = {
             let wal = Wal::open(&path).unwrap();
-            wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
+            wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![]))
+                .unwrap();
             wal.append_durable(LogRecord::new(1, LogKind::Commit, None, vec![]))
                 .unwrap()
         };
@@ -540,11 +553,16 @@ mod tests {
     fn analyze_classifies_winners_and_losers() {
         let path = temp_wal("analyze");
         let wal = Wal::open(&path).unwrap();
-        wal.append(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
-        wal.append(LogRecord::new(1, LogKind::Insert, Some(0), vec![1; 8])).unwrap();
-        wal.append(LogRecord::new(1, LogKind::Commit, None, vec![])).unwrap();
-        wal.append(LogRecord::new(2, LogKind::Begin, None, vec![])).unwrap();
-        wal.append(LogRecord::new(2, LogKind::Insert, Some(0), vec![2; 8])).unwrap();
+        wal.append(LogRecord::new(1, LogKind::Begin, None, vec![]))
+            .unwrap();
+        wal.append(LogRecord::new(1, LogKind::Insert, Some(0), vec![1; 8]))
+            .unwrap();
+        wal.append(LogRecord::new(1, LogKind::Commit, None, vec![]))
+            .unwrap();
+        wal.append(LogRecord::new(2, LogKind::Begin, None, vec![]))
+            .unwrap();
+        wal.append(LogRecord::new(2, LogKind::Insert, Some(0), vec![2; 8]))
+            .unwrap();
         wal.sync().unwrap();
 
         let rec = wal.analyze().unwrap();
@@ -581,11 +599,14 @@ mod tests {
     fn truncate_resets_the_file_not_the_sequence() {
         let path = temp_wal("truncate");
         let wal = Wal::open(&path).unwrap();
-        wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
+        wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![]))
+            .unwrap();
         let before = wal.next_lsn();
         wal.truncate().unwrap();
         assert_eq!(wal.read_all().unwrap().len(), 0);
-        let lsn = wal.append(LogRecord::new(2, LogKind::Begin, None, vec![])).unwrap();
+        let lsn = wal
+            .append(LogRecord::new(2, LogKind::Begin, None, vec![]))
+            .unwrap();
         assert_eq!(lsn, before);
         std::fs::remove_file(&path).ok();
     }
@@ -610,7 +631,9 @@ mod tests {
         let wal = Wal::open(&path).unwrap();
         assert!(wal.read_all().unwrap().is_empty());
         assert_eq!(wal.analyze().unwrap().records, 0);
-        let lsn = wal.append(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
+        let lsn = wal
+            .append(LogRecord::new(1, LogKind::Begin, None, vec![]))
+            .unwrap();
         assert_eq!(lsn, Lsn(1));
         std::fs::remove_file(&path).ok();
     }

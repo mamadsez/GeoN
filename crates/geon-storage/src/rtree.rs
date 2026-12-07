@@ -50,7 +50,6 @@ impl RNode {
             NodeKind::Internal => self.children.len(),
         }
     }
-
 }
 
 /// Recomputes a node's bbox from its own contents.
@@ -497,7 +496,9 @@ impl RTree {
                 }
                 NodeKind::Internal => {
                     if node.children.is_empty() {
-                        return Err(StorageError::Corrupt(format!("internal {n} has no children")));
+                        return Err(StorageError::Corrupt(format!(
+                            "internal {n} has no children"
+                        )));
                     }
                     for c in &node.children {
                         if self.nodes[*c].parent != Some(n) {
@@ -712,6 +713,10 @@ mod tests {
         }
         t.validate().unwrap();
         assert_eq!(t.len(), 5000);
-        assert!(t.height() <= 4, "height {} too deep for 5000 entries", t.height());
+        assert!(
+            t.height() <= 4,
+            "height {} too deep for 5000 entries",
+            t.height()
+        );
     }
 }

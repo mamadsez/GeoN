@@ -111,15 +111,12 @@ impl HeapFile {
         let id = self.extend(buffer)?;
         let mut guard = buffer.pin(id)?;
         let before = guard.page().clone();
-        let slot = guard
-            .page_mut()
-            .insert_record(bytes)?
-            .ok_or_else(|| {
-                StorageError::Invalid(format!(
-                    "record of {} bytes does not fit an empty page",
-                    bytes.len()
-                ))
-            })?;
+        let slot = guard.page_mut().insert_record(bytes)?.ok_or_else(|| {
+            StorageError::Invalid(format!(
+                "record of {} bytes does not fit an empty page",
+                bytes.len()
+            ))
+        })?;
         let after = guard.page().clone();
         txn_mgr.log_page_image(txn, id, &before, &after)?;
         Ok(RowId::new(id, slot))
@@ -127,7 +124,9 @@ impl HeapFile {
 
     pub fn get(&self, buffer: &Arc<BufferPool>, row: RowId) -> Result<Option<Vec<u8>>> {
         if !self.next_page.contains_key(&row.page) {
-            return Err(StorageError::Invalid(format!("page {row} is not in this heap")));
+            return Err(StorageError::Invalid(format!(
+                "page {row} is not in this heap"
+            )));
         }
         let guard = buffer.pin(row.page)?;
         Ok(guard.page().read_record(row.slot)?.map(|b| b.to_vec()))
@@ -141,7 +140,9 @@ impl HeapFile {
         row: RowId,
     ) -> Result<bool> {
         if !self.next_page.contains_key(&row.page) {
-            return Err(StorageError::Invalid(format!("page {row} is not in this heap")));
+            return Err(StorageError::Invalid(format!(
+                "page {row} is not in this heap"
+            )));
         }
         let mut guard = buffer.pin(row.page)?;
         if guard.page().is_deleted(row.slot)? {
@@ -172,9 +173,10 @@ impl HeapFile {
             let mut guard = buffer.pin(row.page)?;
             let before = guard.page().clone();
             guard.page_mut().delete_record(row.slot)?;
-            let slot = guard.page_mut().insert_record(bytes)?.ok_or_else(|| {
-                StorageError::Invalid("update could not reinsert the row".into())
-            })?;
+            let slot = guard
+                .page_mut()
+                .insert_record(bytes)?
+                .ok_or_else(|| StorageError::Invalid("update could not reinsert the row".into()))?;
             let after = guard.page().clone();
             txn_mgr.log_page_image(txn, row.page, &before, &after)?;
             return Ok(RowId::new(row.page, slot));
@@ -290,7 +292,11 @@ mod tests {
         let big = vec![0x5Au8; 1000];
         let mut rows = Vec::new();
         for _ in 0..40 {
-            rows.push(f.heap.insert(&mut txn, &mut f.mgr, &f.buffer, &big).unwrap());
+            rows.push(
+                f.heap
+                    .insert(&mut txn, &mut f.mgr, &f.buffer, &big)
+                    .unwrap(),
+            );
         }
         assert!(f.heap.page_count() > 1, "40 x 1KB must not fit one page");
         for (i, row) in rows.iter().enumerate() {
@@ -305,8 +311,14 @@ mod tests {
     fn delete_then_scan_skips_the_row() {
         let mut f = fixture("delete", 32);
         let mut txn = f.mgr.begin().unwrap();
-        let a = f.heap.insert(&mut txn, &mut f.mgr, &f.buffer, b"aaa").unwrap();
-        let b = f.heap.insert(&mut txn, &mut f.mgr, &f.buffer, b"bbb").unwrap();
+        let a = f
+            .heap
+            .insert(&mut txn, &mut f.mgr, &f.buffer, b"aaa")
+            .unwrap();
+        let b = f
+            .heap
+            .insert(&mut txn, &mut f.mgr, &f.buffer, b"bbb")
+            .unwrap();
         assert!(f.heap.delete(&mut txn, &mut f.mgr, &f.buffer, a).unwrap());
         assert!(!f.heap.delete(&mut txn, &mut f.mgr, &f.buffer, a).unwrap());
         let rows = f.heap.scan(&f.buffer).unwrap();
@@ -336,15 +348,16 @@ mod tests {
     fn update_growing_the_row_allocates_a_new_address() {
         let mut f = fixture("update-grow", 16);
         let mut txn = f.mgr.begin().unwrap();
-        let row = f.heap.insert(&mut txn, &mut f.mgr, &f.buffer, b"aa").unwrap();
+        let row = f
+            .heap
+            .insert(&mut txn, &mut f.mgr, &f.buffer, b"aa")
+            .unwrap();
         let longer = vec![b'x'; 2000];
         let new_row = f
             .heap
             .update(&mut txn, &mut f.mgr, &f.buffer, row, &longer)
             .unwrap();
-        assert!(
-            new_row != row || f.heap.get(&f.buffer, new_row).unwrap().unwrap().len() == 2000
-        );
+        assert!(new_row != row || f.heap.get(&f.buffer, new_row).unwrap().unwrap().len() == 2000);
         assert_eq!(f.heap.get(&f.buffer, new_row).unwrap().unwrap().len(), 2000);
         f.mgr.commit(&mut txn).unwrap();
     }
@@ -353,14 +366,21 @@ mod tests {
     fn abort_restores_deleted_rows() {
         let mut f = fixture("abort", 32);
         let mut txn = f.mgr.begin().unwrap();
-        let a = f.heap.insert(&mut txn, &mut f.mgr, &f.buffer, b"keep").unwrap();
+        let a = f
+            .heap
+            .insert(&mut txn, &mut f.mgr, &f.buffer, b"keep")
+            .unwrap();
         f.mgr.commit(&mut txn).unwrap();
 
         let mut txn2 = f.mgr.begin().unwrap();
         f.heap.delete(&mut txn2, &mut f.mgr, &f.buffer, a).unwrap();
         assert_eq!(f.heap.live_rows(&f.buffer).unwrap(), 0);
         f.mgr.abort(&mut txn2).unwrap();
-        assert_eq!(f.heap.live_rows(&f.buffer).unwrap(), 1, "abort must restore the row");
+        assert_eq!(
+            f.heap.live_rows(&f.buffer).unwrap(),
+            1,
+            "abort must restore the row"
+        );
         assert_eq!(f.heap.get(&f.buffer, a).unwrap().unwrap(), b"keep");
     }
 
@@ -371,7 +391,11 @@ mod tests {
         let payload = vec![9u8; 200];
         let mut rows = Vec::new();
         for _ in 0..20 {
-            rows.push(f.heap.insert(&mut txn, &mut f.mgr, &f.buffer, &payload).unwrap());
+            rows.push(
+                f.heap
+                    .insert(&mut txn, &mut f.mgr, &f.buffer, &payload)
+                    .unwrap(),
+            );
         }
         for r in &rows {
             f.heap.delete(&mut txn, &mut f.mgr, &f.buffer, *r).unwrap();
@@ -385,7 +409,9 @@ mod tests {
     fn rejects_row_ids_from_another_heap() {
         let mut f = fixture("foreign", 8);
         let mut txn = f.mgr.begin().unwrap();
-        f.heap.insert(&mut txn, &mut f.mgr, &f.buffer, b"x").unwrap();
+        f.heap
+            .insert(&mut txn, &mut f.mgr, &f.buffer, b"x")
+            .unwrap();
         let bogus = RowId::new(PageId(999), SlotId(0));
         assert!(f.heap.get(&f.buffer, bogus).is_err());
         f.mgr.commit(&mut txn).unwrap();

@@ -137,7 +137,9 @@ impl BufferPool {
         let frames_per_shard = frame_count.div_ceil(shards).max(2);
         let shard_list = (0..shards)
             .map(|_| Shard {
-                frames: (0..frames_per_shard).map(|_| Mutex::new(Frame::empty())).collect(),
+                frames: (0..frames_per_shard)
+                    .map(|_| Mutex::new(Frame::empty()))
+                    .collect(),
                 index: Mutex::new(HashMap::with_capacity(frames_per_shard * 2)),
                 hand: Mutex::new(0),
                 hits: AtomicU64::new(0),
@@ -166,8 +168,16 @@ impl BufferPool {
         let shard_idx = self.shard_for(id);
         let shard = &self.shards[shard_idx];
 
-        if let Some(frame_idx) = shard.index.lock().map_err(|_| StorageError::Closed)?.get(&id).copied() {
-            let mut frame = shard.frames[frame_idx].lock().map_err(|_| StorageError::Closed)?;
+        if let Some(frame_idx) = shard
+            .index
+            .lock()
+            .map_err(|_| StorageError::Closed)?
+            .get(&id)
+            .copied()
+        {
+            let mut frame = shard.frames[frame_idx]
+                .lock()
+                .map_err(|_| StorageError::Closed)?;
             frame.pin += 1;
             frame.referenced = true;
             shard.hits.fetch_add(1, Ordering::Relaxed);
@@ -188,7 +198,9 @@ impl BufferPool {
         shard.misses.fetch_add(1, Ordering::Relaxed);
 
         let frame_idx = self.reserve_frame(shard_idx)?;
-        let mut frame = shard.frames[frame_idx].lock().map_err(|_| StorageError::Closed)?;
+        let mut frame = shard.frames[frame_idx]
+            .lock()
+            .map_err(|_| StorageError::Closed)?;
         frame.id = Some(id);
         frame.page = page.clone();
         frame.pin = 1;
@@ -328,7 +340,9 @@ mod tests {
     fn harness(frames: usize, shards: usize, pages: usize) -> (Arc<MemoryPager>, BufferPool) {
         let pager = Arc::new(MemoryPager::new());
         for _ in 0..pages {
-            pager.append_page(&Page::with_type(PageType::Heap).to_disk()).unwrap();
+            pager
+                .append_page(&Page::with_type(PageType::Heap).to_disk())
+                .unwrap();
         }
         let pool = BufferPool::new(pager.clone(), frames, shards);
         (pager, pool)

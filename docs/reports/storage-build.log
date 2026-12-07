@@ -1,33 +1,7 @@
 [1m[92m    Updating[0m crates.io index
 [1m[92m   Compiling[0m geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
 [1m[92m   Compiling[0m geon-storage v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-storage)
-[1m[33mwarning[0m[1m: field `start_lsn` is never read[0m
-  [1m[94m--> [0mcrates/geon-storage/src/txn.rs:32:5
-   [1m[94m|[0m
-[1m[94m26[0m [1m[94m|[0m pub struct Transaction {
-   [1m[94m|[0m            [1m[94m-----------[0m [1m[94mfield in this struct[0m
-[1m[94m...[0m
-[1m[94m32[0m [1m[94m|[0m     start_lsn: Lsn,
-   [1m[94m|[0m     [1m[33m^^^^^^^^^[0m
-   [1m[94m|[0m
-   [1m[94m= [0m[1mnote[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
-
-[1m[33mwarning[0m: `geon-storage` (lib) generated 1 warning
-[1m[33mwarning[0m: `geon-storage` (lib test) generated 1 warning (1 duplicate)
-[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 12.40s
-[1m[33mwarning[0m[1m: field `start_lsn` is never read[0m
-  [1m[94m--> [0mcrates/geon-storage/src/txn.rs:32:5
-   [1m[94m|[0m
-[1m[94m26[0m [1m[94m|[0m pub struct Transaction {
-   [1m[94m|[0m            [1m[94m-----------[0m [1m[94mfield in this struct[0m
-[1m[94m...[0m
-[1m[94m32[0m [1m[94m|[0m     start_lsn: Lsn,
-   [1m[94m|[0m     [1m[33m^^^^^^^^^[0m
-   [1m[94m|[0m
-   [1m[94m= [0m[1mnote[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
-
-[1m[33mwarning[0m: `geon-storage` (lib) generated 1 warning
-[1m[33mwarning[0m: `geon-storage` (lib test) generated 1 warning (1 duplicate)
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 12.45s
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.05s
 [1m[92m  Executable[0m unittests src/lib.rs (target/debug/build/geon-storage/2db04f95cbef5d70/out/geon_storage-2db04f95cbef5d70)
 [1m[92m  Executable[0m tests/crash_recovery.rs (target/debug/build/geon-storage/bb9e80d6fdaf141f/out/crash_recovery-bb9e80d6fdaf141f)

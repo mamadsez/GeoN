@@ -62,7 +62,27 @@ jobs:
           print("geon-storage: dependency surface is geon-core only")
           PY
       - name: Storage tests
-        run: cargo test --locked -p geon-storage -- --nocapture
+        run: |
+          set +e
+          cargo test --locked -p geon-storage -- --nocapture > /tmp/storage-tests.log 2>&1
+          STATUS=$?
+          if [ $STATUS -ne 0 ]; then
+            mkdir -p docs/reports
+            cp /tmp/storage-tests.log docs/reports/storage-tests.log
+            git config user.name geon-ci
+            git config user.email ci@geon.invalid
+            git add docs/reports/storage-tests.log
+            git commit -m "ci: storage test failures [skip ci]"
+            git pull --rebase --autostash -q || true
+            git push || true
+          fi
+          if [ $STATUS -eq 0 ] && git ls-files --error-unmatch docs/reports/storage-tests.log >/dev/null 2>&1; then
+            git rm -q docs/reports/storage-tests.log
+            git commit -m "ci: storage tests pass, drop the failure log [skip ci]"
+            git pull --rebase --autostash -q || true
+            git push || true
+          fi
+          exit $STATUS
 
       - name: Crash-recovery suite in release mode
         # The crash harness runs thousands of kill points; debug builds are slow

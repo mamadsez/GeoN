@@ -124,7 +124,7 @@ fn clean_reopen_loses_nothing() {
     assert_eq!(report.losers_rolled_back, 0);
     assert_eq!(report.committed, 100);
 
-    let recovered_heap = reopen(&pager).expect("reopen heap");
+    let recovered_heap = reopen(&*pager).expect("reopen heap");
     let rows = recovered_heap.scan(&buffer2).expect("scan");
     assert_eq!(rows.len(), 100);
     let recovered: Vec<Vec<u8>> = rows.into_iter().map(|(_, b)| b).collect();
@@ -160,7 +160,7 @@ fn uncommitted_transaction_is_fully_undone() {
     let report = recover(&buffer2, &wal).expect("recover");
     assert_eq!(report.losers_rolled_back, 1);
 
-    let recovered_heap = reopen(&pager).expect("reopen heap");
+    let recovered_heap = reopen(&*pager).expect("reopen heap");
     let rows = recovered_heap.scan(&buffer2).expect("scan");
     assert_eq!(rows.len(), 1, "ghost rows must be rolled back");
     assert_eq!(rows[0].1, b"durable");
@@ -241,7 +241,7 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
     let torn = Arc::new(MemoryPager::with_pages(snapshot));
     let buffer2 = Arc::new(BufferPool::new(torn, 128, 2));
     let report = recover(&buffer2, &wal).expect("recover");
-    let recovered_heap = reopen(&pager).expect("reopen heap");
+    let recovered_heap = reopen(&*pager).expect("reopen heap");
     let after = count_live(&recovered_heap, &buffer2).expect("count");
 
     assert!(
@@ -276,7 +276,7 @@ fn recovery_is_idempotent() {
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 128, 2));
     recover(&buffer2, &wal).expect("first recovery");
-    let first: Vec<Vec<u8>> = reopen(&pager)
+    let first: Vec<Vec<u8>> = reopen(&*pager)
         .expect("reopen heap")
         .scan(&buffer2)
         .expect("scan")
@@ -286,7 +286,7 @@ fn recovery_is_idempotent() {
 
     let buffer3 = Arc::new(BufferPool::new(pager.clone(), 128, 2));
     recover(&buffer3, &wal).expect("second recovery");
-    let second: Vec<Vec<u8>> = reopen(&pager)
+    let second: Vec<Vec<u8>> = reopen(&*pager)
         .expect("reopen heap")
         .scan(&buffer3)
         .expect("scan")
@@ -322,7 +322,7 @@ fn checkpoint_then_crash_keeps_everything() {
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
     recover(&buffer2, &wal).expect("recover");
-    let recovered_heap = reopen(&pager).expect("reopen heap");
+    let recovered_heap = reopen(&*pager).expect("reopen heap");
     assert_eq!(count_live(&recovered_heap, &buffer2).expect("count"), 100);
     std::fs::remove_file(&path).ok();
 }
@@ -358,7 +358,7 @@ fn every_truncation_point_yields_a_consistent_table() {
         let cut_wal = Wal::open(&base).expect("open cut wal");
         recover(&buffer2, &cut_wal).expect("recover must not panic on a torn log");
 
-        let recovered_heap = reopen(&pager).expect("reopen heap");
+        let recovered_heap = reopen(&*pager).expect("reopen heap");
         let rows = recovered_heap
             .scan(&buffer2)
             .expect("scan must work after recovery");
@@ -428,7 +428,7 @@ fn committed_batch_survives_with_every_row() {
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
     recover(&buffer2, &wal).expect("recover");
-    let recovered_heap = reopen(&pager).expect("reopen heap");
+    let recovered_heap = reopen(&*pager).expect("reopen heap");
     let rows = recovered_heap.scan(&buffer2).expect("scan");
     assert_eq!(rows.len(), 200);
     for (i, (_, b)) in rows.iter().enumerate() {

@@ -280,6 +280,10 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
         after <= before,
         "recovery grew the table: {before} -> {after}"
     );
+    assert!(
+        after <= before,
+        "recovery must never invent rows: {before} -> {after}"
+    );
     let log_bytes = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
     let raw_records = wal.read_all().expect("read_all").len();
     assert_eq!(

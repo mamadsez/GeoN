@@ -269,11 +269,12 @@ pub struct RecoveryReport {
 
 /// ARIES-style recovery: analyze, redo, then undo the losers.
 ///
-/// Redo is idempotent because every `PageImage` carries the whole page, so
-/// replaying an image twice yields the same bytes. Undo walks the log backwards
-/// and restores the `before` image of every change belonging to a transaction
-/// that never committed; walking backwards is what makes repeated changes to the
-/// same page unwind in the right order.
+/// The key rule is the page-lsn test. Every page image carries the lsn of the
+/// change that produced it, and that lsn is also stamped into the page. An image
+/// may only be applied when it is *newer* than what the page already reflects.
+/// Without this test, redo would replay stale images and undo would restore a
+/// page to a version predating commits that landed afterwards — which is exactly
+/// how a physical undo of one transaction can erase another's committed rows.
 pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
     let records = wal.read_all()?;
     let mut report = RecoveryReport::default();
@@ -323,7 +324,12 @@ pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
             None => continue,
         };
         let mut guard = buffer.pin(PageId(page))?;
-        *guard.page_mut() = Page::from_disk(after)?;
+        // Redo only if the page has not already absorbed this change.
+        if guard.page().lsn() >= r.lsn.0 && guard.page().lsn() != 0 {
+            continue;
+        }
+        let image = Page::from_disk(after)?;
+        *guard.page_mut() = image;
         report.pages_redone += 1;
         report.records_replayed += 1;
     }
@@ -341,7 +347,17 @@ pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
             None => continue,
         };
         let mut guard = buffer.pin(PageId(page))?;
-        *guard.page_mut() = Page::from_disk(before)?;
+        // Undo only what this log record actually describes: the page must still
+        // be at the version this change produced. A page that has since moved on
+        // belongs to a later change and restoring an older image would destroy it.
+        if guard.page().lsn() != r.lsn.0 {
+            continue;
+        }
+        let restored = Page::from_disk(before)?;
+        let restored_lsn = r.lsn.0.saturating_sub(1);
+        let mut restored = restored;
+        restored.set_lsn(restored_lsn);
+        *guard.page_mut() = restored;
         report.pages_undone += 1;
     }
 

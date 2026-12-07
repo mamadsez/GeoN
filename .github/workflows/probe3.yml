@@ -1,9 +1,0 @@
-name: probe3
-on: workflow_dispatch
-permissions:
-  contents: read
-jobs:
-  ping:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo alive

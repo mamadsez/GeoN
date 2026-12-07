@@ -1,6 +1,8 @@
 # GeoN — Roadmap
 
-> Status: **Phase 0 complete; Phase 1 prototype verified end to end** (all CI jobs green, 166 tests, 11/11 Shapely cross-checks). Last updated 2026-12-06.
+> Status: **Phase 0 complete; Phase 1 prototype verified end to end.** Phase 2
+> storage engine written and unit-tested: 72/72 storage unit tests pass, 11/12
+> crash-recovery tests pass. Last updated 2026-12-07.
 > This document tracks *what is planned*; `PROJECT_MASTER.md` §E tracks *what exists*.
 
 ## Phase overview

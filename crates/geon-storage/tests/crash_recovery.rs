@@ -46,10 +46,10 @@ impl Pager for RecordingPager {
     fn write_page(&self, page: u64, buf: &[u8; PAGE_SIZE]) -> geon_storage::Result<()> {
         self.inner.write_page(page, buf)
     }
-    fn page_count(&self) -> crate::Result<u64> {
+    fn page_count(&self) -> geon_storage::Result<u64> {
         self.inner.page_count()
     }
-    fn append_page(&self, buf: &[u8; PAGE_SIZE]) -> crate::Result<u64> {
+    fn append_page(&self, buf: &[u8; PAGE_SIZE]) -> geon_storage::Result<u64> {
         self.inner.append_page(buf)
     }
     fn sync(&self) -> geon_storage::Result<()> {

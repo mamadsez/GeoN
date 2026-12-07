@@ -209,7 +209,9 @@ impl BufferPool {
 
     pub fn pin(&self, id: PageId) -> Result<PageGuard<'_>> {
         let shard_idx = self.shard_for(id);
-        let mut shard = self.shards[shard_idx].lock().map_err(|_| StorageError::Closed)?;
+        let mut shard = self.shards[shard_idx]
+            .lock()
+            .map_err(|_| StorageError::Closed)?;
 
         if let Some(&frame) = shard.index.get(&id) {
             shard.frames[frame].pin += 1;
@@ -232,9 +234,7 @@ impl BufferPool {
             Some(f) => f,
             None => {
                 let victim = shard.clock_victim().ok_or_else(|| {
-                    StorageError::Conflict(format!(
-                        "every frame in shard {shard_idx} is pinned"
-                    ))
+                    StorageError::Conflict(format!("every frame in shard {shard_idx} is pinned"))
                 })?;
                 // A dirty victim is written back before its frame is reused;
                 // dropping it silently would lose a committed change.

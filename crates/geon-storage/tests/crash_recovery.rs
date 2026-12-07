@@ -196,7 +196,10 @@ fn torn_record_write_is_detected() {
         .expect("append");
     assert!(lsn.0 > 0);
     let mut raw = std::fs::read(&path).expect("read");
-    assert!(!raw.is_empty(), "the appended record must have been written");
+    assert!(
+        !raw.is_empty(),
+        "the appended record must have been written"
+    );
     let last = raw.len() - 1;
     raw[last] ^= 0xFF;
     std::fs::write(&path, &raw).expect("write");
@@ -356,7 +359,9 @@ fn every_truncation_point_yields_a_consistent_table() {
         recover(&buffer2, &cut_wal).expect("recover must not panic on a torn log");
 
         let recovered_heap = reopen(&pager).expect("reopen heap");
-        let rows = recovered_heap.scan(&buffer2).expect("scan must work after recovery");
+        let rows = recovered_heap
+            .scan(&buffer2)
+            .expect("scan must work after recovery");
         assert!(
             rows.len() <= durable,
             "truncation at {cut} produced more rows than were ever committed"

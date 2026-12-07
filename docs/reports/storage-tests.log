@@ -1,0 +1,176 @@
+[1m[92m    Updating[0m crates.io index
+[1m[92m   Compiling[0m geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
+[1m[92m   Compiling[0m geon-storage v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-storage)
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 11.57s
+[1m[92m     Running[0m unittests src/lib.rs (target/debug/build/geon-storage/2db04f95cbef5d70/out/geon_storage-2db04f95cbef5d70)
+
+running 72 tests
+test buffer::tests::dirty_evicted_page_is_not_silently_dropped ... ok
+test buffer::tests::dirty_pages_are_flushed_on_demand ... ok
+test buffer::tests::eviction_writes_back_and_pages_stay_findable ... ok
+test buffer::tests::concurrent_pins_do_not_lose_writes ... ok
+test buffer::tests::hit_ratio_reflects_repeated_access ... ok
+test buffer::tests::page_ids_map_to_shards_by_mask ... ok
+test buffer::tests::independent_shards_do_not_block_each_other ... ok
+test buffer::tests::pages_on_disk_have_valid_checksums ... ok
+test checksum::tests::detects_single_bit_flip ... ok
+test checksum::tests::incremental_matches_oneshot ... ok
+test checksum::tests::known_vectors ... ok
+test heap::tests::compact_reclaims_space_from_deleted_records ... ok
+test heap::tests::empty_page_has_full_payload_free ... ok
+test heap::tests::fills_a_page_then_stops_cleanly ... ok
+test heap::tests::inserts_and_reads_back ... ok
+test buffer::tests::write_then_read_round_trips_through_the_pool ... ok
+test heap::tests::rejects_writes_to_wrong_page_type ... ok
+test heap::tests::reports_no_room_instead_of_corrupting ... ok
+test heap::tests::slot_ids_are_stable_across_delete_and_compact ... ok
+test heap::tests::survives_disk_round_trip ... ok
+test heapfile::tests::abort_restores_deleted_rows ... ok
+test heapfile::tests::delete_then_scan_skips_the_row ... ok
+test heapfile::tests::rejects_row_ids_from_another_heap ... ok
+test heapfile::tests::inserts_span_pages_and_read_back ... ok
+test heapfile::tests::update_growing_the_row_allocates_a_new_address ... ok
+test heapfile::tests::update_in_place_keeps_the_page ... ok
+test heapfile::tests::scan_order_is_insertion_order ... ok
+test mvcc::tests::abort_is_terminal ... ok
+test mvcc::tests::bootstrap_writes_are_always_visible ... ok
+test mvcc::tests::commit_stamps_follow_commit_order_not_begin_order ... ok
+test mvcc::tests::committing_an_unknown_xid_is_rejected ... ok
+test mvcc::tests::double_commit_is_rejected ... ok
+test mvcc::tests::oldest_in_progress_tracks_open_transactions ... ok
+test mvcc::tests::read_snapshot_sees_everything_committed_so_far ... ok
+test mvcc::tests::uncommitted_version_is_never_visible ... ok
+test mvcc::tests::vacuum_keeps_in_progress_transactions ... ok
+test mvcc::tests::version_visibility_respects_both_bounds ... ok
+test mvcc::tests::xids_are_unique_and_increasing ... ok
+test page::tests::page_type_codes_are_stable ... ok
+test page::tests::rejects_torn_write ... ok
+test page::tests::rejects_wrong_length ... ok
+test page::tests::round_trips_through_disk_encoding ... ok
+test pager::tests::file_pager_appends_and_reads_back ... ok
+test pager::tests::file_pager_survives_reopen ... ok
+test pager::tests::memory_pager_matches_file_semantics ... ok
+test pager::tests::reading_past_the_end_is_an_error_not_a_short_read ... ok
+test pager::tests::truncated_file_is_reported_as_corrupt ... ok
+test rtree::tests::duplicate_bboxes_are_all_found ... ok
+test rtree::tests::empty_tree_answers_nothing ... ok
+test rtree::tests::emptying_the_tree_restores_empty_state ... ok
+test rtree::tests::many_inserts_keep_invariants ... ok
+test rtree::tests::point_entries_at_identical_coordinates ... ok
+test rtree::tests::removal_keeps_invariants ... ok
+test rtree::tests::removal_of_absent_id_is_false ... ok
+test heapfile::tests::vacuum_reclaims_space_from_deleted_rows ... ok
+test rtree::tests::search_all_returns_every_entry ... ok
+test rtree::tests::search_matches_brute_force ... ok
+test rtree::tests::single_insert_and_search ... ok
+test rtree::tests::updated_location_is_found_after_reinsert ... ok
+test wal::tests::analyze_classifies_winners_and_losers ... ok
+test wal::tests::appends_are_ordered_and_durable_after_flush ... ok
+test wal::tests::corrupt_byte_is_detected ... ok
+test wal::tests::decode_records_stops_at_first_bad_record ... ok
+test wal::tests::empty_log_has_no_records ... ok
+test wal::tests::group_commit_flushes_once_for_concurrent_callers ... ok
+test wal::tests::payload_on_header_only_record_is_rejected ... ok
+test wal::tests::record_round_trips ... ok
+test wal::tests::record_without_page_encodes_none ... ok
+test wal::tests::reopen_continues_the_sequence ... ok
+test wal::tests::torn_tail_is_discarded_on_reopen ... ok
+test wal::tests::truncate_resets_the_file_not_the_sequence ... ok
+test rtree::tests::scaled_up_shared_index_shape ... ok
+
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+[1m[92m     Running[0m tests/crash_recovery.rs (target/debug/build/geon-storage/bb9e80d6fdaf141f/out/crash_recovery-bb9e80d6fdaf141f)
+
+running 11 tests
+test checkpoint_then_crash_keeps_everything ... ok
+test clean_reopen_loses_nothing ... ok
+
+thread 'crash_during_load_leaves_either_all_or_nothing' (2278) panicked at crates/geon-storage/tests/crash_recovery.rs:405:5:
+assertion `left == right` failed: an uncommitted batch must not survive a crash
+  left: 200
+ right: 0
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/panicking.rs:676:5
+   1: core::panicking::panic_fmt
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:447:23
+   3: core::panicking::assert_failed::<usize, usize>
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:407:5
+   4: crash_recovery::crash_during_load_leaves_either_all_or_nothing
+             at ./tests/crash_recovery.rs:405:5
+   5: crash_recovery::crash_during_load_leaves_either_all_or_nothing::{closure#0}
+             at ./tests/crash_recovery.rs:380:52
+   6: <crash_recovery::crash_during_load_leaves_either_all_or_nothing::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test crash_during_load_leaves_either_all_or_nothing ... FAILED
+test committed_batch_survives_with_every_row ... ok
+test page_ids_in_the_report_are_not_reused_across_append ... ok
+
+thread 'randomized_kill_points_never_resurrect_uncommitted_rows' (2281) panicked at crates/geon-storage/tests/crash_recovery.rs:251:5:
+assertion `left == right` failed: no transaction was left half-committed
+  left: 3000
+ right: 0
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/panicking.rs:676:5
+   1: core::panicking::panic_fmt
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:447:23
+   3: core::panicking::assert_failed::<usize, usize>
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:407:5
+   4: crash_recovery::randomized_kill_points_never_resurrect_uncommitted_rows
+             at ./tests/crash_recovery.rs:251:5
+   5: crash_recovery::randomized_kill_points_never_resurrect_uncommitted_rows::{closure#0}
+             at ./tests/crash_recovery.rs:214:61
+   6: <crash_recovery::randomized_kill_points_never_resurrect_uncommitted_rows::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test randomized_kill_points_never_resurrect_uncommitted_rows ... FAILED
+test recovery_is_idempotent ... ok
+test torn_page_write_is_detected ... ok
+test torn_record_write_is_detected ... ok
+
+thread 'uncommitted_transaction_is_fully_undone' (2301) panicked at crates/geon-storage/tests/crash_recovery.rs:161:5:
+assertion `left == right` failed
+  left: 0
+ right: 1
+stack backtrace:
+   0: __rustc::rust_begin_unwind
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/panicking.rs:676:5
+   1: core::panicking::panic_fmt
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:80:14
+   2: core::panicking::assert_failed_inner
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:452:17
+   3: core::panicking::assert_failed::<usize, usize>
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:407:5
+   4: crash_recovery::uncommitted_transaction_is_fully_undone
+             at ./tests/crash_recovery.rs:161:5
+   5: crash_recovery::uncommitted_transaction_is_fully_undone::{closure#0}
+             at ./tests/crash_recovery.rs:136:45
+   6: <crash_recovery::uncommitted_transaction_is_fully_undone::{closure#0} as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+   7: <fn() -> core::result::Result<(), alloc::string::String> as core::ops::function::FnOnce<()>>::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/ops/function.rs:250:5
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+test uncommitted_transaction_is_fully_undone ... FAILED
+test every_truncation_point_yields_a_consistent_table ... ok
+
+failures:
+
+failures:
+    crash_during_load_leaves_either_all_or_nothing
+    randomized_kill_points_never_resurrect_uncommitted_rows
+    uncommitted_transaction_is_fully_undone
+
+test result: FAILED. 8 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 39.04s
+
+[1m[91merror[0m: test failed, to rerun pass `-p geon-storage --test crash_recovery`

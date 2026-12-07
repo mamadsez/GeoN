@@ -1,7 +1,280 @@
 [1m[92m    Updating[0m crates.io index
 [1m[92m   Compiling[0m geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
 [1m[92m   Compiling[0m geon-storage v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-storage)
-[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 11.37s
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.04s
-[1m[92m  Executable[0m unittests src/lib.rs (target/debug/build/geon-storage/2db04f95cbef5d70/out/geon_storage-2db04f95cbef5d70)
-[1m[92m  Executable[0m tests/crash_recovery.rs (target/debug/build/geon-storage/bb9e80d6fdaf141f/out/crash_recovery-bb9e80d6fdaf141f)
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:127:33
+    [1m[94m|[0m
+[1m[94m127[0m [1m[94m|[0m     let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                          [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                          [1m[94m|[0m
+    [1m[94m|[0m                          [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:163:33
+    [1m[94m|[0m
+[1m[94m163[0m [1m[94m|[0m     let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                          [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                          [1m[94m|[0m
+    [1m[94m|[0m                          [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:241:33
+    [1m[94m|[0m
+[1m[94m241[0m [1m[94m|[0m     let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                          [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<RecordingPager>`[0m
+    [1m[94m|[0m                          [1m[94m|[0m
+    [1m[94m|[0m                          [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mRecordingPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `RecordingPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:276:38
+    [1m[94m|[0m
+[1m[94m276[0m [1m[94m|[0m     let first: Vec<Vec<u8>> = reopen(&pager)
+    [1m[94m|[0m                               [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                               [1m[94m|[0m
+    [1m[94m|[0m                               [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:286:39
+    [1m[94m|[0m
+[1m[94m286[0m [1m[94m|[0m     let second: Vec<Vec<u8>> = reopen(&pager)
+    [1m[94m|[0m                                [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                                [1m[94m|[0m
+    [1m[94m|[0m                                [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:322:33
+    [1m[94m|[0m
+[1m[94m322[0m [1m[94m|[0m     let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                          [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                          [1m[94m|[0m
+    [1m[94m|[0m                          [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:358:37
+    [1m[94m|[0m
+[1m[94m358[0m [1m[94m|[0m         let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                              [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                              [1m[94m|[0m
+    [1m[94m|[0m                              [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:426:33
+    [1m[94m|[0m
+[1m[94m426[0m [1m[94m|[0m     let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                          [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                          [1m[94m|[0m
+    [1m[94m|[0m                          [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1mFor more information about this error, try `rustc --explain E0308`.[0m
+[1m[91merror[0m: could not compile `geon-storage` (test "crash_recovery") due to 8 previous errors
+[1m[92m   Compiling[0m geon-storage v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-storage)
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:127:33
+    [1m[94m|[0m
+[1m[94m127[0m [1m[94m|[0m     let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                          [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                          [1m[94m|[0m
+    [1m[94m|[0m                          [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:163:33
+    [1m[94m|[0m
+[1m[94m163[0m [1m[94m|[0m     let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                          [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                          [1m[94m|[0m
+    [1m[94m|[0m                          [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:241:33
+    [1m[94m|[0m
+[1m[94m241[0m [1m[94m|[0m     let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                          [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<RecordingPager>`[0m
+    [1m[94m|[0m                          [1m[94m|[0m
+    [1m[94m|[0m                          [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mRecordingPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `RecordingPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:276:38
+    [1m[94m|[0m
+[1m[94m276[0m [1m[94m|[0m     let first: Vec<Vec<u8>> = reopen(&pager)
+    [1m[94m|[0m                               [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                               [1m[94m|[0m
+    [1m[94m|[0m                               [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:286:39
+    [1m[94m|[0m
+[1m[94m286[0m [1m[94m|[0m     let second: Vec<Vec<u8>> = reopen(&pager)
+    [1m[94m|[0m                                [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                                [1m[94m|[0m
+    [1m[94m|[0m                                [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:322:33
+    [1m[94m|[0m
+[1m[94m322[0m [1m[94m|[0m     let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                          [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                          [1m[94m|[0m
+    [1m[94m|[0m                          [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:358:37
+    [1m[94m|[0m
+[1m[94m358[0m [1m[94m|[0m         let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                              [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                              [1m[94m|[0m
+    [1m[94m|[0m                              [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1m[91merror[E0308][0m[1m: mismatched types[0m
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:426:33
+    [1m[94m|[0m
+[1m[94m426[0m [1m[94m|[0m     let recovered_heap = reopen(&pager).expect("reopen heap");
+    [1m[94m|[0m                          [1m[94m------[0m [1m[91m^^^^^^[0m [1m[91mexpected `&Arc<dyn Pager>`, found `&Arc<MemoryPager>`[0m
+    [1m[94m|[0m                          [1m[94m|[0m
+    [1m[94m|[0m                          [1m[94marguments to this function are incorrect[0m
+    [1m[94m|[0m
+    [1m[94m= [0m[1mnote[0m: expected reference `&Arc<[1m[35m(dyn Pager + 'static)[0m>`
+               found reference `&Arc<[1m[35mMemoryPager[0m>`
+    [1m[94m= [0m[1mhelp[0m: `MemoryPager` implements `Pager` so you could box the found value and coerce it to the trait object `Box<dyn Pager>`, you will have to change the expected type as well
+[1m[92mnote[0m: function defined here
+   [1m[94m--> [0mcrates/geon-storage/tests/crash_recovery.rs:95:4
+    [1m[94m|[0m
+[1m[94m 95[0m [1m[94m|[0m fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+    [1m[94m|[0m    [1m[92m^^^^^^[0m [1m[94m----------------------[0m
+
+[1mFor more information about this error, try `rustc --explain E0308`.[0m
+[1m[91merror[0m: could not compile `geon-storage` (test "crash_recovery") due to 8 previous errors

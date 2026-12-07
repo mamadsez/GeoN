@@ -286,7 +286,11 @@ impl Wal {
             let highest = batch.iter().map(|l| l.0).max().unwrap_or(target.0);
             let bytes = std::mem::take(&mut st.buffer);
 
-            let result = st.file.write_all(&bytes).and_then(|_| st.file.sync_data());
+            let result = st
+                .file
+                .seek(SeekFrom::End(0))
+                .and_then(|_| st.file.write_all(&bytes))
+                .and_then(|_| st.file.sync_data());
 
             match result {
                 Ok(()) => {
@@ -309,6 +313,9 @@ impl Wal {
     pub fn sync(&self) -> Result<()> {
         let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
         let bytes = std::mem::take(&mut st.buffer);
+        st.file
+            .seek(SeekFrom::End(0))
+            .map_err(|e| StorageError::Io(format!("seek wal end: {e}")))?;
         st.file
             .write_all(&bytes)
             .map_err(|e| StorageError::Io(format!("wal write: {e}")))?;
@@ -355,7 +362,9 @@ impl Wal {
             .set_len(0)
             .map_err(|e| StorageError::Io(format!("truncate wal: {e}")))?;
         st.file.seek(SeekFrom::Start(0)).ok();
-        st.durable = st.next_lsn;
+        // The file is now empty, so no lsn is durable. Keeping the old watermark
+        // would make the next flush_to() return without writing.
+        st.durable = 0;
         Ok(())
     }
 }

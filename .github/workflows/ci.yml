@@ -64,7 +64,7 @@ jobs:
       - name: Storage tests
         run: |
           set +e
-          GEON_RECOVERY_DEBUG=1 cargo test --locked -p geon-storage -- --nocapture > /tmp/storage-tests.log 2>&1
+          cargo test --locked -p geon-storage -- --nocapture > /tmp/storage-tests.log 2>&1
           STATUS=$?
           if [ $STATUS -ne 0 ]; then
             mkdir -p docs/reports

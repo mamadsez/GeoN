@@ -1,4 +1,4 @@
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.03s
 [1m[92m     Running[0m unittests src/lib.rs (target/debug/build/geon-storage/2db04f95cbef5d70/out/geon_storage-2db04f95cbef5d70)
 
 running 72 tests
@@ -27,8 +27,8 @@ test heapfile::tests::abort_restores_deleted_rows ... ok
 test heapfile::tests::rejects_row_ids_from_another_heap ... ok
 test heapfile::tests::inserts_span_pages_and_read_back ... ok
 test heapfile::tests::update_growing_the_row_allocates_a_new_address ... ok
-test heapfile::tests::update_in_place_keeps_the_page ... ok
 test heapfile::tests::scan_order_is_insertion_order ... ok
+test heapfile::tests::update_in_place_keeps_the_page ... ok
 test mvcc::tests::abort_is_terminal ... ok
 test mvcc::tests::bootstrap_writes_are_always_visible ... ok
 test mvcc::tests::commit_stamps_follow_commit_order_not_begin_order ... ok
@@ -75,7 +75,7 @@ test wal::tests::torn_tail_is_discarded_on_reopen ... ok
 test wal::tests::truncate_resets_the_file_not_the_sequence ... ok
 test rtree::tests::scaled_up_shared_index_shape ... ok
 
-test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
 
 [1m[92m     Running[0m tests/crash_recovery.rs (target/debug/build/geon-storage/bb9e80d6fdaf141f/out/crash_recovery-bb9e80d6fdaf141f)
 
@@ -83,7 +83,7 @@ running 11 tests
 test checkpoint_then_crash_keeps_everything ... ok
 test clean_reopen_loses_nothing ... ok
 
-thread 'crash_during_load_leaves_either_all_or_nothing' (2444) panicked at crates/geon-storage/tests/crash_recovery.rs:404:5:
+thread 'crash_during_load_leaves_either_all_or_nothing' (2324) panicked at crates/geon-storage/tests/crash_recovery.rs:404:5:
 assertion `left == right` failed: an uncommitted batch must not survive a crash
   left: 200
  right: 0
@@ -109,7 +109,7 @@ test crash_during_load_leaves_either_all_or_nothing ... FAILED
 test committed_batch_survives_with_every_row ... ok
 test page_ids_in_the_report_are_not_reused_across_append ... ok
 
-thread 'randomized_kill_points_never_resurrect_uncommitted_rows' (2447) panicked at crates/geon-storage/tests/crash_recovery.rs:251:5:
+thread 'randomized_kill_points_never_resurrect_uncommitted_rows' (2328) panicked at crates/geon-storage/tests/crash_recovery.rs:251:5:
 assertion `left == right` failed: no transaction was left half-committed
   left: 3000
  right: 0
@@ -135,7 +135,7 @@ test randomized_kill_points_never_resurrect_uncommitted_rows ... FAILED
 test recovery_is_idempotent ... ok
 test torn_page_write_is_detected ... ok
 
-thread 'torn_record_write_is_detected' (2455) panicked at crates/geon-storage/tests/crash_recovery.rs:199:5:
+thread 'torn_record_write_is_detected' (2346) panicked at crates/geon-storage/tests/crash_recovery.rs:199:5:
 the appended record must have been written
 stack backtrace:
    0: __rustc::rust_begin_unwind
@@ -153,7 +153,7 @@ stack backtrace:
 note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
 test torn_record_write_is_detected ... FAILED
 
-thread 'uncommitted_transaction_is_fully_undone' (2456) panicked at crates/geon-storage/tests/crash_recovery.rs:161:5:
+thread 'uncommitted_transaction_is_fully_undone' (2347) panicked at crates/geon-storage/tests/crash_recovery.rs:161:5:
 assertion `left == right` failed
   left: 0
  right: 1
@@ -187,6 +187,6 @@ failures:
     torn_record_write_is_detected
     uncommitted_transaction_is_fully_undone
 
-test result: FAILED. 7 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 89.77s
+test result: FAILED. 7 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 63.98s
 
 [1m[91merror[0m: test failed, to rerun pass `-p geon-storage --test crash_recovery`

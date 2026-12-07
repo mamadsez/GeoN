@@ -1,7 +1,7 @@
 [1m[92m    Updating[0m crates.io index
 [1m[92m   Compiling[0m geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
 [1m[92m   Compiling[0m geon-storage v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-storage)
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 8.66s
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 9.06s
 [1m[92m     Running[0m unittests src/lib.rs (target/debug/build/geon-storage/2db04f95cbef5d70/out/geon_storage-2db04f95cbef5d70)
 
 running 72 tests
@@ -12,26 +12,26 @@ test buffer::tests::hit_ratio_reflects_repeated_access ... ok
 test buffer::tests::eviction_writes_back_and_pages_stay_findable ... ok
 test buffer::tests::page_ids_map_to_shards_by_mask ... ok
 test buffer::tests::pages_on_disk_have_valid_checksums ... ok
+test buffer::tests::independent_shards_do_not_block_each_other ... ok
 test buffer::tests::write_then_read_round_trips_through_the_pool ... ok
 test checksum::tests::detects_single_bit_flip ... ok
-test checksum::tests::incremental_matches_oneshot ... ok
 test checksum::tests::known_vectors ... ok
+test checksum::tests::incremental_matches_oneshot ... ok
 test heap::tests::compact_reclaims_space_from_deleted_records ... ok
 test heap::tests::empty_page_has_full_payload_free ... ok
-test heap::tests::fills_a_page_then_stops_cleanly ... ok
-test buffer::tests::independent_shards_do_not_block_each_other ... ok
 test heap::tests::inserts_and_reads_back ... ok
-test heap::tests::reports_no_room_instead_of_corrupting ... ok
 test heap::tests::rejects_writes_to_wrong_page_type ... ok
+test heap::tests::reports_no_room_instead_of_corrupting ... ok
 test heap::tests::slot_ids_are_stable_across_delete_and_compact ... ok
+test heap::tests::fills_a_page_then_stops_cleanly ... ok
 test heap::tests::survives_disk_round_trip ... ok
 test heapfile::tests::delete_then_scan_skips_the_row ... ok
 test heapfile::tests::abort_restores_deleted_rows ... ok
 test heapfile::tests::rejects_row_ids_from_another_heap ... ok
 test heapfile::tests::inserts_span_pages_and_read_back ... ok
 test heapfile::tests::update_growing_the_row_allocates_a_new_address ... ok
-test heapfile::tests::scan_order_is_insertion_order ... ok
 test heapfile::tests::update_in_place_keeps_the_page ... ok
+test heapfile::tests::scan_order_is_insertion_order ... ok
 test mvcc::tests::abort_is_terminal ... ok
 test mvcc::tests::bootstrap_writes_are_always_visible ... ok
 test mvcc::tests::commit_stamps_follow_commit_order_not_begin_order ... ok
@@ -78,7 +78,7 @@ test wal::tests::torn_tail_is_discarded_on_reopen ... ok
 test wal::tests::truncate_resets_the_file_not_the_sequence ... ok
 test rtree::tests::scaled_up_shared_index_shape ... ok
 
-test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
 
 [1m[92m     Running[0m tests/crash_recovery.rs (target/debug/build/geon-storage/bb9e80d6fdaf141f/out/crash_recovery-bb9e80d6fdaf141f)
 
@@ -91,9 +91,139 @@ reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 test crash_during_load_leaves_either_all_or_nothing ... ok
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 test committed_batch_survives_with_every_row ... ok
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 test page_ids_in_the_report_are_not_reused_across_append ... ok
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
@@ -2843,28 +2973,13 @@ reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 
-thread 'randomized_kill_points_never_resurrect_uncommitted_rows' (2365) panicked at crates/geon-storage/tests/crash_recovery.rs:291:5:
-assertion `left == right` failed: recovery must produce exactly the committed rows: 15 vs 3000
+thread 'randomized_kill_points_never_resurrect_uncommitted_rows' (2286) panicked at crates/geon-storage/tests/crash_recovery.rs:291:5:
+assertion `left == right` failed: recovery must produce exactly the committed rows: 15 vs 3000 (original pager 43 pages, torn pager 43 pages)
   left: 15
  right: 3000
 stack backtrace:
+reopen: 1 pages in the pager, 1 attached, 0 skipped: []
    0: __rustc::rust_begin_unwind
              at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/panicking.rs:676:5
    1: core::panicking::panic_fmt
@@ -2873,7 +2988,6 @@ stack backtrace:
              at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:447:23
    3: core::panicking::assert_failed::<usize, usize>
              at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/panicking.rs:407:5
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
    4: crash_recovery::randomized_kill_points_never_resurrect_uncommitted_rows
              at ./tests/crash_recovery.rs:291:5
    5: crash_recovery::randomized_kill_points_never_resurrect_uncommitted_rows::{closure#0}
@@ -2891,8 +3005,8 @@ reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 test recovery_is_idempotent ... ok
 test torn_page_write_is_detected ... ok
-test torn_record_write_is_detected ... ok
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
+test torn_record_write_is_detected ... ok
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 test uncommitted_transaction_is_fully_undone ... ok
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
@@ -4589,121 +4703,6 @@ reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-test every_truncation_point_yields_a_consistent_table has been running for over 60 seconds
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
-reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
 reopen: 1 pages in the pager, 1 attached, 0 skipped: []
@@ -5230,6 +5229,6 @@ failures:
 failures:
     randomized_kill_points_never_resurrect_uncommitted_rows
 
-test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 73.53s
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.95s
 
 [1m[91merror[0m: test failed, to rerun pass `-p geon-storage --test crash_recovery`

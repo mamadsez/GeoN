@@ -190,7 +190,7 @@ impl RTree {
         }
     }
 
-    fn pick_seeds(&self, entries: &[(BBox, u64)]) -> (usize, usize) {
+    fn pick_seeds<T>(&self, entries: &[(BBox, T)]) -> (usize, usize) {
         let mut worst = (0usize, 1usize);
         let mut worst_waste = f64::NEG_INFINITY;
         for i in 0..entries.len() {

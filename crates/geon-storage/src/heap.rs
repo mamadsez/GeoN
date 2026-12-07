@@ -10,12 +10,12 @@
 //! ```
 
 use crate::error::{Result, StorageError};
-use crate::page::{Page, PageType, HEADER_SIZE};
+use crate::page::{Page, PageType, HEADER_SIZE, PAGE_SIZE};
 
 const SLOT_SIZE: usize = 6;
 pub const SLOT_DELETED: u8 = 1;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SlotId(pub u16);
 
 /// Allocation state of one slotted page.

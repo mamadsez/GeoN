@@ -11,7 +11,6 @@
 //! separate index: the first record whose length or checksum disagrees with the
 //! file ends the valid prefix.
 
-use std::collections::VecDeque;
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -260,7 +259,7 @@ impl Wal {
         if st.durable >= target.0 {
             return Ok(());
         }
-        st.queue.push_back(target);
+        st.queue.push(target);
         loop {
             if st.durable >= target.0 {
                 return Ok(());

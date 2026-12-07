@@ -13,7 +13,7 @@ use std::sync::Mutex;
 use crate::error::{Result, StorageError};
 use crate::page::PAGE_SIZE;
 
-pub trait Pager: Send {
+pub trait Pager: Send + Sync {
     /// Reads exactly one page. Implementations must return `PageOutOfRange` for
     /// ids past the end rather than a short read.
     fn read_page(&self, page: u64, buf: &mut [u8; PAGE_SIZE]) -> Result<()>;

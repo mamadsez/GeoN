@@ -169,7 +169,7 @@ impl TransactionManager {
             txn.state = TxnState::Aborted;
             return Ok(0);
         }
-        if txn.state == TxnState::Committed(_) {
+        if matches!(txn.state, TxnState::Committed(_)) {
             return Err(StorageError::Invalid(
                 "cannot abort a committed transaction".into(),
             ));
@@ -260,12 +260,12 @@ pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
         .collect();
 
     let page_count = buffer.pager().page_count()?;
-    let split = |payload: &[u8]| -> Option<(&[u8], &[u8])> {
+    fn split(payload: &[u8]) -> Option<(&[u8], &[u8])> {
         if payload.len() != crate::page::PAGE_SIZE * 2 {
             return None;
         }
         Some(payload.split_at(crate::page::PAGE_SIZE))
-    };
+    }
 
     for r in &records {
         if r.kind != LogKind::PageImage {

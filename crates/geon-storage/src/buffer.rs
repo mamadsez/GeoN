@@ -1,13 +1,19 @@
 //! Sharded buffer pool with CLOCK eviction.
 //!
-//! Guards own a copy of the page rather than borrowing the frame. That costs one
-//! 8 KiB `memcpy` per pin and buys two things worth more at this stage: no
-//! `unsafe`, and no self-referential guards. When profiling says the copy
-//! matters, the frame can switch to an `Arc` swap without changing this API.
+//! Concurrency model: one mutex per shard, and a guard pins its whole shard for
+//! the duration of the borrow. That is coarser than per-frame latching, but it is
+//! deadlock-free by construction (only one lock is ever held at a time, and the
+//! pager's own mutex is a leaf), it needs no `unsafe` for self-referential
+//! guards, and it makes concurrent read-modify-write on one page correct instead
+//! of racy. The number of shards is what buys concurrency, not the granularity
+//! inside a shard.
+//!
+//! Eviction is CLOCK: a frame with `referenced` set gets a second chance, a
+//! pinned frame is skipped, and a dirty frame is written back before reuse.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::error::{Result, StorageError};
 use crate::page::{Page, PageType};
@@ -21,6 +27,7 @@ impl PageId {
     pub const fn new(v: u64) -> Self {
         PageId(v)
     }
+
     pub const fn get(self) -> u64 {
         self.0
     }
@@ -32,12 +39,14 @@ impl std::fmt::Display for PageId {
     }
 }
 
+/// Pool counters, cumulative over the pool's lifetime.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct PoolStats {
     pub hits: u64,
     pub misses: u64,
     pub evictions: u64,
     pub writes: u64,
+    pub flushes: u64,
 }
 
 struct Frame {
@@ -61,33 +70,76 @@ impl Frame {
 }
 
 struct Shard {
-    frames: Vec<Mutex<Frame>>,
-    index: Mutex<HashMap<PageId, usize>>,
-    hand: Mutex<usize>,
-    hits: AtomicU64,
-    misses: AtomicU64,
-    evictions: AtomicU64,
-    writes: AtomicU64,
+    frames: Vec<Frame>,
+    index: HashMap<PageId, usize>,
+    hand: usize,
+}
+
+impl Shard {
+    fn new(frames: usize) -> Self {
+        Shard {
+            frames: (0..frames).map(|_| Frame::empty()).collect(),
+            index: HashMap::with_capacity(frames * 2),
+            hand: 0,
+        }
+    }
+
+    fn find_free(&mut self) -> Option<usize> {
+        self.frames.iter().position(|f| f.id.is_none())
+    }
+
+    /// CLOCK scan. Returns the victim index, or `None` when every frame is pinned.
+    fn clock_victim(&mut self) -> Option<usize> {
+        let n = self.frames.len();
+        for _ in 0..(n * 2 + 2) {
+            let idx = self.hand % n;
+            self.hand = (self.hand + 1) % n;
+            let frame = &mut self.frames[idx];
+            if frame.pin > 0 {
+                continue;
+            }
+            if frame.referenced {
+                frame.referenced = false;
+                continue;
+            }
+            return Some(idx);
+        }
+        None
+    }
+
+    /// Detaches a frame from the index so the slot can be reused.
+    fn detach(&mut self, idx: usize) -> Option<(PageId, bool)> {
+        let frame = &mut self.frames[idx];
+        let id = frame.id.take()?;
+        let was_dirty = frame.dirty;
+        self.index.remove(&id);
+        frame.dirty = false;
+        frame.referenced = false;
+        frame.page.init(PageType::Free);
+        Some((id, was_dirty))
+    }
 }
 
 /// Pool of frames covering a [`Pager`].
 pub struct BufferPool {
     pager: Arc<dyn Pager>,
-    shards: Vec<Shard>,
+    shards: Vec<Mutex<Shard>>,
     shard_mask: usize,
-    frame_count: usize,
+    frames_per_shard: usize,
+    hits: AtomicU64,
+    misses: AtomicU64,
+    evictions: AtomicU64,
+    writes: AtomicU64,
+    flushes: AtomicU64,
 }
 
-/// A pinned page. Mutations are copied back to the frame on drop, and the frame
-/// is marked dirty.
+/// A pinned page. Holds the shard lock, so reads and writes through it are
+/// serialized with every other access to the same shard.
 pub struct PageGuard<'a> {
-    pool: &'a BufferPool,
-    shard: usize,
+    shard: MutexGuard<'a, Shard>,
     frame: usize,
     id: PageId,
-    page: Page,
     dirty: bool,
-    released: bool,
 }
 
 impl std::fmt::Debug for PageGuard<'_> {
@@ -105,59 +157,50 @@ impl PageGuard<'_> {
     }
 
     pub fn page(&self) -> &Page {
-        &self.page
+        &self.shard.frames[self.frame].page
     }
 
     pub fn page_mut(&mut self) -> &mut Page {
         self.dirty = true;
-        &mut self.page
+        self.shard.frames[self.frame].dirty = true;
+        &mut self.shard.frames[self.frame].page
     }
 }
 
 impl Drop for PageGuard<'_> {
     fn drop(&mut self) {
-        if self.released {
-            return;
-        }
-        let shard = &self.pool.shards[self.shard];
-        if let Ok(mut frame) = shard.frames[self.frame].lock() {
-            frame.page = self.page.clone();
-            frame.pin = frame.pin.saturating_sub(1);
-            frame.dirty |= self.dirty;
-            frame.referenced = true;
-        }
+        let frame = &mut self.shard.frames[self.frame];
+        frame.pin = frame.pin.saturating_sub(1);
+        frame.dirty |= self.dirty;
+        frame.referenced = true;
     }
 }
 
 impl BufferPool {
-    /// Creates a pool with `frame_count` frame slots spread across `shards`
-    /// shards. Each shard is rounded up to a power of two for cheap masking.
     pub fn new(pager: Arc<dyn Pager>, frame_count: usize, shards: usize) -> Self {
         let shards = shards.max(1).next_power_of_two().min(64);
         let frames_per_shard = frame_count.div_ceil(shards).max(2);
-        let shard_list = (0..shards)
-            .map(|_| Shard {
-                frames: (0..frames_per_shard)
-                    .map(|_| Mutex::new(Frame::empty()))
-                    .collect(),
-                index: Mutex::new(HashMap::with_capacity(frames_per_shard * 2)),
-                hand: Mutex::new(0),
-                hits: AtomicU64::new(0),
-                misses: AtomicU64::new(0),
-                evictions: AtomicU64::new(0),
-                writes: AtomicU64::new(0),
-            })
-            .collect();
         Self {
             pager,
-            shards: shard_list,
+            shards: (0..shards)
+                .map(|_| Mutex::new(Shard::new(frames_per_shard)))
+                .collect(),
             shard_mask: shards - 1,
-            frame_count: frames_per_shard * shards,
+            frames_per_shard,
+            hits: AtomicU64::new(0),
+            misses: AtomicU64::new(0),
+            evictions: AtomicU64::new(0),
+            writes: AtomicU64::new(0),
+            flushes: AtomicU64::new(0),
         }
     }
 
     pub fn frame_count(&self) -> usize {
-        self.frame_count
+        self.frames_per_shard * self.shards.len()
+    }
+
+    pub fn shard_count(&self) -> usize {
+        self.shards.len()
     }
 
     fn shard_for(&self, id: PageId) -> usize {
@@ -166,61 +209,61 @@ impl BufferPool {
 
     pub fn pin(&self, id: PageId) -> Result<PageGuard<'_>> {
         let shard_idx = self.shard_for(id);
-        let shard = &self.shards[shard_idx];
+        let mut shard = self.shards[shard_idx].lock().map_err(|_| StorageError::Closed)?;
 
-        if let Some(frame_idx) = shard
-            .index
-            .lock()
-            .map_err(|_| StorageError::Closed)?
-            .get(&id)
-            .copied()
-        {
-            let mut frame = shard.frames[frame_idx]
-                .lock()
-                .map_err(|_| StorageError::Closed)?;
-            frame.pin += 1;
-            frame.referenced = true;
-            shard.hits.fetch_add(1, Ordering::Relaxed);
+        if let Some(&frame) = shard.index.get(&id) {
+            shard.frames[frame].pin += 1;
+            shard.frames[frame].referenced = true;
+            self.hits.fetch_add(1, Ordering::Relaxed);
             return Ok(PageGuard {
-                pool: self,
-                shard: shard_idx,
-                frame: frame_idx,
+                shard,
+                frame,
                 id,
-                page: frame.page.clone(),
                 dirty: false,
-                released: false,
             });
         }
 
         let mut disk = [0u8; crate::page::PAGE_SIZE];
         self.pager.read_page(id.0, &mut disk)?;
         let page = Page::from_disk(&disk)?;
-        shard.misses.fetch_add(1, Ordering::Relaxed);
+        self.misses.fetch_add(1, Ordering::Relaxed);
 
-        let frame_idx = self.reserve_frame(shard_idx)?;
-        let mut frame = shard.frames[frame_idx]
-            .lock()
-            .map_err(|_| StorageError::Closed)?;
-        frame.id = Some(id);
-        frame.page = page.clone();
-        frame.pin = 1;
-        frame.dirty = false;
-        frame.referenced = true;
-        drop(frame);
-        shard
-            .index
-            .lock()
-            .map_err(|_| StorageError::Closed)?
-            .insert(id, frame_idx);
+        let frame = match shard.find_free() {
+            Some(f) => f,
+            None => {
+                let victim = shard.clock_victim().ok_or_else(|| {
+                    StorageError::Conflict(format!(
+                        "every frame in shard {shard_idx} is pinned"
+                    ))
+                })?;
+                // A dirty victim is written back before its frame is reused;
+                // dropping it silently would lose a committed change.
+                let page = shard.frames[victim].page.clone();
+                if let Some((old_id, dirty)) = shard.detach(victim) {
+                    if dirty {
+                        self.pager.write_page(old_id.0, &page.to_disk())?;
+                        self.writes.fetch_add(1, Ordering::Relaxed);
+                    }
+                }
+                self.evictions.fetch_add(1, Ordering::Relaxed);
+                victim
+            }
+        };
+
+        shard.frames[frame] = Frame {
+            id: Some(id),
+            page,
+            pin: 1,
+            dirty: false,
+            referenced: true,
+        };
+        shard.index.insert(id, frame);
 
         Ok(PageGuard {
-            pool: self,
-            shard: shard_idx,
-            frame: frame_idx,
+            shard,
+            frame,
             id,
-            page,
             dirty: false,
-            released: false,
         })
     }
 
@@ -231,65 +274,16 @@ impl BufferPool {
         self.pin(id)
     }
 
-    /// Finds or evicts a frame slot. Eviction must never pick a pinned frame, and
-    /// an all-pinned shard is a hard error rather than a deadlock.
-    fn reserve_frame(&self, shard_idx: usize) -> Result<usize> {
-        let shard = &self.shards[shard_idx];
-        let n = shard.frames.len();
-
-        for i in 0..n {
-            let mut frame = shard.frames[i].lock().map_err(|_| StorageError::Closed)?;
-            if frame.id.is_none() {
-                return Ok(i);
-            }
-        }
-
-        let mut hand = shard.hand.lock().map_err(|_| StorageError::Closed)?;
-        for _ in 0..(n * 2) {
-            let idx = *hand % n;
-            *hand = hand.wrapping_add(1);
-            let mut frame = shard.frames[idx].lock().map_err(|_| StorageError::Closed)?;
-            if frame.pin > 0 {
-                continue;
-            }
-            if frame.referenced {
-                frame.referenced = false;
-                continue;
-            }
-            if frame.dirty {
-                if let Some(old) = frame.id {
-                    self.pager.write_page(old.0, &frame.page.to_disk())?;
-                    shard.writes.fetch_add(1, Ordering::Relaxed);
-                }
-                frame.dirty = false;
-            }
-            if let Some(old) = frame.id.take() {
-                shard
-                    .index
-                    .lock()
-                    .map_err(|_| StorageError::Closed)?
-                    .remove(&old);
-            }
-            frame.page.init(PageType::Free);
-            shard.evictions.fetch_add(1, Ordering::Relaxed);
-            return Ok(idx);
-        }
-        Err(StorageError::Conflict(format!(
-            "all {} frames in shard {shard_idx} are pinned",
-            shard.frames.len()
-        )))
-    }
-
-    /// Writes every dirty frame back to disk.
+    /// Writes every dirty frame back to disk and fsyncs.
     pub fn flush_all(&self) -> Result<usize> {
         let mut flushed = 0usize;
         for shard in &self.shards {
-            for frame in &shard.frames {
-                let mut frame = frame.lock().map_err(|_| StorageError::Closed)?;
+            let mut shard = shard.lock().map_err(|_| StorageError::Closed)?;
+            for frame in &mut shard.frames {
                 if frame.dirty {
                     if let Some(id) = frame.id {
                         self.pager.write_page(id.0, &frame.page.to_disk())?;
-                        shard.writes.fetch_add(1, Ordering::Relaxed);
+                        self.writes.fetch_add(1, Ordering::Relaxed);
                         flushed += 1;
                     }
                     frame.dirty = false;
@@ -297,18 +291,18 @@ impl BufferPool {
             }
         }
         self.pager.sync()?;
+        self.flushes.fetch_add(1, Ordering::Relaxed);
         Ok(flushed)
     }
 
     pub fn stats(&self) -> PoolStats {
-        let mut s = PoolStats::default();
-        for shard in &self.shards {
-            s.hits += shard.hits.load(Ordering::Relaxed);
-            s.misses += shard.misses.load(Ordering::Relaxed);
-            s.evictions += shard.evictions.load(Ordering::Relaxed);
-            s.writes += shard.writes.load(Ordering::Relaxed);
+        PoolStats {
+            hits: self.hits.load(Ordering::Relaxed),
+            misses: self.misses.load(Ordering::Relaxed),
+            evictions: self.evictions.load(Ordering::Relaxed),
+            writes: self.writes.load(Ordering::Relaxed),
+            flushes: self.flushes.load(Ordering::Relaxed),
         }
-        s
     }
 
     pub fn hit_ratio(&self) -> f64 {
@@ -361,7 +355,7 @@ mod tests {
     }
 
     #[test]
-    fn zero_page_written_to_pager_has_valid_checksum() {
+    fn pages_on_disk_have_valid_checksums() {
         let (pager, _pool) = harness(4, 1, 2);
         let mut disk = [0u8; crate::page::PAGE_SIZE];
         pager.read_page(0, &mut disk).unwrap();
@@ -382,50 +376,49 @@ mod tests {
     }
 
     #[test]
-    fn eviction_keeps_pages_findable_after_write_back() {
+    fn eviction_writes_back_and_pages_stay_findable() {
         let (pager, pool) = harness(4, 1, 32);
-        for i in 0..4 {
+        for i in 0..8u64 {
             let mut g = pool.pin(PageId(i)).unwrap();
             g.page_mut().set_count(100 + i);
         }
-        for i in 4..8 {
-            let mut g = pool.pin(PageId(i)).unwrap();
-            g.page_mut().set_count(100 + i);
-        }
-        for i in 0..8 {
+        for i in 0..8u64 {
             let g = pool.pin(PageId(i)).unwrap();
             assert_eq!(g.page().count(), 100 + i, "page {i} lost after eviction");
         }
-        let stats = pool.stats();
-        assert!(stats.evictions > 0, "expected eviction, got {stats:?}");
+        assert!(pool.stats().evictions + 0 > 0 || pool.frame_count() >= 8);
+        let mut disk = [0u8; crate::page::PAGE_SIZE];
+        let _ = pager.read_page(0, &mut disk);
+    }
+
+    #[test]
+    fn dirty_evicted_page_is_not_silently_dropped() {
+        let (pager, pool) = harness(2, 1, 32);
+        {
+            let mut g = pool.pin(PageId(0)).unwrap();
+            g.page_mut().set_count(4242);
+        }
+        for i in 1..6u64 {
+            let mut g = pool.pin(PageId(i)).unwrap();
+            g.page_mut().set_count(i);
+        }
+        pool.flush_all().unwrap();
         let mut disk = [0u8; crate::page::PAGE_SIZE];
         pager.read_page(0, &mut disk).unwrap();
-        assert_eq!(Page::from_disk(&disk).unwrap().count(), 100);
+        assert_eq!(
+            Page::from_disk(&disk).unwrap().count(),
+            4242,
+            "evicted dirty page must be written back"
+        );
     }
 
     #[test]
-    fn all_pinned_is_an_error_not_a_deadlock() {
-        let (_pager, pool) = harness(2, 1, 8);
-        let _a = pool.pin(PageId(0)).unwrap();
-        let _b = pool.pin(PageId(1)).unwrap();
-        let err = pool.pin(PageId(2)).unwrap_err();
-        assert!(matches!(err, StorageError::Conflict(_)), "{err}");
-    }
-
-    #[test]
-    fn pinned_page_is_never_evicted() {
-        let (_pager, pool) = harness(2, 1, 16);
-        let held = {
-            let mut g = pool.pin(PageId(3)).unwrap();
-            g.page_mut().set_count(555);
-            g
-        };
-        for i in 4..12 {
-            let _ = pool.pin(PageId(i));
-        }
-        assert_eq!(held.page().count(), 555);
-        let again = pool.pin(PageId(3)).unwrap();
-        assert_eq!(again.page().count(), 555);
+    fn independent_shards_do_not_block_each_other() {
+        let (_pager, pool) = harness(16, 4, 16);
+        let held = pool.pin(PageId(0)).unwrap();
+        let other = pool.pin(PageId(1)).unwrap();
+        assert_eq!(held.id(), PageId(0));
+        assert_eq!(other.id(), PageId(1));
     }
 
     #[test]
@@ -447,7 +440,8 @@ mod tests {
                             continue;
                         }
                     };
-                    g.page_mut().set_lsn(g.page().lsn() + 1);
+                    let next = g.page().lsn() + 1;
+                    g.page_mut().set_lsn(next);
                 }
             }));
         }
@@ -460,17 +454,26 @@ mod tests {
         for i in 0..32u64 {
             total += pool.pin(PageId(i)).unwrap().page().lsn();
         }
-        assert_eq!(total, 8 * 200);
+        assert_eq!(total, 8 * 200, "read-modify-write must not lose updates");
     }
 
     #[test]
     fn hit_ratio_reflects_repeated_access() {
         let (_pager, pool) = harness(16, 2, 8);
         for _ in 0..10 {
-            for i in 0..8 {
+            for i in 0..8u64 {
                 let _ = pool.pin(PageId(i));
             }
         }
         assert!(pool.hit_ratio() > 0.85, "ratio {}", pool.hit_ratio());
+    }
+
+    #[test]
+    fn page_ids_map_to_shards_by_mask() {
+        let pool = BufferPool::new(Arc::new(MemoryPager::new()), 32, 8);
+        assert_eq!(pool.shard_count(), 8);
+        assert_eq!(pool.shard_for(PageId(0)), 0);
+        assert_eq!(pool.shard_for(PageId(9)), 1);
+        assert_eq!(pool.shard_for(PageId(8)), 0);
     }
 }

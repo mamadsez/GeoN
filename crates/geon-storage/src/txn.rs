@@ -192,10 +192,15 @@ impl TransactionManager {
         if txn.state != TxnState::Active {
             return Err(StorageError::Invalid(format!("{} is not active", txn.xid)));
         }
+        // Durability is achieved only when the log record *and* the data pages it
+        // describes are on disk. Flushing the log first satisfies write-ahead;
+        // flushing the pool afterwards makes the commit visible to recovery, which
+        // replays page images from the log rather than from a transaction table.
         let commit_lsn =
             self.wal
                 .append(LogRecord::new(txn.xid.0, LogKind::Commit, None, vec![]))?;
         self.wal.flush_to(commit_lsn)?;
+        self.buffer.flush_all()?;
         let stamp = self.table.commit(txn.xid)?;
         txn.state = TxnState::Committed(stamp);
         Ok(stamp)

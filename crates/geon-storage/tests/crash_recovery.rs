@@ -290,7 +290,10 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
     );
     assert_eq!(
         after, durable,
-        "recovery must produce exactly the committed rows: {after} vs {durable}"
+        "recovery must produce exactly the committed rows: {after} vs {durable} \
+         (original pager {} pages, torn pager {} pages)",
+        pager.page_count().unwrap_or(0),
+        torn.page_count().unwrap_or(0)
     );
     std::fs::remove_file(&path).ok();
 }

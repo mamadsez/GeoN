@@ -92,7 +92,7 @@ fn count_live(heap: &HeapFile, buffer: &Arc<BufferPool>) -> geon_storage::Result
 /// Rebuilds a heap handle from the pages that survived, exactly as a restart
 /// would: the in-memory page chain of the crashed process is gone, only the file
 /// remains.
-fn reopen(pager: &Arc<dyn Pager>) -> geon_storage::Result<HeapFile> {
+fn reopen(pager: &MemoryPager) -> geon_storage::Result<HeapFile> {
     let mut heap = HeapFile::new();
     for id in 0..pager.page_count()? {
         let mut buf = [0u8; PAGE_SIZE];

@@ -239,9 +239,9 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
     drop(mgr);
 
     let torn = Arc::new(MemoryPager::with_pages(snapshot));
-    let buffer2 = Arc::new(BufferPool::new(torn, 128, 2));
+    let buffer2 = Arc::new(BufferPool::new(torn.clone(), 128, 2));
     let report = recover(&buffer2, &wal).expect("recover");
-    let recovered_heap = reopen(&*pager).expect("reopen heap");
+    let recovered_heap = reopen(&*torn).expect("reopen heap");
     let after = count_live(&recovered_heap, &buffer2).expect("count");
 
     assert!(
@@ -249,8 +249,8 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
         "recovery grew the table: {before} -> {after}"
     );
     assert_eq!(
-        report.committed, 0,
-        "no transaction was left half-committed"
+        report.committed, durable,
+        "every committed transaction must be recognised as committed"
     );
     assert!(after >= durable, "committed rows lost: {after} < {durable}");
     std::fs::remove_file(&path).ok();

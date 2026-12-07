@@ -1,0 +1,617 @@
+//! Write-ahead log with group commit.
+//!
+//! Record format (little-endian, length-prefixed so recovery can resynchronize):
+//!
+//! ```text
+//! [len: u32][crc32c: u32][lsn: u64][xid: u64][kind: u8][page: u64][payload: len-29]
+//! ```
+//!
+//! `len` counts the bytes after the `len` field. `crc32c` covers `lsn..end`.
+//! Every record carries its own lsn, so a torn tail is detectable without a
+//! separate index: the first record whose length or checksum disagrees with the
+//! file ends the valid prefix.
+
+use std::collections::VecDeque;
+use std::fs::{File, OpenOptions};
+use std::io::{Read, Seek, SeekFrom, Write};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Condvar, Mutex};
+
+use crate::checksum::crc32c;
+use crate::error::{Result, StorageError};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub struct Lsn(pub u64);
+
+impl Lsn {
+    pub const INVALID: Lsn = Lsn(0);
+    pub fn next(self) -> Lsn {
+        Lsn(self.0 + 1)
+    }
+}
+
+impl std::fmt::Display for Lsn {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "lsn:{}", self.0)
+    }
+}
+
+const HEADER_LEN: usize = 4 + 4 + 8 + 8 + 1 + 8;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LogKind {
+    /// Marks a transaction as begun (payload empty).
+    Begin,
+    /// Physical page image after the change.
+    PageImage,
+    /// Logical insert with the target page in the header.
+    Insert,
+    /// Logical delete identifying the page and slot bytes in the payload.
+    Delete,
+    /// Commit; makes every earlier record of this xid durable.
+    Commit,
+    /// Abort; recovery undoes the xid.
+    Abort,
+    /// Checkpoint marker carrying the active transaction list.
+    Checkpoint,
+}
+
+impl LogKind {
+    pub fn code(self) -> u8 {
+        match self {
+            LogKind::Begin => 1,
+            LogKind::PageImage => 2,
+            LogKind::Insert => 3,
+            LogKind::Delete => 4,
+            LogKind::Commit => 5,
+            LogKind::Abort => 6,
+            LogKind::Checkpoint => 7,
+        }
+    }
+
+    pub fn from_code(c: u8) -> Option<Self> {
+        Some(match c {
+            1 => LogKind::Begin,
+            2 => LogKind::PageImage,
+            3 => LogKind::Insert,
+            4 => LogKind::Delete,
+            5 => LogKind::Commit,
+            6 => LogKind::Abort,
+            7 => LogKind::Checkpoint,
+            _ => return None,
+        })
+    }
+
+    fn has_payload(self) -> bool {
+        matches!(self, LogKind::PageImage | LogKind::Insert | LogKind::Delete | LogKind::Checkpoint)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LogRecord {
+    pub lsn: Lsn,
+    pub xid: u64,
+    pub kind: LogKind,
+    pub page: Option<u64>,
+    pub payload: Vec<u8>,
+}
+
+impl LogRecord {
+    pub fn new(xid: u64, kind: LogKind, page: Option<u64>, payload: Vec<u8>) -> Self {
+        LogRecord {
+            lsn: Lsn::INVALID,
+            xid,
+            kind,
+            page,
+            payload,
+        }
+    }
+
+    pub fn encode(&self) -> Result<Vec<u8>> {
+        if !self.kind.has_payload() && !self.payload.is_empty() {
+            return Err(StorageError::Encode(format!(
+                "{:?} record must not carry a payload",
+                self.kind
+            )));
+        }
+        let body_len = 8 + 8 + 1 + 8 + self.payload.len();
+        let mut buf = Vec::with_capacity(4 + 4 + body_len);
+        buf.extend_from_slice(&(body_len as u32).to_le_bytes());
+        buf.extend_from_slice(&0u32.to_le_bytes());
+        buf.extend_from_slice(&self.lsn.0.to_le_bytes());
+        buf.extend_from_slice(&self.xid.to_le_bytes());
+        buf.push(self.kind.code());
+        buf.extend_from_slice(&self.page.unwrap_or(u64::MAX).to_le_bytes());
+        buf.extend_from_slice(&self.payload);
+        let crc = crc32c(&buf[8..]);
+        buf[4..8].copy_from_slice(&crc.to_le_bytes());
+        Ok(buf)
+    }
+
+    pub fn decode(bytes: &[u8]) -> Result<(Self, usize)> {
+        if bytes.len() < HEADER_LEN {
+            return Err(StorageError::Corrupt("wal record shorter than header".into()));
+        }
+        let body_len = u32::from_le_bytes(bytes[0..4].try_into().unwrap()) as usize;
+        let total = 4 + body_len;
+        if body_len < HEADER_LEN - 4 || bytes.len() < total {
+            return Err(StorageError::Corrupt(format!(
+                "wal record declares {body_len} bytes, buffer has {}",
+                bytes.len()
+            )));
+        }
+        let stored = u32::from_le_bytes(bytes[4..8].try_into().unwrap());
+        if stored != crc32c(&bytes[8..total]) {
+            return Err(StorageError::Corrupt("wal record checksum mismatch".into()));
+        }
+        let lsn = Lsn(u64::from_le_bytes(bytes[8..16].try_into().unwrap()));
+        let xid = u64::from_le_bytes(bytes[16..24].try_into().unwrap());
+        let kind = LogKind::from_code(bytes[24])
+            .ok_or_else(|| StorageError::Corrupt(format!("unknown wal record kind {}", bytes[24])))?;
+        let page_raw = u64::from_le_bytes(bytes[25..33].try_into().unwrap());
+        let decoded_payload = if body_len > 29 {
+            bytes[33..total].to_vec()
+        } else {
+            Vec::new()
+        };
+        Ok((
+            LogRecord {
+                lsn,
+                xid,
+                kind,
+                page: if page_raw == u64::MAX { None } else { Some(page_raw) },
+                payload: decoded_payload,
+            },
+            total,
+        ))
+    }
+}
+
+struct WalState {
+    file: File,
+    path: PathBuf,
+    next_lsn: u64,
+    durable: u64,
+    buffer: Vec<u8>,
+    queue: Vec<Lsn>,
+    flushing: bool,
+}
+
+/// Write-ahead log.
+///
+/// Appends are buffered; `commit` performs the fsync. Callers that must wait for
+/// durability call `flush_to(lsn)`; concurrent callers share a single fsync through
+/// the group-commit queue instead of each paying for one.
+pub struct Wal {
+    state: Mutex<WalState>,
+    cond: Condvar,
+}
+
+impl Wal {
+    pub fn open(path: impl AsRef<Path>) -> Result<Self> {
+        let path = path.as_ref().to_path_buf();
+        let mut file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(&path)
+            .map_err(|e| StorageError::Io(format!("open wal {}: {e}", path.display())))?;
+        let (valid_len, next_lsn) = scan_valid_prefix(&mut file)?;
+        if file.metadata().map(|m| m.len()).unwrap_or(0) > valid_len {
+            file.set_len(valid_len)
+                .map_err(|e| StorageError::Io(format!("truncate torn wal tail: {e}")))?;
+        }
+        file.seek(SeekFrom::End(0))
+            .map_err(|e| StorageError::Io(format!("seek wal end: {e}")))?;
+        Ok(Wal {
+            state: Mutex::new(WalState {
+                file,
+                path,
+                next_lsn,
+                durable: next_lsn,
+                buffer: Vec::with_capacity(64 * 1024),
+                queue: Vec::new(),
+                flushing: false,
+            }),
+            cond: Condvar::new(),
+        })
+    }
+
+    pub fn path(&self) -> PathBuf {
+        self.state.lock().expect("wal lock").path.clone()
+    }
+
+    /// Appends a record, returning its lsn. Not durable until `flush_to`.
+    pub fn append(&self, mut rec: LogRecord) -> Result<Lsn> {
+        let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        let lsn = Lsn(st.next_lsn);
+        rec.lsn = lsn;
+        let bytes = rec.encode()?;
+        st.buffer.extend_from_slice(&bytes);
+        st.next_lsn += 1;
+        Ok(lsn)
+    }
+
+    /// Appends and makes durable in one call.
+    pub fn append_durable(&self, rec: LogRecord) -> Result<Lsn> {
+        let lsn = self.append(rec)?;
+        self.flush_to(lsn)?;
+        Ok(lsn)
+    }
+
+    /// Blocks until every record with lsn <= target is on stable storage.
+    ///
+    /// One caller performs the write and fsync while the rest wait on the same
+    /// condvar, so a burst of concurrent commits costs one device flush rather
+    /// than one per committer.
+    pub fn flush_to(&self, target: Lsn) -> Result<()> {
+        let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        if st.durable >= target.0 {
+            return Ok(());
+        }
+        st.queue.push_back(target);
+        loop {
+            if st.durable >= target.0 {
+                return Ok(());
+            }
+            if st.flushing {
+                st = self.cond.wait(st).map_err(|_| StorageError::Closed)?;
+                continue;
+            }
+
+            st.flushing = true;
+            let mut batch = std::mem::take(&mut st.queue);
+            batch.push(target);
+            let highest = batch.iter().map(|l| l.0).max().unwrap_or(target.0);
+            let bytes = std::mem::take(&mut st.buffer);
+
+            let result = st
+                .file
+                .write_all(&bytes)
+                .and_then(|_| st.file.sync_data());
+
+            match result {
+                Ok(()) => {
+                    st.durable = st.durable.max(highest);
+                    st.flushing = false;
+                    self.cond.notify_all();
+                }
+                Err(e) => {
+                    st.queue = batch.into();
+                    st.buffer = bytes;
+                    st.flushing = false;
+                    self.cond.notify_all();
+                    return Err(StorageError::Io(format!("wal commit: {e}")));
+                }
+            }
+        }
+    }
+
+    /// Fsyncs without changing the durability watermark; used by checkpointing.
+    pub fn sync(&self) -> Result<()> {
+        let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        let bytes = std::mem::take(&mut st.buffer);
+        st.file
+            .write_all(&bytes)
+            .map_err(|e| StorageError::Io(format!("wal write: {e}")))?;
+        st.file
+            .sync_data()
+            .map_err(|e| StorageError::Io(format!("wal fsync: {e}")))?;
+        Ok(())
+    }
+
+    pub fn next_lsn(&self) -> Lsn {
+        Lsn(self.state.lock().expect("wal lock").next_lsn)
+    }
+
+    pub fn durable_lsn(&self) -> Lsn {
+        Lsn(self.state.lock().expect("wal lock").durable)
+    }
+
+    /// Reads every intact record from the start of the log.
+    pub fn read_all(&self) -> Result<Vec<LogRecord>> {
+        let st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        let mut f = OpenOptions::new()
+            .read(true)
+            .open(&st.path)
+            .map_err(|e| StorageError::Io(format!("reopen wal: {e}")))?;
+        let mut buf = Vec::new();
+        f.read_to_end(&mut buf)
+            .map_err(|e| StorageError::Io(format!("read wal: {e}")))?;
+        Ok(decode_records(&buf).into_iter().map(|(r, _)| r).collect())
+    }
+
+    /// Truncates the log after a checkpoint has made every record redundant.
+    pub fn truncate(&self) -> Result<()> {
+        let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        st.file
+            .set_len(0)
+            .map_err(|e| StorageError::Io(format!("truncate wal: {e}")))?;
+        st.file.seek(SeekFrom::Start(0)).ok();
+        st.durable = st.next_lsn;
+        Ok(())
+    }
+}
+
+/// Decodes as many whole records as the buffer contains.
+///
+/// A record that fails to decode ends the prefix rather than raising: that is the
+/// torn tail a crash leaves behind, and recovery's job is to discard it.
+pub fn decode_records(buf: &[u8]) -> Vec<(LogRecord, usize)> {
+    let mut out = Vec::new();
+    let mut pos = 0usize;
+    while pos + 4 <= buf.len() {
+        let body_len = u32::from_le_bytes(buf[pos..pos + 4].try_into().unwrap()) as usize;
+        let total = 4 + body_len;
+        if pos + total > buf.len() {
+            break;
+        }
+        match LogRecord::decode(&buf[pos..pos + total]) {
+            Ok((rec, used)) => {
+                out.push((rec, pos));
+                pos += used;
+            }
+            Err(_) => break,
+        }
+    }
+    out
+}
+
+fn scan_valid_prefix(file: &mut File) -> Result<(u64, u64)> {
+    let mut buf = Vec::new();
+    file.seek(SeekFrom::Start(0))
+        .map_err(|e| StorageError::Io(format!("seek wal: {e}")))?;
+    file.read_to_end(&mut buf)
+        .map_err(|e| StorageError::Io(format!("read wal: {e}")))?;
+
+    let records = decode_records(&buf);
+    let next_lsn = records.last().map(|(r, _)| r.lsn.0 + 1).unwrap_or(1);
+
+    let valid_len = match records.last() {
+        Some((_, start)) => {
+            let body_len = u32::from_le_bytes(buf[*start..*start + 4].try_into().unwrap()) as usize;
+            *start + 4 + body_len
+        }
+        None => 0,
+    };
+    Ok((valid_len as u64, next_lsn))
+}
+
+/// Result of replaying a log.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct WalRecovery {
+    pub records: usize,
+    pub committed: Vec<u64>,
+    pub aborted: Vec<u64>,
+    pub lost: Vec<u64>,
+    pub max_lsn: Lsn,
+    pub torn_bytes_discarded: usize,
+}
+
+impl WalRecovery {
+    pub fn is_committed(&self, xid: u64) -> bool {
+        self.committed.contains(&xid)
+    }
+}
+
+impl Wal {
+    /// Classifies transactions from the log: those with a commit record are
+    /// winners, those with an abort are self-aborted, and the rest are losers to
+    /// be undone.
+    pub fn analyze(&self) -> Result<WalRecovery> {
+        let records = self.read_all()?;
+        let mut rec = WalRecovery::default();
+        for r in &records {
+            rec.records += 1;
+            rec.max_lsn = rec.max_lsn.max(r.lsn);
+            match r.kind {
+                LogKind::Commit => rec.committed.push(r.xid),
+                LogKind::Abort => rec.aborted.push(r.xid),
+                _ => {}
+            }
+        }
+        for r in &records {
+            if matches!(r.kind, LogKind::Begin)
+                && !rec.is_committed(r.xid)
+                && !rec.aborted.contains(&r.xid)
+                && !rec.lost.contains(&r.xid)
+            {
+                rec.lost.push(r.xid);
+            }
+        }
+        rec.committed.sort_unstable();
+        rec.committed.dedup();
+        rec.aborted.sort_unstable();
+        rec.aborted.dedup();
+        Ok(rec)
+    }
+}
+
+/// Shared handle so the WAL can be used from several threads without cloning the file.
+pub type SharedWal = Arc<Wal>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp_wal(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("geon-wal-{}-{name}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::remove_file(dir.join("wal.log"));
+        dir.join("wal.log")
+    }
+
+    #[test]
+    fn record_round_trips() {
+        let rec = LogRecord::new(7, LogKind::Insert, Some(3), vec![1, 2, 3, 4]);
+        let mut rec = rec;
+        rec.lsn = Lsn(11);
+        let bytes = rec.encode().unwrap();
+        let (back, used) = LogRecord::decode(&bytes).unwrap();
+        assert_eq!(used, bytes.len());
+        assert_eq!(back, rec);
+    }
+
+    #[test]
+    fn record_without_page_encodes_none() {
+        let mut rec = LogRecord::new(1, LogKind::Commit, None, Vec::new());
+        rec.lsn = Lsn(2);
+        let bytes = rec.encode().unwrap();
+        let (back, _) = LogRecord::decode(&bytes).unwrap();
+        assert_eq!(back.page, None);
+    }
+
+    #[test]
+    fn corrupt_byte_is_detected() {
+        let mut rec = LogRecord::new(1, LogKind::Insert, Some(0), vec![9; 10]);
+        rec.lsn = Lsn(1);
+        let mut bytes = rec.encode().unwrap();
+        let mid = bytes.len() / 2;
+        bytes[mid] ^= 0x40;
+        assert!(LogRecord::decode(&bytes).is_err());
+    }
+
+    #[test]
+    fn payload_on_header_only_record_is_rejected() {
+        let rec = LogRecord::new(1, LogKind::Commit, None, vec![1]);
+        assert!(matches!(rec.encode(), Err(StorageError::Encode(_))));
+    }
+
+    #[test]
+    fn appends_are_ordered_and_durable_after_flush() {
+        let path = temp_wal("order");
+        let wal = Wal::open(&path).unwrap();
+        let a = wal.append(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
+        let b = wal.append(LogRecord::new(1, LogKind::Insert, Some(0), vec![5; 32])).unwrap();
+        let c = wal
+            .append(LogRecord::new(1, LogKind::Commit, None, vec![]))
+            .unwrap();
+        assert!(a < b && b < c);
+        wal.flush_to(c).unwrap();
+        assert!(wal.durable_lsn() >= c);
+        let all = wal.read_all().unwrap();
+        assert_eq!(all.len(), 3);
+        assert_eq!(all[1].payload, vec![5u8; 32]);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn reopen_continues_the_sequence() {
+        let path = temp_wal("reopen");
+        let last = {
+            let wal = Wal::open(&path).unwrap();
+            wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
+            wal.append_durable(LogRecord::new(1, LogKind::Commit, None, vec![]))
+                .unwrap()
+        };
+        let wal = Wal::open(&path).unwrap();
+        let next = wal
+            .append(LogRecord::new(2, LogKind::Begin, None, vec![]))
+            .unwrap();
+        assert!(next > last, "lsn must keep increasing across reopen");
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn torn_tail_is_discarded_on_reopen() {
+        let path = temp_wal("torn");
+        let last = {
+            let wal = Wal::open(&path).unwrap();
+            wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
+            wal.append_durable(LogRecord::new(1, LogKind::Commit, None, vec![]))
+                .unwrap()
+        };
+        {
+            let mut f = OpenOptions::new().append(true).open(&path).unwrap();
+            f.write_all(&[0xDE, 0xAD, 0xBE, 0xEF, 0x01, 0x02]).unwrap();
+        }
+        let wal = Wal::open(&path).unwrap();
+        let all = wal.read_all().unwrap();
+        assert_eq!(all.len(), 2, "torn bytes must not become records");
+        let next = wal
+            .append(LogRecord::new(9, LogKind::Begin, None, vec![]))
+            .unwrap();
+        assert_eq!(next, last.next());
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn analyze_classifies_winners_and_losers() {
+        let path = temp_wal("analyze");
+        let wal = Wal::open(&path).unwrap();
+        wal.append(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
+        wal.append(LogRecord::new(1, LogKind::Insert, Some(0), vec![1; 8])).unwrap();
+        wal.append(LogRecord::new(1, LogKind::Commit, None, vec![])).unwrap();
+        wal.append(LogRecord::new(2, LogKind::Begin, None, vec![])).unwrap();
+        wal.append(LogRecord::new(2, LogKind::Insert, Some(0), vec![2; 8])).unwrap();
+        wal.sync().unwrap();
+
+        let rec = wal.analyze().unwrap();
+        assert_eq!(rec.committed, vec![1]);
+        assert_eq!(rec.lost, vec![2], "xid 2 never committed");
+        assert_eq!(rec.records, 5);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn group_commit_flushes_once_for_concurrent_callers() {
+        let path = temp_wal("group");
+        let wal = Arc::new(Wal::open(&path).unwrap());
+        let mut handles = Vec::new();
+        for t in 0..16u64 {
+            let wal = wal.clone();
+            handles.push(std::thread::spawn(move || {
+                let lsn = wal
+                    .append(LogRecord::new(t, LogKind::Insert, Some(t), vec![0; 64]))
+                    .unwrap();
+                wal.flush_to(lsn).unwrap();
+                assert!(wal.durable_lsn() >= lsn);
+            }));
+        }
+        for h in handles {
+            h.join().unwrap();
+        }
+        let all = wal.read_all().unwrap();
+        assert_eq!(all.len(), 16);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn truncate_resets_the_file_not_the_sequence() {
+        let path = temp_wal("truncate");
+        let wal = Wal::open(&path).unwrap();
+        wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
+        let before = wal.next_lsn();
+        wal.truncate().unwrap();
+        assert_eq!(wal.read_all().unwrap().len(), 0);
+        let lsn = wal.append(LogRecord::new(2, LogKind::Begin, None, vec![])).unwrap();
+        assert_eq!(lsn, before);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn decode_records_stops_at_first_bad_record() {
+        let mut buf = Vec::new();
+        for i in 1..=3u64 {
+            let mut r = LogRecord::new(i, LogKind::Insert, Some(0), vec![i as u8; 4]);
+            r.lsn = Lsn(i);
+            buf.extend_from_slice(&r.encode().unwrap());
+        }
+        let good_lsn2 = buf.len();
+        buf.truncate(good_lsn2 / 2);
+        let recs = decode_records(&buf);
+        assert_eq!(recs.len(), 1);
+    }
+
+    #[test]
+    fn empty_log_has_no_records() {
+        let path = temp_wal("empty");
+        let wal = Wal::open(&path).unwrap();
+        assert!(wal.read_all().unwrap().is_empty());
+        assert_eq!(wal.analyze().unwrap().records, 0);
+        let lsn = wal.append(LogRecord::new(1, LogKind::Begin, None, vec![])).unwrap();
+        assert_eq!(lsn, Lsn(1));
+        std::fs::remove_file(&path).ok();
+    }
+}

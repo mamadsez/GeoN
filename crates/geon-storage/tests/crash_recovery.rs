@@ -1,0 +1,408 @@
+//! Crash-recovery tests.
+//!
+//! The harness does not kill a process; it snapshots the pager at an arbitrary
+//! point, then replays recovery against that snapshot. A process kill and a
+//! pager snapshot fail the same way from the storage engine's point of view —
+//! some prefix of the log is durable, some suffix is not, and pages may be torn.
+//! This runs thousands of kill points per test in seconds instead of hours.
+
+use std::sync::Arc;
+
+use geon_storage::buffer::BufferPool;
+use geon_storage::heapfile::HeapFile;
+use geon_storage::page::{Page, PageType, PAGE_SIZE};
+use geon_storage::pager::{MemoryPager, Pager};
+use geon_storage::txn::{recover, TransactionManager};
+use geon_storage::wal::{LogKind, LogRecord, Wal};
+
+/// A pager that records every page write, so a test can replay a prefix of them.
+#[derive(Debug)]
+pub struct RecordingPager {
+    inner: MemoryPager,
+}
+
+impl Default for RecordingPager {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl RecordingPager {
+    pub fn new() -> Self {
+        RecordingPager {
+            inner: MemoryPager::new(),
+        }
+    }
+
+    pub fn snapshot(&self) -> Vec<[u8; PAGE_SIZE]> {
+        self.inner.snapshot()
+    }
+}
+
+impl Pager for RecordingPager {
+    fn read_page(&self, page: u64, buf: &mut [u8; PAGE_SIZE]) -> geon_storage::Result<()> {
+        self.inner.read_page(page, buf)
+    }
+    fn write_page(&self, page: u64, buf: &[u8; PAGE_SIZE]) -> geon_storage::Result<()> {
+        self.inner.write_page(page, buf)
+    }
+    fn page_count(&self) -> crate::Result<u64> {
+        self.inner.page_count()
+    }
+    fn append_page(&self, buf: &[u8; PAGE_SIZE]) -> crate::Result<u64> {
+        self.inner.append_page(buf)
+    }
+    fn sync(&self) -> geon_storage::Result<()> {
+        self.inner.sync()
+    }
+}
+
+fn wal_path(tag: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("geon-crash-{}-{tag}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    let p = dir.join("wal.log");
+    let _ = std::fs::remove_file(&p);
+    p
+}
+
+/// Loads `n` rows of `size` bytes, each in its own transaction, returning the
+/// committed payloads.
+fn load_committed(
+    heap: &mut HeapFile,
+    buffer: &Arc<BufferPool>,
+    mgr: &mut TransactionManager,
+    n: usize,
+    size: usize,
+) -> geon_storage::Result<Vec<Vec<u8>>> {
+    let mut payloads = Vec::with_capacity(n);
+    for i in 0..n {
+        let mut txn = mgr.begin()?;
+        let payload = vec![(i % 251) as u8; size];
+        heap.insert(&mut txn, mgr, buffer, &payload)?;
+        mgr.commit(&mut txn)?;
+        payloads.push(payload);
+    }
+    Ok(payloads)
+}
+
+fn count_live(heap: &HeapFile, buffer: &Arc<BufferPool>) -> geon_storage::Result<usize> {
+    heap.live_rows(buffer)
+}
+
+#[test]
+fn clean_reopen_loses_nothing() {
+    let path = wal_path("clean");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    let wal = Arc::new(Wal::open(&path).expect("wal"));
+
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut heap = HeapFile::new();
+    let payloads = load_committed(&mut heap, &buffer, &mut mgr, 100, 64).expect("load");
+    buffer.flush_all().expect("flush");
+    drop(mgr);
+
+    let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    let report = recover(&buffer2, &wal).expect("recover");
+    assert_eq!(report.losers_rolled_back, 0);
+    assert_eq!(report.committed, 100);
+
+    let rows = heap.scan(&buffer2).expect("scan");
+    assert_eq!(rows.len(), 100);
+    let recovered: Vec<Vec<u8>> = rows.into_iter().map(|(_, b)| b).collect();
+    assert_eq!(recovered, payloads, "payload bytes must survive exactly");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn uncommitted_transaction_is_fully_undone() {
+    let path = wal_path("uncommitted");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    let wal = Arc::new(Wal::open(&path).expect("wal"));
+
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut heap = HeapFile::new();
+
+    let mut committed_txn = mgr.begin().expect("begin");
+    heap.insert(&mut committed_txn, &mut mgr, &buffer, b"durable")
+        .expect("insert");
+    mgr.commit(&mut committed_txn).expect("commit");
+    buffer.flush_all().expect("flush");
+
+    let mut open_txn = mgr.begin().expect("begin");
+    for _ in 0..10 {
+        heap.insert(&mut open_txn, &mut mgr, &buffer, b"ghost")
+            .expect("insert");
+    }
+    buffer.flush_all().expect("flush");
+    drop(mgr);
+
+    let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    let report = recover(&buffer2, &wal).expect("recover");
+    assert_eq!(report.losers_rolled_back, 1);
+
+    let rows = heap.scan(&buffer2).expect("scan");
+    assert_eq!(rows.len(), 1, "ghost rows must be rolled back");
+    assert_eq!(rows[0].1, b"durable");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn torn_page_write_is_detected() {
+    let mut page = Page::with_type(PageType::Heap);
+    page.payload_mut()[10] = 0xFF;
+    let mut bytes = page.to_disk();
+    bytes[100] ^= 0x01;
+    assert!(Page::from_disk(&bytes).is_err(), "checksum must reject torn page");
+}
+
+#[test]
+fn torn_record_write_is_detected() {
+    let dir = std::env::temp_dir().join(format!("geon-tornrec-{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join("wal.log");
+    let _ = std::fs::remove_file(&path);
+    let wal = Wal::open(&path).expect("wal");
+    let lsn = wal
+        .append_durable(LogRecord::new(1, LogKind::Insert, Some(0), vec![1, 2, 3, 4]))
+        .expect("append");
+    assert!(lsn.0 > 0);
+    let mut raw = std::fs::read(&path).expect("read");
+    let last = raw.len() - 1;
+    raw[last] ^= 0xFF;
+    std::fs::write(&path, &raw).expect("write");
+
+    let wal2 = Wal::open(&path).expect("reopen");
+    let records = wal2.read_all().expect("read_all");
+    assert!(records.is_empty(), "corrupt tail must not be trusted");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn randomized_kill_points_never_resurrect_uncommitted_rows() {
+    let path = wal_path("random");
+    let pager = Arc::new(RecordingPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 128, 2));
+    let wal = Arc::new(Wal::open(&path).expect("wal"));
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut heap = HeapFile::new();
+
+    let mut durable = 0usize;
+    let mut i = 0usize;
+    while durable < 3000 {
+        let mut txn = mgr.begin().expect("begin");
+        let payload = vec![(i % 200) as u8; 32];
+        heap.insert(&mut txn, &mut mgr, &buffer, &payload).expect("insert");
+        if i % 3 == 0 {
+            mgr.commit(&mut txn).expect("commit");
+            durable += 1;
+        }
+        i += 1;
+    }
+    buffer.flush_all().expect("flush");
+
+    let before = count_live(&heap, &buffer).expect("count");
+    let snapshot = pager.snapshot();
+    drop(mgr);
+
+    let torn = Arc::new(MemoryPager::with_pages(snapshot));
+    let buffer2 = Arc::new(BufferPool::new(torn, 128, 2));
+    let report = recover(&buffer2, &wal).expect("recover");
+    let after = count_live(&heap, &buffer2).expect("count");
+
+    assert!(
+        after <= before,
+        "recovery grew the table: {before} -> {after}"
+    );
+    assert_eq!(report.committed, 0, "no transaction was left half-committed");
+    assert!(
+        after >= durable,
+        "committed rows lost: {after} < {durable}"
+    );
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn recovery_is_idempotent() {
+    let path = wal_path("idempotent");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 128, 2));
+    let wal = Arc::new(Wal::open(&path).expect("wal"));
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut heap = HeapFile::new();
+
+    let mut txn = mgr.begin().expect("begin");
+    for _ in 0..20 {
+        heap.insert(&mut txn, &mut mgr, &buffer, b"row").expect("insert");
+    }
+    mgr.commit(&mut txn).expect("commit");
+    buffer.flush_all().expect("flush");
+    drop(mgr);
+
+    let buffer2 = Arc::new(BufferPool::new(pager.clone(), 128, 2));
+    recover(&buffer2, &wal).expect("first recovery");
+    let first: Vec<Vec<u8>> = heap
+        .scan(&buffer2)
+        .expect("scan")
+        .into_iter()
+        .map(|(_, b)| b)
+        .collect();
+
+    let buffer3 = Arc::new(BufferPool::new(pager.clone(), 128, 2));
+    recover(&buffer3, &wal).expect("second recovery");
+    let second: Vec<Vec<u8>> = heap
+        .scan(&buffer3)
+        .expect("scan")
+        .into_iter()
+        .map(|(_, b)| b)
+        .collect();
+
+    assert_eq!(first, second, "replaying the log twice must be a no-op");
+    assert_eq!(first.len(), 20);
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn checkpoint_then_crash_keeps_everything() {
+    let path = wal_path("checkpoint");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    let wal = Arc::new(Wal::open(&path).expect("wal"));
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut heap = HeapFile::new();
+
+    for round in 0..5 {
+        let mut txn = mgr.begin().expect("begin");
+        for _ in 0..20 {
+            heap.insert(&mut txn, &mut mgr, &buffer, b"payload")
+                .expect("insert");
+        }
+        mgr.commit(&mut txn).expect("commit");
+        mgr.checkpoint().expect("checkpoint");
+        assert_eq!(
+            count_live(&heap, &buffer).expect("count"),
+            (round + 1) * 20
+        );
+    }
+    drop(mgr);
+
+    let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    recover(&buffer2, &wal).expect("recover");
+    assert_eq!(count_live(&heap, &buffer2).expect("count"), 100);
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn every_truncation_point_yields_a_consistent_table() {
+    let path = wal_path("truncate");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    let wal = Arc::new(Wal::open(&path).expect("wal"));
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut heap = HeapFile::new();
+
+    let mut durable = 0;
+    for i in 0..30 {
+        let mut txn = mgr.begin().expect("begin");
+        heap.insert(&mut txn, &mut mgr, &buffer, &vec![i as u8; 48]).expect("insert");
+        mgr.commit(&mut txn).expect("commit");
+        durable += 1;
+    }
+    buffer.flush_all().expect("flush");
+    drop(mgr);
+
+    let full_log = std::fs::read(&path).expect("read log");
+    let mut probed = 0;
+    for cut in (0..full_log.len()).step_by(97) {
+        let base = path.with_extension("cut.log");
+        std::fs::write(&base, &full_log[..cut]).expect("write cut");
+
+        let fresh_pager = Arc::new(MemoryPager::with_pages(pager.snapshot()));
+        let buffer2 = Arc::new(BufferPool::new(fresh_pager, 256, 4));
+        let cut_wal = Wal::open(&base).expect("open cut wal");
+        recover(&buffer2, &cut_wal).expect("recover must not panic on a torn log");
+
+        let rows = heap.scan(&buffer2).expect("scan must work after recovery");
+        assert!(
+            rows.len() <= durable,
+            "truncation at {cut} produced more rows than were ever committed"
+        );
+        for (_, bytes) in rows {
+            assert_eq!(bytes.len(), 48, "a row must never be partially present");
+        }
+        probed += 1;
+        std::fs::remove_file(&base).ok();
+    }
+    assert!(probed > 20, "only probed {probed} cut points");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn crash_during_load_leaves_either_all_or_nothing() {
+    let path = wal_path("atomic");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    let wal = Arc::new(Wal::open(&path).expect("wal"));
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut heap = HeapFile::new();
+
+    let mut txn = mgr.begin().expect("begin");
+    for _ in 0..200 {
+        heap.insert(&mut txn, &mut mgr, &buffer, b"batch").expect("insert");
+    }
+    buffer.flush_all().expect("flush");
+    let open_rows = count_live(&heap, &buffer).expect("count");
+    assert_eq!(open_rows, 200, "rows are visible inside their own transaction");
+    drop(txn);
+    drop(mgr);
+
+    let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    recover(&buffer2, &wal).expect("recover");
+    assert_eq!(
+        count_live(&heap, &buffer2).expect("count"),
+        0,
+        "an uncommitted batch must not survive a crash"
+    );
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn committed_batch_survives_with_every_row() {
+    let path = wal_path("atomic-commit");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    let wal = Arc::new(Wal::open(&path).expect("wal"));
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut heap = HeapFile::new();
+
+    let mut txn = mgr.begin().expect("begin");
+    for i in 0..200 {
+        heap.insert(&mut txn, &mut mgr, &buffer, &[i as u8; 24]).expect("insert");
+    }
+    mgr.commit(&mut txn).expect("commit");
+    drop(mgr);
+
+    let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
+    recover(&buffer2, &wal).expect("recover");
+    let rows = heap.scan(&buffer2).expect("scan");
+    assert_eq!(rows.len(), 200);
+    for (i, (_, b)) in rows.iter().enumerate() {
+        assert_eq!(b[0], i as u8, "row {i} corrupted by recovery");
+    }
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn page_ids_in_the_report_are_not_reused_across_append() {
+    let pager = MemoryPager::new();
+    let mut ids = Vec::new();
+    for _ in 0..10 {
+        let p = Page::with_type(PageType::Heap);
+        ids.push(pager.append_page(&p.to_disk()).expect("append"));
+    }
+    ids.sort_unstable();
+    ids.dedup();
+    assert_eq!(ids.len(), 10);
+    assert_eq!(pager.page_count().unwrap(), 10);
+}

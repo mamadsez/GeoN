@@ -1,0 +1,300 @@
+//! Transactions: begin, commit, rollback and checkpoint over the WAL.
+//!
+//! Commit protocol: page changes reach the WAL as `PageImage` records *before*
+//! the buffer pool is allowed to write them out, then a `Commit` record is
+//! appended and fsynced. That ordering is the write-ahead rule, and it is why a
+//! crash mid-transaction leaves undo information rather than corruption.
+
+use std::collections::BTreeSet;
+use std::sync::Arc;
+
+use crate::buffer::{BufferPool, PageId};
+use crate::error::{Result, StorageError};
+use crate::mvcc::{CommitStamp, Snapshot, TransactionTable, Xid};
+use crate::page::Page;
+use crate::wal::{LogKind, LogRecord, Lsn, Wal};
+
+/// What a transaction did, so it can be undone or redone.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PageChange {
+    pub page: PageId,
+    pub before: Vec<u8>,
+    pub after: Vec<u8>,
+}
+
+/// A running transaction.
+pub struct Transaction {
+    pub xid: Xid,
+    pub snapshot: Snapshot,
+    pub idempotency_key: Option<String>,
+    pub read_only: bool,
+    changes: Vec<PageChange>,
+    start_lsn: Lsn,
+    state: TxnState,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TxnState {
+    Active,
+    Committed(CommitStamp),
+    Aborted,
+}
+
+impl Transaction {
+    pub fn state(&self) -> TxnState {
+        self.state
+    }
+
+    pub fn changes(&self) -> &[PageChange] {
+        &self.changes
+    }
+
+    pub fn is_active(&self) -> bool {
+        self.state == TxnState::Active
+    }
+}
+
+/// Owns the WAL, the transaction table and the buffer pool lifetime rules.
+pub struct TransactionManager {
+    wal: Arc<Wal>,
+    table: TransactionTable,
+    buffer: Arc<BufferPool>,
+}
+
+impl TransactionManager {
+    pub fn new(wal: Arc<Wal>, buffer: Arc<BufferPool>) -> Self {
+        Self {
+            wal,
+            table: TransactionTable::new(),
+            buffer,
+        }
+    }
+
+    pub fn wal(&self) -> &Arc<Wal> {
+        &self.wal
+    }
+
+    pub fn table(&self) -> &TransactionTable {
+        &self.table
+    }
+
+    pub fn snapshot(&self) -> Snapshot {
+        self.table.read_snapshot()
+    }
+
+    pub fn begin(&self) -> Result<Transaction> {
+        let xid = self.table.begin();
+        let start_lsn = self.wal.append(LogRecord::new(xid.0, LogKind::Begin, None, vec![]))?;
+        Ok(Transaction {
+            xid,
+            snapshot: Snapshot::new(self.snapshot().stamp, xid),
+            idempotency_key: None,
+            read_only: false,
+            changes: Vec::new(),
+            start_lsn,
+            state: TxnState::Active,
+        })
+    }
+
+    /// Begins a transaction that only reads; no WAL record is written.
+    pub fn begin_read_only(&self) -> Transaction {
+        Transaction {
+            xid: Xid::BOOTSTRAP,
+            snapshot: self.table.read_snapshot(),
+            idempotency_key: None,
+            read_only: true,
+            changes: Vec::new(),
+            start_lsn: Lsn::INVALID,
+            state: TxnState::Active,
+        }
+    }
+
+    /// Marks a page image as belonging to `txn` and logs it.
+    ///
+    /// Logging happens here rather than at commit time so that a crash half way
+    /// through a transaction leaves a complete undo trail.
+    pub fn log_page_image(&mut self, txn: &mut Transaction, page: PageId, before: &Page, after: &Page) -> Result<Lsn> {
+        if txn.read_only {
+            return Err(StorageError::Invalid("read-only transaction cannot write".into()));
+        }
+        let mut payload = Vec::with_capacity(before.as_bytes().len() + after.as_bytes().len());
+        let b = before.to_disk();
+        let a = after.to_disk();
+        payload.extend_from_slice(&b);
+        payload.extend_from_slice(&a);
+        let lsn = self.wal.append(LogRecord::new(
+            txn.xid.0,
+            LogKind::PageImage,
+            Some(page.0),
+            payload,
+        ))?;
+        txn.changes.push(PageChange {
+            page,
+            before: b.to_vec(),
+            after: a.to_vec(),
+        });
+        Ok(lsn)
+    }
+
+    pub fn commit(&mut self, txn: &mut Transaction) -> Result<CommitStamp> {
+        if txn.read_only {
+            txn.state = TxnState::Committed(self.snapshot().stamp);
+            return Ok(self.snapshot().stamp);
+        }
+        if txn.state != TxnState::Active {
+            return Err(StorageError::Invalid(format!("{} is not active", txn.xid)));
+        }
+        let commit_lsn = self
+            .wal
+            .append(LogRecord::new(txn.xid.0, LogKind::Commit, None, vec![]))?;
+        self.wal.flush_to(commit_lsn)?;
+        let stamp = self.table.commit(txn.xid)?;
+        txn.state = TxnState::Committed(stamp);
+        Ok(stamp)
+    }
+
+    /// Aborts, writing the original page images back through the buffer pool.
+    pub fn abort(&mut self, txn: &mut Transaction) -> Result<usize> {
+        if txn.read_only {
+            txn.state = TxnState::Aborted;
+            return Ok(0);
+        }
+        if txn.state == TxnState::Committed(_) {
+            return Err(StorageError::Invalid("cannot abort a committed transaction".into()));
+        }
+        let mut undone = 0;
+        for change in txn.changes.iter().rev() {
+            let mut guard = self.buffer.pin(change.page)?;
+            let restored = Page::from_bytes(&change.before)?;
+            *guard.page_mut() = restored;
+            undone += 1;
+        }
+        let abort_lsn = self
+            .wal
+            .append(LogRecord::new(txn.xid.0, LogKind::Abort, None, vec![]))?;
+        self.wal.flush_to(abort_lsn)?;
+        self.table.abort(txn.xid)?;
+        txn.state = TxnState::Aborted;
+        Ok(undone)
+    }
+
+    /// Flushes the log up to `lsn`, satisfying the write-ahead rule before the
+    /// buffer pool is allowed to persist pages.
+    pub fn checkpoint(&mut self) -> Result<Lsn> {
+        let active: Vec<u64> = self
+            .table
+            .oldest_in_progress()
+            .map(|x| vec![x.0])
+            .unwrap_or_default();
+        let mut payload = Vec::new();
+        payload.extend_from_slice(&(active.len() as u32).to_le_bytes());
+        for x in &active {
+            payload.extend_from_slice(&x.to_le_bytes());
+        }
+        let lsn = self
+            .wal
+            .append(LogRecord::new(0, LogKind::Checkpoint, None, payload))?;
+        self.wal.flush_to(lsn)?;
+        self.buffer.flush_all()?;
+        Ok(lsn)
+    }
+}
+
+/// Outcome of replaying the log against the page store.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct RecoveryReport {
+    pub records_replayed: usize,
+    pub pages_redone: usize,
+    pub pages_undone: usize,
+    pub committed: usize,
+    pub aborted: usize,
+    pub losers_rolled_back: usize,
+    pub torn_tail_records_discarded: usize,
+}
+
+/// ARIES-style recovery: analyze, redo, then undo the losers.
+///
+/// Redo is idempotent because every `PageImage` carries the whole page, so
+/// replaying an image twice yields the same bytes. Undo walks the log backwards
+/// and restores the `before` image of every change belonging to a transaction
+/// that never committed; walking backwards is what makes repeated changes to the
+/// same page unwind in the right order.
+pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
+    let records = wal.read_all()?;
+    let mut report = RecoveryReport::default();
+
+    let mut committed: BTreeSet<u64> = BTreeSet::new();
+    let mut aborted: BTreeSet<u64> = BTreeSet::new();
+    let mut begun: BTreeSet<u64> = BTreeSet::new();
+    for r in &records {
+        match r.kind {
+            LogKind::Begin => {
+                begun.insert(r.xid);
+            }
+            LogKind::Commit => {
+                committed.insert(r.xid);
+            }
+            LogKind::Abort => {
+                aborted.insert(r.xid);
+            }
+            _ => {}
+        }
+    }
+
+    let losers: BTreeSet<u64> = begun
+        .iter()
+        .copied()
+        .filter(|x| !committed.contains(x) && !aborted.contains(x))
+        .collect();
+
+    let page_count = buffer.pager().page_count()?;
+    let split = |payload: &[u8]| -> Option<(&[u8], &[u8])> {
+        if payload.len() != crate::page::PAGE_SIZE * 2 {
+            return None;
+        }
+        Some(payload.split_at(crate::page::PAGE_SIZE))
+    };
+
+    for r in &records {
+        if r.kind != LogKind::PageImage {
+            continue;
+        }
+        let page = match r.page {
+            Some(p) if p < page_count => p,
+            _ => continue,
+        };
+        let (_, after) = match split(&r.payload) {
+            Some(parts) => parts,
+            None => continue,
+        };
+        let mut guard = buffer.pin(PageId(page))?;
+        *guard.page_mut() = Page::from_disk(after)?;
+        report.pages_redone += 1;
+        report.records_replayed += 1;
+    }
+
+    for r in records.iter().rev() {
+        if r.kind != LogKind::PageImage || !losers.contains(&r.xid) {
+            continue;
+        }
+        let page = match r.page {
+            Some(p) if p < page_count => p,
+            _ => continue,
+        };
+        let (before, _) = match split(&r.payload) {
+            Some(parts) => parts,
+            None => continue,
+        };
+        let mut guard = buffer.pin(PageId(page))?;
+        *guard.page_mut() = Page::from_disk(before)?;
+        report.pages_undone += 1;
+    }
+
+    report.losers_rolled_back = losers.len();
+    report.committed = committed.len();
+    report.aborted = aborted.len();
+    report.torn_tail_records_discarded = 0;
+    buffer.flush_all()?;
+    Ok(report)
+}
+

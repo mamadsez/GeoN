@@ -1,0 +1,12 @@
+[package]
+name = "geon-storage"
+description = "GeoN storage engine: pages, buffer pool, WAL, MVCC, indexes"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+geon-core = { workspace = true }

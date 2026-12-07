@@ -5,6 +5,7 @@ members = [
     "crates/geon-formats",
     "crates/geon-engine",
     "crates/geon-cli",
+    "crates/geon-storage",
 ]
 resolver = "2"
 
@@ -24,6 +25,7 @@ geon-core = { path = "crates/geon-core", version = "0.1.0-dev" }
 geon-spatial = { path = "crates/geon-spatial", version = "0.1.0-dev" }
 geon-formats = { path = "crates/geon-formats", version = "0.1.0-dev" }
 geon-engine = { path = "crates/geon-engine", version = "0.1.0-dev" }
+geon-storage = { path = "crates/geon-storage", version = "0.1.0-dev" }
 
 # --- Analytical stack (see ADR-0002) ---
 datafusion = { version = "56.0", default-features = false, features = ["parquet", "sql"] }

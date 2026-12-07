@@ -307,6 +307,30 @@ pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
         report.pages_undone += 1;
     }
 
+    if std::env::var("GEON_RECOVERY_DEBUG").is_ok() {
+        eprintln!(
+            "recovery: n={} begun={:?} committed={:?} aborted={:?} losers={:?}",
+            records.len(),
+            begun,
+            committed,
+            aborted,
+            losers
+        );
+        for r in &records {
+            eprintln!(
+                "  lsn={} xid={} kind={:?} page={:?} payload={}",
+                r.lsn.0,
+                r.xid,
+                r.kind,
+                r.page,
+                r.payload.len()
+            );
+        }
+        eprintln!(
+            "  redone={} undone={}",
+            report.pages_redone, report.pages_undone
+        );
+    }
     report.losers_rolled_back = losers.len();
     report.committed = committed.len();
     report.aborted = aborted.len();

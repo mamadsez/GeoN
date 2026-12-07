@@ -221,7 +221,11 @@ impl Wal {
                 file,
                 path,
                 next_lsn,
-                durable: next_lsn,
+                // `durable` is the highest lsn on stable storage. Nothing is
+                // durable until a record is written, so it starts at 0 — not at
+                // `next_lsn`, which would claim the first record was already
+                // flushed and make every flush_to() a no-op.
+                durable: 0,
                 buffer: Vec::with_capacity(64 * 1024),
                 queue: Vec::new(),
                 flushing: false,
@@ -246,6 +250,10 @@ impl Wal {
     }
 
     /// Appends and makes durable in one call.
+    ///
+    /// On return the record is readable by a fresh file handle: `flush_to`
+    /// writes the buffer and fsyncs the file, and `sync_data` guarantees the
+    /// bytes are visible to `read` on every platform this targets.
     pub fn append_durable(&self, rec: LogRecord) -> Result<Lsn> {
         let lsn = self.append(rec)?;
         self.flush_to(lsn)?;
@@ -314,6 +322,7 @@ impl Wal {
         Lsn(self.state.lock().expect("wal lock").next_lsn)
     }
 
+    /// Highest lsn known to be on stable storage; `Lsn::INVALID` when nothing is.
     pub fn durable_lsn(&self) -> Lsn {
         Lsn(self.state.lock().expect("wal lock").durable)
     }

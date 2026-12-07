@@ -401,8 +401,9 @@ fn crash_during_load_leaves_either_all_or_nothing() {
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
     recover(&buffer2, &wal).expect("recover");
+    let recovered_heap = reopen(&*pager).expect("reopen heap");
     assert_eq!(
-        count_live(&heap, &buffer2).expect("count"),
+        count_live(&recovered_heap, &buffer2).expect("count"),
         0,
         "an uncommitted batch must not survive a crash"
     );

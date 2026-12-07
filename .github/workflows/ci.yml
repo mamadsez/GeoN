@@ -61,50 +61,8 @@ jobs:
               sys.exit(1)
           print("geon-storage: dependency surface is geon-core only")
           PY
-      - name: Compile diagnostics (temporary)
-        if: always()
-        run: |
-          set +e
-          cargo build --locked -p geon-storage --all-targets > /tmp/build.log 2>&1
-          cargo test --locked -p geon-storage --no-run >> /tmp/build.log 2>&1
-          mkdir -p docs/reports
-          cp /tmp/build.log docs/reports/storage-build.log 2>/dev/null || true
-          git config user.name geon-ci
-          git config user.email ci@geon.invalid
-          git add docs/reports/storage-build.log
-          git commit -m "ci: storage build diagnostics [skip ci]" || echo "no change"
-          git pull --rebase --autostash -q || true
-          git push || true
       - name: Storage tests
-        run: |
-          set +e
-          cargo test --locked -p geon-storage -- --nocapture > /tmp/tests.log 2>&1
-          STATUS=$?
-          mkdir -p docs/reports
-          cp /tmp/tests.log docs/reports/storage-tests.log 2>/dev/null || true
-          git config user.name geon-ci
-          git config user.email ci@geon.invalid
-          git add docs/reports/storage-tests.log
-          git commit -m "ci: storage test output [skip ci]" || echo "no change"
-          git pull --rebase --autostash -q || true
-          git push || true
-          exit $STATUS
-      - name: Recovery diagnostic (temporary)
-        if: always()
-        run: |
-          set +e
-          GEON_RECOVERY_DEBUG=1 cargo test --locked -p geon-storage --test crash_recovery \
-            crash_during_load -- --nocapture > /tmp/recovery.log 2>&1
-          GEON_RECOVERY_DEBUG=1 cargo test --locked -p geon-storage --test crash_recovery \
-            uncommitted_transaction -- --nocapture >> /tmp/recovery.log 2>&1
-          mkdir -p docs/reports
-          cp /tmp/recovery.log docs/reports/recovery.log 2>/dev/null || true
-          git config user.name geon-ci
-          git config user.email ci@geon.invalid
-          git add docs/reports/recovery.log
-          git commit -m "ci: recovery diagnostics [skip ci]" || echo "no change"
-          git pull --rebase --autostash -q || true
-          git push || true
+        run: cargo test --locked -p geon-storage -- --nocapture
 
       - name: Crash-recovery suite in release mode
         # The crash harness runs thousands of kill points; debug builds are slow

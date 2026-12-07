@@ -126,9 +126,10 @@ impl TransactionManager {
     /// through a transaction leaves a complete undo trail.
     /// Logs a page image and returns the lsn it was assigned.
     ///
-    /// The returned lsn is also stamped into the page header so that the buffer
-    /// pool can refuse to write the page before that lsn is durable. Replay does
-    /// not depend on the stamp; it exists to enforce write-ahead ordering.
+    /// Deliberately does not touch the buffer pool. Callers hold the page guard
+    /// that the image came from, and a shard lock is not re-entrant, so re-pinning
+    /// here would deadlock the pool. The caller stamps `after` with the returned
+    /// lsn through the guard it already owns.
     pub fn log_page_image(
         &mut self,
         txn: &mut Transaction,
@@ -158,15 +159,28 @@ impl TransactionManager {
             payload,
         ))?;
 
-        if let mut guard = self.buffer.pin(page)? {
-            guard.page_mut().set_lsn(lsn.0);
-        }
-
         txn.changes.push(PageChange {
             page,
             before: b.to_vec(),
             after: a.to_vec(),
         });
+        Ok(lsn)
+    }
+
+    /// Logs `after` and stamps the caller's guard with the resulting lsn.
+    ///
+    /// Every mutation path goes through this rather than calling
+    /// [`TransactionManager::log_page_image`] directly, so the page header and the
+    /// log record can never disagree about which lsn changed the page.
+    pub fn record_change(
+        &mut self,
+        txn: &mut Transaction,
+        guard: &mut crate::buffer::PageGuard<'_>,
+        before: &Page,
+        after: &Page,
+    ) -> Result<Lsn> {
+        let lsn = self.log_page_image(txn, guard.id(), before, after)?;
+        guard.page_mut().set_lsn(lsn.0);
         Ok(lsn)
     }
 

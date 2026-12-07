@@ -102,7 +102,7 @@ impl HeapFile {
                     .insert_record(bytes)?
                     .expect("space was checked before inserting");
                 let after = guard.page().clone();
-                txn_mgr.log_page_image(txn, id, &before, &after)?;
+                txn_mgr.record_change(txn, &mut guard, &before, &after)?;
                 return Ok(RowId::new(id, slot));
             }
             cursor = self.next_page.get(&id).copied().flatten();
@@ -118,7 +118,7 @@ impl HeapFile {
             ))
         })?;
         let after = guard.page().clone();
-        txn_mgr.log_page_image(txn, id, &before, &after)?;
+        txn_mgr.record_change(txn, &mut guard, &before, &after)?;
         Ok(RowId::new(id, slot))
     }
 
@@ -151,7 +151,7 @@ impl HeapFile {
         let before = guard.page().clone();
         let removed = guard.page_mut().delete_record(row.slot)?;
         let after = guard.page().clone();
-        txn_mgr.log_page_image(txn, row.page, &before, &after)?;
+        txn_mgr.record_change(txn, &mut guard, &before, &after)?;
         Ok(removed)
     }
 
@@ -178,7 +178,7 @@ impl HeapFile {
                 .insert_record(bytes)?
                 .ok_or_else(|| StorageError::Invalid("update could not reinsert the row".into()))?;
             let after = guard.page().clone();
-            txn_mgr.log_page_image(txn, row.page, &before, &after)?;
+            txn_mgr.record_change(txn, &mut guard, &before, &after)?;
             return Ok(RowId::new(row.page, slot));
         }
         self.delete(txn, txn_mgr, buffer, row)?;

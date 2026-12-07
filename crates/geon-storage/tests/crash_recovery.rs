@@ -289,7 +289,8 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
         report.losers_rolled_back
     );
     assert_eq!(
-        after, durable,
+        after,
+        durable,
         "recovery must produce exactly the committed rows: {after} vs {durable} \
          (original pager {} pages, torn pager {} pages)",
         pager.page_count().unwrap_or(0),

@@ -94,15 +94,25 @@ fn count_live(heap: &HeapFile, buffer: &Arc<BufferPool>) -> geon_storage::Result
 /// remains.
 fn reopen<P: Pager>(pager: &P) -> geon_storage::Result<HeapFile> {
     let mut heap = HeapFile::new();
+    let mut skipped = Vec::new();
     for id in 0..pager.page_count()? {
         let mut buf = [0u8; PAGE_SIZE];
         pager.read_page(id, &mut buf)?;
-        if let Ok(page) = Page::from_disk(&buf) {
-            if page.page_type() == PageType::Heap {
+        match Page::from_disk(&buf) {
+            Ok(page) if page.page_type() == PageType::Heap => {
                 heap.attach_recovered_page(geon_storage::buffer::PageId(id));
             }
+            Ok(page) => skipped.push((id, format!("type {:?}", page.page_type()))),
+            Err(e) => skipped.push((id, format!("{e}"))),
         }
     }
+    eprintln!(
+        "reopen: {} pages in the pager, {} attached, {} skipped: {:?}",
+        pager.page_count()?,
+        heap.page_count(),
+        skipped.len(),
+        skipped
+    );
     Ok(heap)
 }
 

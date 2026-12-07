@@ -1,7 +1,7 @@
 [1m[92m    Updating[0m crates.io index
 [1m[92m   Compiling[0m geon-core v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-core)
 [1m[92m   Compiling[0m geon-storage v0.1.0-dev (/home/runner/work/GeoN/GeoN/crates/geon-storage)
-[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 10.30s
-[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 3.57s
+[1m[92m    Finished[0m `test` profile [unoptimized + debuginfo] target(s) in 0.03s
 [1m[92m  Executable[0m unittests src/lib.rs (target/debug/build/geon-storage/2db04f95cbef5d70/out/geon_storage-2db04f95cbef5d70)
 [1m[92m  Executable[0m tests/crash_recovery.rs (target/debug/build/geon-storage/bb9e80d6fdaf141f/out/crash_recovery-bb9e80d6fdaf141f)

@@ -262,6 +262,11 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
     buffer.flush_all().expect("flush");
 
     let before = count_live(&heap, &buffer).expect("count");
+    let scanned = heap.scan(&buffer).expect("scan").len();
+    assert_eq!(
+        before, scanned,
+        "live_rows and scan disagree before the crash"
+    );
     let snapshot = pager.snapshot();
     drop(mgr);
 
@@ -292,9 +297,12 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
         after,
         durable,
         "recovery must produce exactly the committed rows: {after} vs {durable} \
-         (original pager {} pages, torn pager {} pages)",
+         (original pager {} pages, torn pager {} pages, live before crash {}, \
+          heap pages {})",
         pager.page_count().unwrap_or(0),
-        torn.page_count().unwrap_or(0)
+        torn.page_count().unwrap_or(0),
+        before,
+        heap.page_count()
     );
     std::fs::remove_file(&path).ok();
 }

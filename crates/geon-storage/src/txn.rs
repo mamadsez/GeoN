@@ -49,6 +49,11 @@ impl Transaction {
         &self.changes
     }
 
+    /// First WAL record this transaction wrote; `Lsn::INVALID` for read-only work.
+    pub fn start_lsn(&self) -> Lsn {
+        self.start_lsn
+    }
+
     pub fn is_active(&self) -> bool {
         self.state == TxnState::Active
     }

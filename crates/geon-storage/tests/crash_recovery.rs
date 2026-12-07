@@ -164,7 +164,18 @@ fn uncommitted_transaction_is_fully_undone() {
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
     let report = recover(&buffer2, &wal).expect("recover");
-    assert_eq!(report.losers_rolled_back, 1);
+    // The open transaction's Begin record was still in the log buffer, so a real
+    // crash loses it: there is then nothing to classify as a loser. Either way no
+    // ghost row may survive.
+    assert!(
+        report.losers_rolled_back <= 1,
+        "at most one transaction can be a loser, got {}",
+        report.losers_rolled_back
+    );
+    assert_eq!(
+        report.committed, 1,
+        "the durable transaction must be recognised"
+    );
 
     let recovered_heap = reopen(&*pager).expect("reopen heap");
     let rows = recovered_heap.scan(&buffer2).expect("scan");
@@ -258,7 +269,10 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
         report.committed, durable,
         "every committed transaction must be recognised as committed"
     );
-    assert!(after >= durable, "committed rows lost: {after} < {durable}");
+    assert_eq!(
+        after, durable,
+        "recovery must produce exactly the committed rows: {after} vs {durable}"
+    );
     std::fs::remove_file(&path).ok();
 }
 

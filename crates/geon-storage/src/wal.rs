@@ -281,9 +281,11 @@ impl Wal {
             }
 
             st.flushing = true;
-            let mut batch = std::mem::take(&mut st.queue);
-            batch.push(target);
-            let highest = batch.iter().map(|l| l.0).max().unwrap_or(target.0);
+            // Everything appended so far goes into this write, so the watermark
+            // may advance to the highest lsn that exists — not just to the lsn
+            // this caller is waiting for.
+            let highest = st.next_lsn.saturating_sub(1);
+            let batch: Vec<Lsn> = std::mem::take(&mut st.queue);
             let bytes = std::mem::take(&mut st.buffer);
 
             let result = st
@@ -299,7 +301,7 @@ impl Wal {
                     self.cond.notify_all();
                 }
                 Err(e) => {
-                    st.queue = batch.into();
+                    st.queue = batch;
                     st.buffer = bytes;
                     st.flushing = false;
                     self.cond.notify_all();

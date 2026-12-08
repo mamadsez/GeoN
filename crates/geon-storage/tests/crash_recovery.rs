@@ -12,7 +12,7 @@ use geon_storage::buffer::BufferPool;
 use geon_storage::heapfile::HeapFile;
 use geon_storage::page::{Page, PageType, PAGE_SIZE};
 use geon_storage::pager::{MemoryPager, Pager};
-use geon_storage::txn::{recover, TransactionManager};
+use geon_storage::txn::{recover, recover_with_heap, TransactionManager};
 use geon_storage::wal::{LogKind, LogRecord, Wal};
 
 /// A pager that records every page write, so a test can replay a prefix of them.
@@ -79,7 +79,7 @@ fn load_committed(
         let mut txn = mgr.begin()?;
         let payload = vec![(i % 251) as u8; size];
         heap.insert(&mut txn, mgr, buffer, &payload)?;
-        mgr.commit(&mut txn)?;
+        mgr.commit_in(&mut txn, heap)?;
         payloads.push(payload);
     }
     Ok(payloads)
@@ -155,7 +155,7 @@ fn uncommitted_transaction_is_fully_undone() {
     let mut committed_txn = mgr.begin().expect("begin");
     heap.insert(&mut committed_txn, &mut mgr, &buffer, b"durable")
         .expect("insert");
-    mgr.commit(&mut committed_txn).expect("commit");
+    mgr.commit_in(&mut committed_txn, &heap).expect("commit");
     buffer.flush_all().expect("flush");
 
     let mut open_txn = mgr.begin().expect("begin");
@@ -173,7 +173,8 @@ fn uncommitted_transaction_is_fully_undone() {
     drop(mgr);
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
-    let report = recover(&buffer2, &wal).expect("recover");
+    let recovered_heap = reopen(&*pager).expect("reopen heap");
+    let report = recover_with_heap(&buffer2, &wal, Some(&recovered_heap)).expect("recover");
     // The open transaction's Begin record was still in the log buffer, so a real
     // crash loses it: there is then nothing to classify as a loser. Either way no
     // ghost row may survive.
@@ -187,7 +188,6 @@ fn uncommitted_transaction_is_fully_undone() {
         "the durable transaction must be recognised"
     );
 
-    let recovered_heap = reopen(&*pager).expect("reopen heap");
     let rows = recovered_heap.scan(&buffer2).expect("scan");
     assert_eq!(rows.len(), 1, "ghost rows must be rolled back");
     assert_eq!(rows[0].1, b"durable");
@@ -254,7 +254,7 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
         heap.insert(&mut txn, &mut mgr, &buffer, &payload)
             .expect("insert");
         if i % 3 == 0 {
-            mgr.commit(&mut txn).expect("commit");
+            mgr.commit_in(&mut txn, &heap).expect("commit");
             durable += 1;
         }
         i += 1;
@@ -272,8 +272,8 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
 
     let torn = Arc::new(MemoryPager::with_pages(snapshot));
     let buffer2 = Arc::new(BufferPool::new(torn.clone(), 128, 2));
-    let report = recover(&buffer2, &wal).expect("recover");
     let recovered_heap = reopen(&*torn).expect("reopen heap");
+    let report = recover_with_heap(&buffer2, &wal, Some(&recovered_heap)).expect("recover");
     let after = count_live(&recovered_heap, &buffer2).expect("count");
 
     assert!(
@@ -293,17 +293,13 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
         wal.durable_lsn(),
         report.losers_rolled_back
     );
-    // Snapshot isolation is not statement-level rollback. A loser whose writes
-    // shared a page with committed work cannot be removed physically without a
-    // row-level undo log (T-202). The invariants that must hold are: no committed
-    // row lost, and nothing invented beyond what was live before the crash.
-    assert!(
-        after >= durable,
-        "recovery lost committed rows: {after} < {durable} \
-         (original pager {} pages, torn pager {} pages, live before crash {})",
-        pager.page_count().unwrap_or(0),
-        torn.page_count().unwrap_or(0),
-        before
+    // With row-level undo the count is exact: every committed row survives and
+    // every uncommitted row is gone.
+    assert_eq!(
+        after, durable,
+        "recovery must leave exactly the committed rows: {after} vs {durable} \
+         (rows undone {}, rows kept {})",
+        report.rows_undone, report.rows_kept
     );
     std::fs::remove_file(&path).ok();
 }
@@ -322,7 +318,7 @@ fn recovery_is_idempotent() {
         heap.insert(&mut txn, &mut mgr, &buffer, b"row")
             .expect("insert");
     }
-    mgr.commit(&mut txn).expect("commit");
+    mgr.commit_in(&mut txn, &heap).expect("commit");
     buffer.flush_all().expect("flush");
     drop(mgr);
 
@@ -366,7 +362,7 @@ fn checkpoint_then_crash_keeps_everything() {
             heap.insert(&mut txn, &mut mgr, &buffer, b"payload")
                 .expect("insert");
         }
-        mgr.commit(&mut txn).expect("commit");
+        mgr.commit_in(&mut txn, &heap).expect("commit");
         mgr.checkpoint().expect("checkpoint");
         assert_eq!(count_live(&heap, &buffer).expect("count"), (round + 1) * 20);
     }
@@ -393,7 +389,7 @@ fn every_truncation_point_yields_a_consistent_table() {
         let mut txn = mgr.begin().expect("begin");
         heap.insert(&mut txn, &mut mgr, &buffer, &vec![i as u8; 48])
             .expect("insert");
-        mgr.commit(&mut txn).expect("commit");
+        mgr.commit_in(&mut txn, &heap).expect("commit");
         durable += 1;
     }
     buffer.flush_all().expect("flush");
@@ -456,12 +452,13 @@ fn crash_during_load_leaves_either_all_or_nothing() {
     drop(mgr);
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));
-    recover(&buffer2, &wal).expect("recover");
     let recovered_heap = reopen(&*pager).expect("reopen heap");
+    let report = recover_with_heap(&buffer2, &wal, Some(&recovered_heap)).expect("recover");
     assert_eq!(
         count_live(&recovered_heap, &buffer2).expect("count"),
         0,
-        "an uncommitted batch must not survive a crash"
+        "an uncommitted batch must not survive a crash (rows undone {})",
+        report.rows_undone
     );
     std::fs::remove_file(&path).ok();
 }
@@ -480,7 +477,7 @@ fn committed_batch_survives_with_every_row() {
         heap.insert(&mut txn, &mut mgr, &buffer, &[i as u8; 24])
             .expect("insert");
     }
-    mgr.commit(&mut txn).expect("commit");
+    mgr.commit_in(&mut txn, &heap).expect("commit");
     drop(mgr);
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 256, 4));

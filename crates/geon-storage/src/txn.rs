@@ -10,6 +10,7 @@ use std::sync::Arc;
 
 use crate::buffer::{BufferPool, PageId};
 use crate::error::{Result, StorageError};
+use crate::heapfile::HeapFile;
 use crate::mvcc::{CommitStamp, Snapshot, TransactionTable, Xid};
 use crate::page::Page;
 use crate::wal::{LogKind, LogRecord, Lsn, Wal};
@@ -184,6 +185,21 @@ impl TransactionManager {
         Ok(lsn)
     }
 
+    /// Commits a transaction.
+    ///
+    /// The row-level marker is the commit point: rows written by a transaction
+    /// carry `SLOT_UNCOMMITTED` until this runs, and recovery deletes whatever
+    /// still carries it. Clearing it here, after the log is durable and the pages
+    /// are flushed, is what makes a commit atomic at row granularity.
+    pub fn commit_in(&mut self, txn: &mut Transaction, heap: &HeapFile) -> Result<CommitStamp> {
+        let stamp = self.commit(txn)?;
+        if !txn.read_only {
+            heap.mark_committed(&self.buffer)?;
+            self.buffer.flush_all()?;
+        }
+        Ok(stamp)
+    }
+
     pub fn commit(&mut self, txn: &mut Transaction) -> Result<CommitStamp> {
         if txn.read_only {
             txn.state = TxnState::Committed(self.snapshot().stamp);
@@ -261,6 +277,10 @@ pub struct RecoveryReport {
     pub records_replayed: usize,
     pub pages_redone: usize,
     pub pages_undone: usize,
+    /// Rows deleted by row-level undo.
+    pub rows_undone: usize,
+    /// Rows left in the table after recovery.
+    pub rows_kept: usize,
     pub committed: usize,
     pub aborted: usize,
     pub losers_rolled_back: usize,
@@ -276,6 +296,20 @@ pub struct RecoveryReport {
 /// page to a version predating commits that landed afterwards — which is exactly
 /// how a physical undo of one transaction can erase another's committed rows.
 pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
+    recover_with_heap(buffer, wal, None)
+}
+
+/// Recovery that can also undo at row granularity.
+///
+/// Whole-page undo cannot remove a loser's rows when they share a page with
+/// committed work: restoring the old image would erase the committed rows too.
+/// Given the heap, recovery clears the uncommitted marker from winners' rows and
+/// deletes only the losers' rows, so no committed data is touched.
+pub fn recover_with_heap(
+    buffer: &Arc<BufferPool>,
+    wal: &Wal,
+    heap: Option<&HeapFile>,
+) -> Result<RecoveryReport> {
     let records = wal.read_all()?;
     let mut report = RecoveryReport::default();
 
@@ -334,31 +368,41 @@ pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
         report.records_replayed += 1;
     }
 
-    for r in records.iter().rev() {
-        if r.kind != LogKind::PageImage || !losers.contains(&r.xid) {
-            continue;
+    if let Some(heap) = heap {
+        // Row-level undo. Markers are the only reliable way to tell a loser's row
+        // from a winner's once pages have been rewritten by both.
+        if losers.is_empty() {
+            heap.mark_committed(buffer)?;
+            report.rows_kept = heap.live_rows(buffer)?;
+        } else {
+            report.rows_undone = heap.undo_uncommitted(buffer)?;
+            report.rows_kept = heap.live_rows(buffer)?;
         }
-        let page = match r.page {
-            Some(p) if p < page_count => p,
-            _ => continue,
-        };
-        let (before, _) = match split(&r.payload) {
-            Some(parts) => parts,
-            None => continue,
-        };
-        let mut guard = buffer.pin(PageId(page))?;
-        // Undo only what this log record actually describes: the page must still
-        // be at the version this change produced. A page that has since moved on
-        // belongs to a later change and restoring an older image would destroy it.
-        if guard.page().lsn() != r.lsn.0 {
-            continue;
+    } else {
+        for r in records.iter().rev() {
+            if r.kind != LogKind::PageImage || !losers.contains(&r.xid) {
+                continue;
+            }
+            let page = match r.page {
+                Some(p) if p < page_count => p,
+                _ => continue,
+            };
+            let (before, _) = match split(&r.payload) {
+                Some(parts) => parts,
+                None => continue,
+            };
+            let mut guard = buffer.pin(PageId(page))?;
+            // Undo only what this log record describes: the page must still be at
+            // the version that change produced, or a later committed change owns
+            // it and restoring an older image would destroy that work.
+            if guard.page().lsn() != r.lsn.0 {
+                continue;
+            }
+            let mut restored = Page::from_disk(before)?;
+            restored.set_lsn(r.lsn.0.saturating_sub(1));
+            *guard.page_mut() = restored;
+            report.pages_undone += 1;
         }
-        let restored = Page::from_disk(before)?;
-        let restored_lsn = r.lsn.0.saturating_sub(1);
-        let mut restored = restored;
-        restored.set_lsn(restored_lsn);
-        *guard.page_mut() = restored;
-        report.pages_undone += 1;
     }
 
     report.losers_rolled_back = losers.len();

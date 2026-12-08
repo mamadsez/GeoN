@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use crate::buffer::{BufferPool, PageId};
 use crate::error::{Result, StorageError};
-use crate::heap::SlotId;
+use crate::heap::{SlotId, SLOT_UNCOMMITTED};
 use crate::page::{Page, PageType};
 use crate::txn::{Transaction, TransactionManager};
 
@@ -99,7 +99,7 @@ impl HeapFile {
                 let before = guard.page().clone();
                 let slot = guard
                     .page_mut()
-                    .insert_record(bytes)?
+                    .insert_record_with_flags(bytes, SLOT_UNCOMMITTED)?
                     .expect("space was checked before inserting");
                 let after = guard.page().clone();
                 txn_mgr.record_change(txn, &mut guard, &before, &after)?;
@@ -111,7 +111,10 @@ impl HeapFile {
         let id = self.extend(buffer)?;
         let mut guard = buffer.pin(id)?;
         let before = guard.page().clone();
-        let slot = guard.page_mut().insert_record(bytes)?.ok_or_else(|| {
+        let slot = guard
+            .page_mut()
+            .insert_record_with_flags(bytes, SLOT_UNCOMMITTED)?
+            .ok_or_else(|| {
             StorageError::Invalid(format!(
                 "record of {} bytes does not fit an empty page",
                 bytes.len()
@@ -233,6 +236,51 @@ impl HeapFile {
         Ok(total)
     }
 
+    /// Clears the uncommitted marker from every row. Called when a transaction
+    /// commits: its rows become visible to any snapshot and must not be undone.
+    pub fn mark_committed(&self, buffer: &Arc<BufferPool>) -> Result<usize> {
+        let mut cleared = 0;
+        let mut cursor = self.first_page;
+        while let Some(id) = cursor {
+            let mut guard = buffer.pin(id)?;
+            let changed = guard.page_mut().clear_flag_everywhere(SLOT_UNCOMMITTED);
+            if changed > 0 {
+                cleared += changed;
+            }
+            drop(guard);
+            cursor = self.next_page.get(&id).copied().flatten();
+        }
+        Ok(cleared)
+    }
+
+    /// Removes every row still marked uncommitted.
+    ///
+    /// This is the row-level undo: it deletes exactly the slots a loser wrote and
+    /// leaves rows committed by anyone else untouched, which whole-page undo
+    /// cannot do. Returns the number of rows removed.
+    pub fn undo_uncommitted(&self, buffer: &Arc<BufferPool>) -> Result<usize> {
+        let mut removed = 0;
+        let mut cursor = self.first_page;
+        while let Some(id) = cursor {
+            let mut guard = buffer.pin(id)?;
+            let doomed: Vec<SlotId> = guard
+                .page()
+                .live_records_with_flags()
+                .into_iter()
+                .filter(|(_, _, flags)| flags & SLOT_UNCOMMITTED != 0)
+                .map(|(slot, _, _)| slot)
+                .collect();
+            for slot in doomed {
+                if guard.page_mut().delete_record(slot)? {
+                    removed += 1;
+                }
+            }
+            drop(guard);
+            cursor = self.next_page.get(&id).copied().flatten();
+        }
+        Ok(removed)
+    }
+
     /// Reattaches a page discovered during recovery.
     pub fn attach_recovered_page(&mut self, id: PageId) {
         match self.last_page {
@@ -304,7 +352,7 @@ mod tests {
             assert_eq!(got.len(), 1000, "row {i}");
         }
         assert_eq!(f.heap.live_rows(&f.buffer).unwrap(), 40);
-        f.mgr.commit(&mut txn).unwrap();
+        f.mgr.commit_in(&mut txn, &f.heap).unwrap();
     }
 
     #[test]
@@ -324,7 +372,7 @@ mod tests {
         let rows = f.heap.scan(&f.buffer).unwrap();
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].0, b);
-        f.mgr.commit(&mut txn).unwrap();
+        f.mgr.commit_in(&mut txn, &f.heap).unwrap();
     }
 
     #[test]
@@ -341,7 +389,7 @@ mod tests {
             .unwrap();
         assert_eq!(moved.page, row.page);
         assert_eq!(f.heap.get(&f.buffer, moved).unwrap().unwrap(), b"bbb");
-        f.mgr.commit(&mut txn).unwrap();
+        f.mgr.commit_in(&mut txn, &f.heap).unwrap();
     }
 
     #[test]
@@ -359,7 +407,7 @@ mod tests {
             .unwrap();
         assert!(new_row != row || f.heap.get(&f.buffer, new_row).unwrap().unwrap().len() == 2000);
         assert_eq!(f.heap.get(&f.buffer, new_row).unwrap().unwrap().len(), 2000);
-        f.mgr.commit(&mut txn).unwrap();
+        f.mgr.commit_in(&mut txn, &f.heap).unwrap();
     }
 
     #[test]
@@ -370,7 +418,7 @@ mod tests {
             .heap
             .insert(&mut txn, &mut f.mgr, &f.buffer, b"keep")
             .unwrap();
-        f.mgr.commit(&mut txn).unwrap();
+        f.mgr.commit_in(&mut txn, &f.heap).unwrap();
 
         let mut txn2 = f.mgr.begin().unwrap();
         f.heap.delete(&mut txn2, &mut f.mgr, &f.buffer, a).unwrap();
@@ -400,9 +448,115 @@ mod tests {
         for r in &rows {
             f.heap.delete(&mut txn, &mut f.mgr, &f.buffer, *r).unwrap();
         }
-        f.mgr.commit(&mut txn).unwrap();
+        f.mgr.commit_in(&mut txn, &f.heap).unwrap();
         let reclaimed = f.heap.vacuum(&f.buffer, |_, _, _| Ok(())).unwrap();
         assert!(reclaimed >= 20 * 200, "reclaimed only {reclaimed}");
+    }
+
+    #[test]
+    fn commit_clears_the_uncommitted_marker() {
+        let mut f = fixture("marker-commit", 32);
+        let mut txn = f.mgr.begin().unwrap();
+        let row = f
+            .heap
+            .insert(&mut txn, &mut f.mgr, &f.buffer, b"row")
+            .unwrap();
+        let guard = f.buffer.pin(row.page).unwrap();
+        assert!(
+            guard.page().slot_flags(row.slot).unwrap() & SLOT_UNCOMMITTED != 0,
+            "a fresh row must be marked uncommitted"
+        );
+        drop(guard);
+
+        f.mgr.commit_in(&mut txn, &f.heap).unwrap();
+        let guard = f.buffer.pin(row.page).unwrap();
+        assert_eq!(
+            guard.page().slot_flags(row.slot).unwrap() & SLOT_UNCOMMITTED,
+            0,
+            "commit must clear the marker"
+        );
+    }
+
+    #[test]
+    fn undo_removes_only_uncommitted_rows() {
+        let mut f = fixture("undo", 64);
+        let mut committed = f.mgr.begin().unwrap();
+        let kept = f
+            .heap
+            .insert(&mut committed, &mut f.mgr, &f.buffer, b"kept")
+            .unwrap();
+        f.mgr.commit_in(&mut committed, &f.heap).unwrap();
+
+        let mut loser = f.mgr.begin().unwrap();
+        let mut ghosts = Vec::new();
+        for _ in 0..5 {
+            ghosts.push(
+                f.heap
+                    .insert(&mut loser, &mut f.mgr, &f.buffer, b"ghost")
+                    .unwrap(),
+            );
+        }
+
+        let removed = f.heap.undo_uncommitted(&f.buffer).unwrap();
+        assert_eq!(removed, 5, "every ghost row must be removed");
+        assert_eq!(f.heap.get(&f.buffer, kept).unwrap().unwrap(), b"kept");
+        for g in ghosts {
+            assert_eq!(f.heap.get(&f.buffer, g).unwrap(), None);
+        }
+        assert_eq!(f.heap.live_rows(&f.buffer).unwrap(), 1);
+    }
+
+    #[test]
+    fn undo_on_a_page_shared_with_committed_rows_is_safe() {
+        let mut f = fixture("undo-shared", 64);
+        let mut mixed = Vec::new();
+        for round in 0..4 {
+            let mut txn = f.mgr.begin().unwrap();
+            let payload = format!("committed-{round}");
+            f.heap
+                .insert(&mut txn, &mut f.mgr, &f.buffer, payload.as_bytes())
+                .unwrap();
+            f.mgr.commit_in(&mut txn, &f.heap).unwrap();
+
+            let mut loser = f.mgr.begin().unwrap();
+            for _ in 0..3 {
+                mixed.push(
+                    f.heap
+                        .insert(&mut loser, &mut f.mgr, &f.buffer, b"loser")
+                        .unwrap(),
+                );
+            }
+            assert_eq!(
+                f.heap.undo_uncommitted(&f.buffer).unwrap(),
+                3,
+                "round {round} should undo exactly its three rows"
+            );
+        }
+        assert_eq!(f.heap.live_rows(&f.buffer).unwrap(), 4);
+        let rows = f.heap.scan(&f.buffer).unwrap();
+        for (_, bytes) in rows {
+            assert!(
+                bytes.starts_with(b"committed-"),
+                "only committed rows may remain, found {:?}",
+                String::from_utf8_lossy(&bytes)
+            );
+        }
+    }
+
+    #[test]
+    fn compact_preserves_the_uncommitted_marker() {
+        let mut f = fixture("compact-marker", 32);
+        let mut txn = f.mgr.begin().unwrap();
+        let row = f
+            .heap
+            .insert(&mut txn, &mut f.mgr, &f.buffer, b"pending")
+            .unwrap();
+        f.heap.vacuum(&f.buffer, |_, _, _| Ok(())).unwrap();
+        let guard = f.buffer.pin(row.page).unwrap();
+        assert!(
+            guard.page().slot_flags(row.slot).unwrap() & SLOT_UNCOMMITTED != 0,
+            "compaction must not silently commit a row"
+        );
     }
 
     #[test]
@@ -414,7 +568,7 @@ mod tests {
             .unwrap();
         let bogus = RowId::new(PageId(999), SlotId(0));
         assert!(f.heap.get(&f.buffer, bogus).is_err());
-        f.mgr.commit(&mut txn).unwrap();
+        f.mgr.commit_in(&mut txn, &f.heap).unwrap();
     }
 
     #[test]
@@ -430,6 +584,6 @@ mod tests {
         for (i, (_, bytes)) in rows.iter().enumerate() {
             assert_eq!(u16::from_le_bytes([bytes[0], bytes[1]]), i as u16);
         }
-        f.mgr.commit(&mut txn).unwrap();
+        f.mgr.commit_in(&mut txn, &f.heap).unwrap();
     }
 }

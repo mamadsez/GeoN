@@ -14,6 +14,9 @@ use crate::page::{Page, PageType, HEADER_SIZE, PAGE_SIZE};
 
 const SLOT_SIZE: usize = 6;
 pub const SLOT_DELETED: u8 = 1;
+/// Set while the row's writer has not committed. Recovery uses this to find the
+/// rows of a loser without touching rows belonging to anyone else.
+pub const SLOT_UNCOMMITTED: u8 = 1 << 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SlotId(pub u16);
@@ -79,6 +82,11 @@ impl Page {
 
     /// Inserts bytes and returns the slot id, or `None` when the page lacks room.
     pub fn insert_record(&mut self, bytes: &[u8]) -> Result<Option<SlotId>> {
+        self.insert_record_with_flags(bytes, 0)
+    }
+
+    /// Inserts bytes with the slot flag byte set to `flags`.
+    pub fn insert_record_with_flags(&mut self, bytes: &[u8], flags: u8) -> Result<Option<SlotId>> {
         if self.page_type() != PageType::Heap {
             return Err(StorageError::PageTypeMismatch {
                 expected: PageType::Heap.code(),
@@ -101,7 +109,7 @@ impl Page {
         let rel = new_free_ptr - HEADER_SIZE;
         self.payload_mut()[rel..rel + bytes.len()].copy_from_slice(bytes);
         self.set_count(self.count() + 1);
-        self.write_slot(slot, new_free_ptr, bytes.len(), 0);
+        self.write_slot(slot, new_free_ptr, bytes.len(), flags);
         Ok(Some(SlotId(slot as u16)))
     }
 
@@ -128,24 +136,50 @@ impl Page {
         Ok(self.find_slot(slot.0 as usize)?.2 & SLOT_DELETED != 0)
     }
 
+    pub fn slot_flags(&self, slot: SlotId) -> Result<u8> {
+        Ok(self.find_slot(slot.0 as usize)?.2)
+    }
+
+    /// Replaces the whole flag byte for one slot.
+    pub fn set_slot_flags(&mut self, slot: SlotId, flags: u8) -> Result<()> {
+        let (off, len, _) = self.find_slot(slot.0 as usize)?;
+        self.write_slot(slot.0 as usize, off, len, flags);
+        Ok(())
+    }
+
+    /// Clears one flag bit across every live slot. Returns how many changed.
+    pub fn clear_flag_everywhere(&mut self, flag: u8) -> usize {
+        let n = self.count() as usize;
+        let mut changed = 0;
+        for i in 0..n {
+            if let Ok((off, len, flags)) = self.find_slot(i) {
+                if off != 0 && flags & flag != 0 {
+                    self.write_slot(i, off, len, flags & !flag);
+                    changed += 1;
+                }
+            }
+        }
+        changed
+    }
+
     /// Rebuilds the page with only live records, preserving slot ids by keeping
     /// deleted slots as zero-length tombstones. Slot ids are row ids, so they
     /// must not shift.
     pub fn compact(&mut self) -> Result<usize> {
         let slots = self.count() as usize;
-        let mut live: Vec<(usize, Vec<u8>)> = Vec::new();
+        let mut live: Vec<(usize, Vec<u8>, u8)> = Vec::new();
         for i in 0..slots {
             let (off, len, flags) = self.find_slot(i)?;
             if flags & SLOT_DELETED == 0 && off != 0 {
                 let rel = off - HEADER_SIZE;
-                live.push((i, self.payload()[rel..rel + len].to_vec()));
+                live.push((i, self.payload()[rel..rel + len].to_vec(), flags));
             }
         }
         let mut high = PAGE_SIZE;
         let mut placements: Vec<(usize, usize, usize, u8)> = Vec::with_capacity(slots);
-        for (slot, bytes) in &live {
+        for (slot, bytes, flags) in &live {
             high -= bytes.len();
-            placements.push((*slot, high, bytes.len(), 0));
+            placements.push((*slot, high, bytes.len(), *flags));
         }
         let mut rebuilt = Page::with_type(PageType::Heap);
         rebuilt.set_lsn(self.lsn());
@@ -153,7 +187,7 @@ impl Page {
         for (slot, off, len, flags) in &placements {
             rebuilt.write_slot(*slot, *off, *len, *flags);
         }
-        for (slot, bytes) in &live {
+        for (slot, bytes, _) in &live {
             let off = placements
                 .iter()
                 .find(|(s, _, _, _)| s == slot)
@@ -171,13 +205,22 @@ impl Page {
 
     /// Iterates live slots as `(slot, bytes)`.
     pub fn live_records(&self) -> Vec<(SlotId, Vec<u8>)> {
+        self.live_records_with_flags()
+            .into_iter()
+            .map(|(slot, bytes, _)| (slot, bytes))
+            .collect()
+    }
+
+    /// Iterates live slots with their flag byte, which carries the uncommitted
+    /// marker used by row-level undo.
+    pub fn live_records_with_flags(&self) -> Vec<(SlotId, Vec<u8>, u8)> {
         let n = self.count() as usize;
         let mut out = Vec::with_capacity(n);
         for i in 0..n {
             if let Ok((off, len, flags)) = self.find_slot(i) {
                 if flags & SLOT_DELETED == 0 && off != 0 {
                     let rel = off - HEADER_SIZE;
-                    out.push((SlotId(i as u16), self.payload()[rel..rel + len].to_vec()));
+                    out.push((SlotId(i as u16), self.payload()[rel..rel + len].to_vec(), flags));
                 }
             }
         }

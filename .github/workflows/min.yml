@@ -1,0 +1,12 @@
+name: min
+on:
+  push:
+    branches: ["**"]
+permissions:
+  contents: read
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: ping
+        run: echo ok

@@ -498,7 +498,7 @@ when the first comparative run completes in CI.
 | T-106 | Streaming `TableProvider` for `read_geoparquet` | P1 | T-102 | Files larger than RAM are queryable; projection and row-group pruning | TODO |
 | T-107 | `CREATE TABLE ... (geom GEOMETRY(...))` into GeoN catalog | P2 | Phase 2 start | DDL persisted, survives restart | TODO |
 | T-201 | WAL + page format + crash-recovery harness | P0 (Phase 2) | Phase 1 exit | 10k randomized crash points, zero loss | TODO |
-| T-202 | Row-level undo log + statement rollback | P0 (Phase 2) | T-201 | A loser's rows are removed after crash even when its pages shared a page with committed work | TODO |
+| T-202 | Row-level undo log + statement rollback | P0 (Phase 2) | T-201 | A loser's rows are removed after crash even when its pages shared a page with committed work | **DONE (needs CI verification)** |
 
 ---
 

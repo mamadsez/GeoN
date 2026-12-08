@@ -80,7 +80,11 @@ impl Page {
         }
     }
 
-    /// Inserts bytes and returns the slot id, or `None` when the page lacks room.
+    /// Inserts bytes with a zero flag byte, or `None` when the page lacks room.
+    ///
+    /// Prefer [`Page::insert_record_with_flags`] from the heap layer: a row that
+    /// carries `SLOT_UNCOMMITTED` is exactly what row-level undo keys on, and a
+    /// caller that forgets it produces a row recovery cannot classify.
     pub fn insert_record(&mut self, bytes: &[u8]) -> Result<Option<SlotId>> {
         self.insert_record_with_flags(bytes, 0)
     }

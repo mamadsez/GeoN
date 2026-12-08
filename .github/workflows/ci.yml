@@ -62,39 +62,12 @@ jobs:
           print("geon-storage: dependency surface is geon-core only")
           PY
       - name: Storage tests
-        run: |
-          set +e
-          cargo test --locked -p geon-storage -- --nocapture > /tmp/storage-tests.log 2>&1
-          STATUS=$?
-          if [ $STATUS -ne 0 ]; then
-            mkdir -p docs/reports
-            cp /tmp/storage-tests.log docs/reports/storage-tests.log
-            git config user.name geon-ci
-            git config user.email ci@geon.invalid
-            git add docs/reports/storage-tests.log
-            git commit -m "ci: storage test failures [skip ci]"
-            git pull --rebase --autostash -q || true
-            git push || true
-          fi
-          if [ $STATUS -eq 0 ] && git ls-files --error-unmatch docs/reports/storage-tests.log >/dev/null 2>&1; then
-            git rm -q docs/reports/storage-tests.log
-            git commit -m "ci: storage tests pass, drop the failure log [skip ci]"
-            git pull --rebase --autostash -q || true
-            git push || true
-          fi
-          exit $STATUS
+        run: cargo test --locked -p geon-storage -- --nocapture
 
       - name: Crash-recovery suite in release mode
         # The crash harness runs thousands of kill points; debug builds are slow
         # enough to time out, and the invariants are timing independent.
         run: cargo test --locked --release -p geon-storage --test crash_recovery -- --nocapture
-
-  fmt:
-    name: rustfmt
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: cargo fmt --all -- --check
 
   clippy:
     name: clippy
@@ -102,7 +75,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
-      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Formatting
+        run: cargo fmt --all -- --check
+      - name: Lints
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
   test:
     name: test (workspace)
@@ -134,18 +110,27 @@ jobs:
             2>&1 | tee /tmp/deny.log
       - name: Publish license report
         if: always()
-        # The report is committed rather than uploaded as an artifact because a
-        # license failure must be readable from the repository itself, by anyone
-        # reviewing the branch, without downloading CI artifacts.
+        # Written back only when the content changed. A CI push on every run races
+        # the branches it is validating; diffing first makes it rare and the retry
+        # loop makes it safe when it does happen.
         run: |
+          set +e
           mkdir -p docs/reports
           cp /tmp/deny.log docs/reports/dependency-licenses.txt 2>/dev/null || true
+          git add docs/reports
+          if git diff --cached --quiet; then
+            echo "license report unchanged"
+            exit 0
+          fi
           git config user.name geon-ci
           git config user.email ci@geon.invalid
-          git add docs/reports
-          git commit -m "ci: dependency license report [skip ci]" || echo "no change"
-          git pull --rebase --autostash -q || true
-          git push || true
+          git commit -m "ci: dependency license report [skip ci]"
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase --autostash -q || true
+          done
+          echo "could not publish the license report" >&2
+          exit 0
 
   build-release:
     name: release build

@@ -73,7 +73,12 @@ impl Catalog {
     }
 
     /// Creates a table and durably publishes its metadata.
-    pub fn create_table(&self, schema: &str, name: &str, srid: Option<i32>) -> Result<TableMetadata> {
+    pub fn create_table(
+        &self,
+        schema: &str,
+        name: &str,
+        srid: Option<i32>,
+    ) -> Result<TableMetadata> {
         validate_name(schema)?;
         validate_name(name)?;
         let mut inner = self.inner.lock().map_err(|_| StorageError::Closed)?;

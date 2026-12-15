@@ -18,6 +18,7 @@ pub mod page;
 pub mod pager;
 pub mod rtree;
 pub mod txn;
+pub mod versioned;
 pub mod wal;
 
 pub use buffer::{BufferPool, PageId};
@@ -29,4 +30,5 @@ pub use page::{Page, PageType, PAGE_SIZE};
 pub use pager::{FilePager, Pager};
 pub use rtree::RTree;
 pub use txn::{recover, PageChange, RecoveryReport, Transaction, TransactionManager, TxnState};
+pub use versioned::{VersionedRow, VersionedTable};
 pub use wal::{LogRecord, Lsn, Wal, WalRecovery};

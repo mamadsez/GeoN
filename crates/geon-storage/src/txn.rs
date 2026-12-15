@@ -6,6 +6,7 @@
 //! crash mid-transaction leaves undo information rather than corruption.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 use crate::buffer::{BufferPool, PageId};
@@ -15,6 +16,8 @@ use crate::heapfile::{HeapFile, RowId};
 use crate::mvcc::{CommitStamp, Snapshot, TransactionTable, TxnStatus, Xid};
 use crate::page::Page;
 use crate::wal::{LogKind, LogRecord, Lsn, Wal};
+
+static NEXT_MANAGER_ID: AtomicU64 = AtomicU64::new(1);
 
 /// What a transaction did, so it can be undone or redone.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,6 +37,8 @@ pub struct Transaction {
     inserted_rows: Vec<RowId>,
     deleted_rows: Vec<RowId>,
     locked_rows: Vec<RowId>,
+    manager_id: u64,
+    version_seq: u64,
     start_lsn: Lsn,
     state: TxnState,
 }
@@ -63,6 +68,15 @@ impl Transaction {
         self.state == TxnState::Active
     }
 
+    pub(crate) fn next_version_seq(&mut self) -> Result<u64> {
+        self.ensure_writable()?;
+        self.version_seq = self
+            .version_seq
+            .checked_add(1)
+            .ok_or_else(|| StorageError::Invalid("version sequence exhausted".into()))?;
+        Ok(self.version_seq)
+    }
+
     pub(crate) fn ensure_writable(&self) -> Result<()> {
         if self.state != TxnState::Active {
             return Err(StorageError::Invalid(format!("{} is not active", self.xid)));
@@ -78,6 +92,7 @@ impl Transaction {
 
 /// Owns the WAL, the transaction table and the buffer pool lifetime rules.
 pub struct TransactionManager {
+    id: u64,
     wal: Arc<Wal>,
     table: TransactionTable,
     buffer: Arc<BufferPool>,
@@ -106,12 +121,30 @@ impl TransactionManager {
         }
         buffer.set_durability_mark(wal.clone());
         Ok(Self {
+            id: NEXT_MANAGER_ID.fetch_add(1, Ordering::Relaxed),
             wal,
             table,
             buffer,
             row_owners: BTreeMap::new(),
             last_writer,
         })
+    }
+
+    pub(crate) fn check_txn(&self, txn: &Transaction) -> Result<()> {
+        if txn.manager_id != self.id {
+            return Err(StorageError::Invalid("transaction belongs to another manager".into()));
+        }
+        if !txn.is_active() {
+            return Err(StorageError::Invalid(format!("{} is not active", txn.xid)));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn check_buffer(&self, buffer: &Arc<BufferPool>) -> Result<()> {
+        if !Arc::ptr_eq(&self.buffer, buffer) {
+            return Err(StorageError::Invalid("buffer belongs to another manager".into()));
+        }
+        Ok(())
     }
 
     pub fn wal(&self) -> &Arc<Wal> {
@@ -140,6 +173,8 @@ impl TransactionManager {
             inserted_rows: Vec::new(),
             deleted_rows: Vec::new(),
             locked_rows: Vec::new(),
+            manager_id: self.id,
+            version_seq: 0,
             start_lsn,
             state: TxnState::Active,
         })
@@ -156,6 +191,8 @@ impl TransactionManager {
             inserted_rows: Vec::new(),
             deleted_rows: Vec::new(),
             locked_rows: Vec::new(),
+            manager_id: self.id,
+            version_seq: 0,
             start_lsn: Lsn::INVALID,
             state: TxnState::Active,
         }
@@ -178,6 +215,7 @@ impl TransactionManager {
         before: &Page,
         after: &Page,
     ) -> Result<Lsn> {
+        self.check_txn(txn)?;
         txn.ensure_writable()?;
         let (lsn, before, after) = self
             .wal
@@ -208,6 +246,7 @@ impl TransactionManager {
     }
 
     pub(crate) fn check_row_write(&self, txn: &Transaction, row: RowId) -> Result<()> {
+        self.check_txn(txn)?;
         txn.ensure_writable()?;
         if self
             .row_owners
@@ -286,9 +325,7 @@ impl TransactionManager {
     }
 
     pub fn commit(&mut self, txn: &mut Transaction) -> Result<CommitStamp> {
-        if txn.state != TxnState::Active {
-            return Err(StorageError::Invalid(format!("{} is not active", txn.xid)));
-        }
+        self.check_txn(txn)?;
         if txn.read_only {
             txn.state = TxnState::Committed(txn.snapshot.stamp);
             return Ok(txn.snapshot.stamp);
@@ -310,9 +347,7 @@ impl TransactionManager {
 
     /// Aborts a transaction without overwriting newer changes on shared pages.
     pub fn abort(&mut self, txn: &mut Transaction) -> Result<usize> {
-        if txn.state != TxnState::Active {
-            return Err(StorageError::Invalid(format!("{} is not active", txn.xid)));
-        }
+        self.check_txn(txn)?;
         if txn.read_only {
             txn.state = TxnState::Aborted;
             return Ok(0);

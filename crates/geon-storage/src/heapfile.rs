@@ -92,6 +92,8 @@ impl HeapFile {
         buffer: &Arc<BufferPool>,
         bytes: &[u8],
     ) -> Result<RowId> {
+        txn_mgr.check_txn(txn)?;
+        txn_mgr.check_buffer(buffer)?;
         txn.ensure_writable()?;
         if bytes.len() > PAGE_SIZE - HEADER_SIZE - SLOT_SIZE {
             return Err(StorageError::Invalid(format!(
@@ -153,6 +155,8 @@ impl HeapFile {
         buffer: &Arc<BufferPool>,
         row: RowId,
     ) -> Result<bool> {
+        txn_mgr.check_txn(txn)?;
+        txn_mgr.check_buffer(buffer)?;
         txn.ensure_writable()?;
         if !self.next_page.contains_key(&row.page) {
             return Err(StorageError::Invalid(format!(
@@ -182,6 +186,8 @@ impl HeapFile {
         row: RowId,
         bytes: &[u8],
     ) -> Result<RowId> {
+        txn_mgr.check_txn(txn)?;
+        txn_mgr.check_buffer(buffer)?;
         txn.ensure_writable()?;
         if bytes.len() > PAGE_SIZE - HEADER_SIZE - SLOT_SIZE {
             return Err(StorageError::Invalid(format!(

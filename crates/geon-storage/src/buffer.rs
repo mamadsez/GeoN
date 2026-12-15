@@ -431,7 +431,7 @@ mod tests {
             let g = pool.pin(PageId(i)).unwrap();
             assert_eq!(g.page().count(), 100 + i, "page {i} lost after eviction");
         }
-        assert!(pool.stats().evictions + 0 > 0 || pool.frame_count() >= 8);
+        assert!(pool.stats().evictions > 0 || pool.frame_count() >= 8);
         let mut disk = [0u8; crate::page::PAGE_SIZE];
         let _ = pager.read_page(0, &mut disk);
     }

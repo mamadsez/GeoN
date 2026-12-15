@@ -1,8 +1,8 @@
 # GeoN — Roadmap
 
 > Status: **Phase 0 complete; Phase 1 prototype verified end to end.** Phase 2
-> storage engine written and unit-tested: 72/72 storage unit tests pass, 11/12
-> crash-recovery tests pass. Last updated 2026-12-07.
+> storage engine is in progress. The latest CI run reports failures in storage
+> and workspace tests; recovery and transaction isolation are not yet complete.
 > This document tracks *what is planned*; `PROJECT_MASTER.md` §E tracks *what exists*.
 
 ## Phase overview
@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 0 | Research & architecture | ✅ DONE | Docs + ADRs + workspace + tech evaluation |
 | 1 | Analytical foundation | ✅ DONE (prototype scope) | Runnable Ubuntu binary: SQL, GeoParquet, spatial query, benchmark |
-| 2 | Transactional foundation | ⬜ NOT STARTED | WAL+MVCC+B-Tree+R-Tree, crash recovery, P99 targets |
+| 2 | Transactional foundation | 🚧 IN PROGRESS | WAL+MVCC+B-Tree+R-Tree, crash recovery, P99 targets |
 | 3 | Coordination & shared storage | ⬜ NOT STARTED | Catalog, manifests, snapshots, ingest, compaction, scheduler |
 | 4 | Advanced spatial | ⬜ NOT STARTED | Spatial joins, indexes, GeoArrow execution, PROJ |
 | 5 | Distributed | ⬜ NOT STARTED | Object storage, workers, distributed joins |

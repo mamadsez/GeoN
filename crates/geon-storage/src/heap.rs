@@ -224,7 +224,11 @@ impl Page {
             if let Ok((off, len, flags)) = self.find_slot(i) {
                 if flags & SLOT_DELETED == 0 && off != 0 {
                     let rel = off - HEADER_SIZE;
-                    out.push((SlotId(i as u16), self.payload()[rel..rel + len].to_vec(), flags));
+                    out.push((
+                        SlotId(i as u16),
+                        self.payload()[rel..rel + len].to_vec(),
+                        flags,
+                    ));
                 }
             }
         }

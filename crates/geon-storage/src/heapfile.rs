@@ -115,11 +115,11 @@ impl HeapFile {
             .page_mut()
             .insert_record_with_flags(bytes, SLOT_UNCOMMITTED)?
             .ok_or_else(|| {
-            StorageError::Invalid(format!(
-                "record of {} bytes does not fit an empty page",
-                bytes.len()
-            ))
-        })?;
+                StorageError::Invalid(format!(
+                    "record of {} bytes does not fit an empty page",
+                    bytes.len()
+                ))
+            })?;
         let after = guard.page().clone();
         txn_mgr.record_change(txn, &mut guard, &before, &after)?;
         Ok(RowId::new(id, slot))

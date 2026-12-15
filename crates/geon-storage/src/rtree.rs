@@ -16,6 +16,8 @@ use crate::error::{Result, StorageError};
 pub const MAX_ENTRIES: usize = 16;
 pub const MIN_ENTRIES: usize = 6;
 
+type SplitGroups<T> = (Vec<(BBox, T)>, Vec<(BBox, T)>);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum NodeKind {
     Leaf,
@@ -137,17 +139,14 @@ impl RTree {
     }
 
     pub fn insert(&mut self, bbox: BBox, id: u64) {
-        match self.root {
-            None => {
-                let root = self.alloc(NodeKind::Leaf);
-                self.nodes[root].entries.push((bbox, id));
-                self.nodes[root].bbox = bbox;
-                self.locator.insert(id, root);
-                self.root = Some(root);
-                self.len = 1;
-                return;
-            }
-            Some(_) => {}
+        if self.root.is_none() {
+            let root = self.alloc(NodeKind::Leaf);
+            self.nodes[root].entries.push((bbox, id));
+            self.nodes[root].bbox = bbox;
+            self.locator.insert(id, root);
+            self.root = Some(root);
+            self.len = 1;
+            return;
         }
         let leaf = self.choose_leaf(bbox);
         self.nodes[leaf].entries.push((bbox, id));
@@ -206,7 +205,7 @@ impl RTree {
         worst
     }
 
-    fn quadratic_split<T: Clone>(&self, items: &[(BBox, T)]) -> (Vec<(BBox, T)>, Vec<(BBox, T)>) {
+    fn quadratic_split<T: Clone>(&self, items: &[(BBox, T)]) -> SplitGroups<T> {
         let mut remaining: Vec<(usize, (BBox, T))> = items.iter().cloned().enumerate().collect();
         let (si, sj) = self.pick_seeds(items);
         let mut left = vec![items[si].clone()];

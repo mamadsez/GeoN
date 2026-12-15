@@ -182,7 +182,11 @@ impl TransactionManager {
         let (lsn, before, after) = self
             .wal
             .append_page_image(txn.xid.0, page.0, before, after)?;
-        txn.changes.push(PageChange { page, before, after });
+        txn.changes.push(PageChange {
+            page,
+            before,
+            after,
+        });
         Ok(lsn)
     }
 

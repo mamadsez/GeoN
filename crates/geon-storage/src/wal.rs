@@ -221,11 +221,7 @@ impl Wal {
                 file,
                 path,
                 next_lsn,
-                // `durable` is the highest lsn on stable storage. Nothing is
-                // durable until a record is written, so it starts at 0 — not at
-                // `next_lsn`, which would claim the first record was already
-                // flushed and make every flush_to() a no-op.
-                durable: 0,
+                durable: next_lsn.saturating_sub(1),
                 buffer: Vec::with_capacity(64 * 1024),
                 queue: Vec::new(),
                 flushing: false,
@@ -556,6 +552,7 @@ mod tests {
                 .unwrap()
         };
         let wal = Wal::open(&path).unwrap();
+        assert_eq!(wal.durable_lsn(), last);
         let next = wal
             .append(LogRecord::new(2, LogKind::Begin, None, vec![]))
             .unwrap();

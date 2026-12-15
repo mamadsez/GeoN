@@ -330,7 +330,7 @@ mod tests {
         let _ = std::fs::remove_file(&wal_path);
         let wal = Arc::new(Wal::open(&wal_path).unwrap());
         let buffer = Arc::new(BufferPool::new(Arc::new(MemoryPager::new()), frames, 2));
-        let mgr = TransactionManager::new(wal, buffer.clone());
+        let mgr = TransactionManager::new(wal, buffer.clone()).unwrap();
         Fixture {
             heap: HeapFile::new(),
             buffer,

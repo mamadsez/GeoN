@@ -123,7 +123,7 @@ fn clean_reopen_loses_nothing() {
     let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
     let wal = Arc::new(Wal::open(&path).expect("wal"));
 
-    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
     let payloads = load_committed(&mut heap, &buffer, &mut mgr, 100, 64).expect("load");
     buffer.flush_all().expect("flush");
@@ -149,7 +149,7 @@ fn uncommitted_transaction_is_fully_undone() {
     let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
     let wal = Arc::new(Wal::open(&path).expect("wal"));
 
-    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
 
     let mut committed_txn = mgr.begin().expect("begin");
@@ -243,7 +243,7 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
     let pager = Arc::new(RecordingPager::new());
     let buffer = Arc::new(BufferPool::new(pager.clone(), 128, 2));
     let wal = Arc::new(Wal::open(&path).expect("wal"));
-    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
 
     let mut durable = 0usize;
@@ -310,7 +310,7 @@ fn committing_one_transaction_does_not_commit_another() {
     let pager = Arc::new(MemoryPager::new());
     let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
     let wal = Arc::new(Wal::open(&path).unwrap());
-    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
 
     let mut loser = mgr.begin().unwrap();
@@ -336,7 +336,7 @@ fn recovery_preserves_committed_rows_before_marker_cleanup() {
     let pager = Arc::new(MemoryPager::new());
     let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
     let wal = Arc::new(Wal::open(&path).unwrap());
-    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
 
     let mut loser = mgr.begin().unwrap();
@@ -357,12 +357,75 @@ fn recovery_preserves_committed_rows_before_marker_cleanup() {
 }
 
 #[test]
+fn restart_preserves_transaction_identity_and_commit_order() {
+    let path = wal_path("restart-transaction-ids");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+    let mut heap = HeapFile::new();
+    let mut first = mgr.begin().unwrap();
+    let first_xid = first.xid;
+    heap.insert(&mut first, &mut mgr, &buffer, b"first")
+        .unwrap();
+    let first_stamp = mgr.commit_in(&mut first, &heap).unwrap();
+    drop(mgr);
+    drop(wal);
+    drop(buffer);
+
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let mut heap = reopen(&*pager).unwrap();
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+    assert!(mgr.snapshot().stamp >= first_stamp);
+    let mut loser = mgr.begin().unwrap();
+    assert!(loser.xid > first_xid);
+    heap.insert(&mut loser, &mut mgr, &buffer, b"loser")
+        .unwrap();
+    let mut winner = mgr.begin().unwrap();
+    assert!(winner.xid > loser.xid);
+    heap.insert(&mut winner, &mut mgr, &buffer, b"second")
+        .unwrap();
+    let second_stamp = mgr.commit_in(&mut winner, &heap).unwrap();
+    assert!(second_stamp > first_stamp);
+    drop(mgr);
+    drop(buffer);
+
+    let recovered_buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let recovered_heap = reopen(&*pager).unwrap();
+    let report = recover_with_heap(&recovered_buffer, &wal, Some(&recovered_heap)).unwrap();
+    let rows = recovered_heap.scan(&recovered_buffer).unwrap();
+    assert_eq!(report.committed, 2);
+    assert_eq!(report.losers_rolled_back, 1);
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].1, b"first");
+    assert_eq!(rows[1].1, b"second");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn read_only_commit_keeps_the_original_snapshot() {
+    let path = wal_path("read-only-snapshot");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager, 32, 2));
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let mut mgr = TransactionManager::new(wal, buffer).unwrap();
+    let mut reader = mgr.begin_read_only();
+    let stamp = reader.snapshot.stamp;
+    let mut writer = mgr.begin().unwrap();
+    assert!(mgr.commit(&mut writer).unwrap() > stamp);
+    assert_eq!(mgr.commit(&mut reader).unwrap(), stamp);
+    assert!(mgr.commit(&mut reader).is_err());
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
 fn recovery_is_idempotent() {
     let path = wal_path("idempotent");
     let pager = Arc::new(MemoryPager::new());
     let buffer = Arc::new(BufferPool::new(pager.clone(), 128, 2));
     let wal = Arc::new(Wal::open(&path).expect("wal"));
-    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
 
     let mut txn = mgr.begin().expect("begin");
@@ -405,7 +468,7 @@ fn checkpoint_then_crash_keeps_everything() {
     let pager = Arc::new(MemoryPager::new());
     let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
     let wal = Arc::new(Wal::open(&path).expect("wal"));
-    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
 
     for round in 0..5 {
@@ -433,7 +496,7 @@ fn every_truncation_point_yields_a_consistent_table() {
     let pager = Arc::new(MemoryPager::new());
     let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
     let wal = Arc::new(Wal::open(&path).expect("wal"));
-    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
 
     let mut durable = 0;
@@ -482,7 +545,7 @@ fn crash_during_load_leaves_either_all_or_nothing() {
     let pager = Arc::new(MemoryPager::new());
     let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
     let wal = Arc::new(Wal::open(&path).expect("wal"));
-    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
 
     let mut txn = mgr.begin().expect("begin");
@@ -521,7 +584,7 @@ fn committed_batch_survives_with_every_row() {
     let pager = Arc::new(MemoryPager::new());
     let buffer = Arc::new(BufferPool::new(pager.clone(), 256, 4));
     let wal = Arc::new(Wal::open(&path).expect("wal"));
-    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
 
     let mut txn = mgr.begin().expect("begin");

@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 
 use crate::error::{Result, StorageError};
+use crate::wal::{LogKind, LogRecord};
 
 /// Transaction id. `0` is reserved for the bootstrap system transaction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -141,6 +142,53 @@ impl TransactionTable {
         }
     }
 
+    pub(crate) fn from_log(records: &[LogRecord]) -> Result<Self> {
+        let mut state = BTreeMap::new();
+        state.insert(Xid::BOOTSTRAP, TxnStatus::Committed(CommitStamp::BOOTSTRAP));
+        let mut max_xid = 0u64;
+        let mut next_stamp = 2u64;
+        for record in records {
+            max_xid = max_xid.max(record.xid);
+            let xid = Xid(record.xid);
+            match record.kind {
+                LogKind::Begin => {
+                    if xid.is_bootstrap() || state.insert(xid, TxnStatus::InProgress).is_some() {
+                        return Err(StorageError::Invalid(format!("duplicate or invalid {xid}")));
+                    }
+                }
+                LogKind::Commit => {
+                    if state.get(&xid) != Some(&TxnStatus::InProgress) {
+                        return Err(StorageError::Invalid(format!("invalid commit for {xid}")));
+                    }
+                    state.insert(xid, TxnStatus::Committed(CommitStamp(next_stamp)));
+                    next_stamp = next_stamp
+                        .checked_add(1)
+                        .ok_or_else(|| StorageError::Invalid("commit stamps exhausted".into()))?;
+                }
+                LogKind::Abort => {
+                    if state.get(&xid) != Some(&TxnStatus::InProgress) {
+                        return Err(StorageError::Invalid(format!("invalid abort for {xid}")));
+                    }
+                    state.insert(xid, TxnStatus::Aborted);
+                }
+                _ => {}
+            }
+        }
+        for status in state.values_mut() {
+            if *status == TxnStatus::InProgress {
+                *status = TxnStatus::Aborted;
+            }
+        }
+        let next_xid = max_xid
+            .checked_add(1)
+            .ok_or_else(|| StorageError::Invalid("transaction ids exhausted".into()))?;
+        Ok(Self {
+            next_xid: AtomicU64::new(next_xid),
+            next_stamp: AtomicU64::new(next_stamp),
+            state: Mutex::new(state),
+        })
+    }
+
     /// Reserves a fresh xid for a writing transaction.
     pub fn begin(&self) -> Xid {
         let xid = Xid(self.next_xid.fetch_add(1, Ordering::SeqCst));
@@ -247,6 +295,16 @@ impl TransactionTable {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn recovery_rejects_reused_transaction_ids() {
+        let records = vec![
+            LogRecord::new(1, LogKind::Begin, None, vec![]),
+            LogRecord::new(1, LogKind::Commit, None, vec![]),
+            LogRecord::new(1, LogKind::Begin, None, vec![]),
+        ];
+        assert!(TransactionTable::from_log(&records).is_err());
+    }
 
     #[test]
     fn version_visibility_respects_both_bounds() {

@@ -70,16 +70,10 @@ pub struct TransactionManager {
 }
 
 impl TransactionManager {
-    pub fn new(wal: Arc<Wal>, buffer: Arc<BufferPool>) -> Self {
-        // Making the log the pool's durability source is what enforces the
-        // write-ahead rule: a page may not reach the data file until the log
-        // record describing its change is on stable storage.
+    pub fn new(wal: Arc<Wal>, buffer: Arc<BufferPool>) -> Result<Self> {
+        let table = TransactionTable::from_log(&wal.read_all()?)?;
         buffer.set_durability_mark(wal.clone());
-        Self {
-            wal,
-            table: TransactionTable::new(),
-            buffer,
-        }
+        Ok(Self { wal, table, buffer })
     }
 
     pub fn wal(&self) -> &Arc<Wal> {
@@ -211,12 +205,12 @@ impl TransactionManager {
     }
 
     pub fn commit(&mut self, txn: &mut Transaction) -> Result<CommitStamp> {
-        if txn.read_only {
-            txn.state = TxnState::Committed(self.snapshot().stamp);
-            return Ok(self.snapshot().stamp);
-        }
         if txn.state != TxnState::Active {
             return Err(StorageError::Invalid(format!("{} is not active", txn.xid)));
+        }
+        if txn.read_only {
+            txn.state = TxnState::Committed(txn.snapshot.stamp);
+            return Ok(txn.snapshot.stamp);
         }
         // Durability is achieved only when the log record *and* the data pages it
         // describes are on disk. Flushing the log first satisfies write-ahead;

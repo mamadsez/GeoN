@@ -112,7 +112,9 @@ impl VersionedTable {
     pub fn recover(&self, manager: &TransactionManager) -> Result<RecoveryReport> {
         manager.check_buffer(&self.buffer)?;
         if manager.table().oldest_in_progress().is_some() {
-            return Err(StorageError::Conflict("cannot recover with active writers".into()));
+            return Err(StorageError::Conflict(
+                "cannot recover with active writers".into(),
+            ));
         }
         recover_with_heap(&self.buffer, manager.wal(), Some(&self.heap))
     }
@@ -128,7 +130,11 @@ impl VersionedTable {
     }
 
     /// Returns all visible key-value pairs in key order.
-    pub fn scan(&self, manager: &TransactionManager, txn: &Transaction) -> Result<Vec<VersionedRow>> {
+    pub fn scan(
+        &self,
+        manager: &TransactionManager,
+        txn: &Transaction,
+    ) -> Result<Vec<VersionedRow>> {
         Ok(self
             .visible(manager, txn)?
             .into_iter()
@@ -169,7 +175,11 @@ impl VersionedTable {
     }
 
     /// Commits changes made through this table.
-    pub fn commit(&self, manager: &mut TransactionManager, txn: &mut Transaction) -> Result<CommitStamp> {
+    pub fn commit(
+        &self,
+        manager: &mut TransactionManager,
+        txn: &mut Transaction,
+    ) -> Result<CommitStamp> {
         manager.check_buffer(&self.buffer)?;
         manager.commit_in(txn, &self.heap)
     }
@@ -194,7 +204,9 @@ impl VersionedTable {
             let status = manager
                 .table()
                 .status(version.xid)
-                .ok_or_else(|| StorageError::Corrupt(format!("missing status for {}", version.xid)))?;
+                .ok_or_else(|| {
+                    StorageError::Corrupt(format!("missing status for {}", version.xid))
+                })?;
             let rank = match status {
                 TxnStatus::InProgress if version.xid == txn.xid && !txn.read_only => {
                     (1, 0, version.sequence)
@@ -204,7 +216,10 @@ impl VersionedTable {
                 }
                 _ => continue,
             };
-            if visible.get(&version.key).is_none_or(|candidate| rank > candidate.rank) {
+            if visible
+                .get(&version.key)
+                .is_none_or(|candidate| rank > candidate.rank)
+            {
                 visible.insert(
                     version.key,
                     Candidate {
@@ -238,7 +253,9 @@ impl VersionedTable {
                     return Err(StorageError::Conflict("key has another writer".into()));
                 }
                 Some(TxnStatus::Committed(stamp)) if stamp > txn.snapshot.stamp => {
-                    return Err(StorageError::Conflict("key changed after the snapshot".into()));
+                    return Err(StorageError::Conflict(
+                        "key changed after the snapshot".into(),
+                    ));
                 }
                 None => return Err(StorageError::Corrupt("missing writer status".into())),
                 _ => {}
@@ -290,7 +307,8 @@ mod tests {
 
     fn fixture() -> Fixture {
         let id = TEST_ID.fetch_add(1, Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!("geon-versions-{}-{id}.wal", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("geon-versions-{}-{id}.wal", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let pager = Arc::new(MemoryPager::new());
         let buffer = Arc::new(BufferPool::new(pager.clone(), 64, 2));
@@ -310,25 +328,49 @@ mod tests {
     fn readers_keep_their_snapshot_across_update_and_delete() {
         let mut f = fixture();
         let mut seed = f.manager.begin().unwrap();
-        f.table.insert(&mut f.manager, &mut seed, b"key", b"old").unwrap();
+        f.table
+            .insert(&mut f.manager, &mut seed, b"key", b"old")
+            .unwrap();
         f.table.commit(&mut f.manager, &mut seed).unwrap();
         let reader = f.manager.begin_read_only();
 
         let mut writer = f.manager.begin().unwrap();
-        f.table.update(&mut f.manager, &mut writer, b"key", b"new").unwrap();
-        assert_eq!(f.table.get(&f.manager, &writer, b"key").unwrap(), Some(b"new".to_vec()));
-        assert_eq!(f.table.get(&f.manager, &reader, b"key").unwrap(), Some(b"old".to_vec()));
+        f.table
+            .update(&mut f.manager, &mut writer, b"key", b"new")
+            .unwrap();
+        assert_eq!(
+            f.table.get(&f.manager, &writer, b"key").unwrap(),
+            Some(b"new".to_vec())
+        );
+        assert_eq!(
+            f.table.get(&f.manager, &reader, b"key").unwrap(),
+            Some(b"old".to_vec())
+        );
         f.table.commit(&mut f.manager, &mut writer).unwrap();
         let middle = f.manager.begin_read_only();
-        assert_eq!(f.table.get(&f.manager, &reader, b"key").unwrap(), Some(b"old".to_vec()));
-        assert_eq!(f.table.get(&f.manager, &middle, b"key").unwrap(), Some(b"new".to_vec()));
+        assert_eq!(
+            f.table.get(&f.manager, &reader, b"key").unwrap(),
+            Some(b"old".to_vec())
+        );
+        assert_eq!(
+            f.table.get(&f.manager, &middle, b"key").unwrap(),
+            Some(b"new".to_vec())
+        );
 
         let mut deleting = f.manager.begin().unwrap();
-        f.table.delete(&mut f.manager, &mut deleting, b"key").unwrap();
+        f.table
+            .delete(&mut f.manager, &mut deleting, b"key")
+            .unwrap();
         f.table.commit(&mut f.manager, &mut deleting).unwrap();
         let newest = f.manager.begin_read_only();
-        assert_eq!(f.table.get(&f.manager, &reader, b"key").unwrap(), Some(b"old".to_vec()));
-        assert_eq!(f.table.get(&f.manager, &middle, b"key").unwrap(), Some(b"new".to_vec()));
+        assert_eq!(
+            f.table.get(&f.manager, &reader, b"key").unwrap(),
+            Some(b"old".to_vec())
+        );
+        assert_eq!(
+            f.table.get(&f.manager, &middle, b"key").unwrap(),
+            Some(b"new".to_vec())
+        );
         assert_eq!(f.table.get(&f.manager, &newest, b"key").unwrap(), None);
     }
 
@@ -336,21 +378,30 @@ mod tests {
     fn rejects_concurrent_and_stale_writers() {
         let mut f = fixture();
         let mut seed = f.manager.begin().unwrap();
-        f.table.insert(&mut f.manager, &mut seed, b"key", b"old").unwrap();
+        f.table
+            .insert(&mut f.manager, &mut seed, b"key", b"old")
+            .unwrap();
         f.table.commit(&mut f.manager, &mut seed).unwrap();
         let mut first = f.manager.begin().unwrap();
         let mut second = f.manager.begin().unwrap();
-        f.table.update(&mut f.manager, &mut first, b"key", b"first").unwrap();
+        f.table
+            .update(&mut f.manager, &mut first, b"key", b"first")
+            .unwrap();
         assert!(matches!(
-            f.table.update(&mut f.manager, &mut second, b"key", b"second"),
+            f.table
+                .update(&mut f.manager, &mut second, b"key", b"second"),
             Err(StorageError::Conflict(_))
         ));
         f.table.commit(&mut f.manager, &mut first).unwrap();
         assert!(matches!(
-            f.table.update(&mut f.manager, &mut second, b"key", b"second"),
+            f.table
+                .update(&mut f.manager, &mut second, b"key", b"second"),
             Err(StorageError::Conflict(_))
         ));
-        assert_eq!(f.table.get(&f.manager, &second, b"key").unwrap(), Some(b"old".to_vec()));
+        assert_eq!(
+            f.table.get(&f.manager, &second, b"key").unwrap(),
+            Some(b"old".to_vec())
+        );
         f.manager.abort(&mut second).unwrap();
     }
 
@@ -358,11 +409,20 @@ mod tests {
     fn own_write_order_and_abort_are_respected() {
         let mut f = fixture();
         let mut txn = f.manager.begin().unwrap();
-        f.table.insert(&mut f.manager, &mut txn, b"key", b"one").unwrap();
-        f.table.update(&mut f.manager, &mut txn, b"key", b"two").unwrap();
+        f.table
+            .insert(&mut f.manager, &mut txn, b"key", b"one")
+            .unwrap();
+        f.table
+            .update(&mut f.manager, &mut txn, b"key", b"two")
+            .unwrap();
         f.table.delete(&mut f.manager, &mut txn, b"key").unwrap();
-        f.table.insert(&mut f.manager, &mut txn, b"key", b"three").unwrap();
-        assert_eq!(f.table.get(&f.manager, &txn, b"key").unwrap(), Some(b"three".to_vec()));
+        f.table
+            .insert(&mut f.manager, &mut txn, b"key", b"three")
+            .unwrap();
+        assert_eq!(
+            f.table.get(&f.manager, &txn, b"key").unwrap(),
+            Some(b"three".to_vec())
+        );
         f.manager.abort(&mut txn).unwrap();
         let reader = f.manager.begin_read_only();
         assert_eq!(f.table.get(&f.manager, &reader, b"key").unwrap(), None);
@@ -372,28 +432,46 @@ mod tests {
     fn transaction_sequence_is_independent_of_heap_page_order() {
         let mut f = fixture();
         let mut filler = f.manager.begin().unwrap();
-        f.table.insert(&mut f.manager, &mut filler, b"filler", &[1; 6000]).unwrap();
+        f.table
+            .insert(&mut f.manager, &mut filler, b"filler", &[1; 6000])
+            .unwrap();
         f.manager.abort(&mut filler).unwrap();
         let mut txn = f.manager.begin().unwrap();
-        f.table.insert(&mut f.manager, &mut txn, b"key", &[2; 3000]).unwrap();
+        f.table
+            .insert(&mut f.manager, &mut txn, b"key", &[2; 3000])
+            .unwrap();
         f.table.heap.vacuum(&f.buffer, |_, _, _| Ok(())).unwrap();
-        f.table.update(&mut f.manager, &mut txn, b"key", b"latest").unwrap();
-        assert_eq!(f.table.get(&f.manager, &txn, b"key").unwrap(), Some(b"latest".to_vec()));
+        f.table
+            .update(&mut f.manager, &mut txn, b"key", b"latest")
+            .unwrap();
+        assert_eq!(
+            f.table.get(&f.manager, &txn, b"key").unwrap(),
+            Some(b"latest".to_vec())
+        );
         f.table.commit(&mut f.manager, &mut txn).unwrap();
         let reader = f.manager.begin_read_only();
-        assert_eq!(f.table.get(&f.manager, &reader, b"key").unwrap(), Some(b"latest".to_vec()));
+        assert_eq!(
+            f.table.get(&f.manager, &reader, b"key").unwrap(),
+            Some(b"latest".to_vec())
+        );
     }
 
     #[test]
     fn recovery_preserves_commits_and_discards_losing_versions() {
         let mut f = fixture();
         let mut seed = f.manager.begin().unwrap();
-        f.table.insert(&mut f.manager, &mut seed, b"key", b"old").unwrap();
+        f.table
+            .insert(&mut f.manager, &mut seed, b"key", b"old")
+            .unwrap();
         f.table.commit(&mut f.manager, &mut seed).unwrap();
         let mut loser = f.manager.begin().unwrap();
-        f.table.update(&mut f.manager, &mut loser, b"key", b"ghost").unwrap();
+        f.table
+            .update(&mut f.manager, &mut loser, b"key", b"ghost")
+            .unwrap();
         let mut winner = f.manager.begin().unwrap();
-        f.table.insert(&mut f.manager, &mut winner, b"other", b"kept").unwrap();
+        f.table
+            .insert(&mut f.manager, &mut winner, b"other", b"kept")
+            .unwrap();
         f.table.commit(&mut f.manager, &mut winner).unwrap();
 
         let snapshot = f.pager.snapshot();
@@ -411,8 +489,49 @@ mod tests {
         let table = VersionedTable::from_heap(heap, buffer);
         table.recover(&manager).unwrap();
         let reader = manager.begin_read_only();
-        assert_eq!(table.get(&manager, &reader, b"key").unwrap(), Some(b"old".to_vec()));
-        assert_eq!(table.get(&manager, &reader, b"other").unwrap(), Some(b"kept".to_vec()));
+        assert_eq!(
+            table.get(&manager, &reader, b"key").unwrap(),
+            Some(b"old".to_vec())
+        );
+        assert_eq!(
+            table.get(&manager, &reader, b"other").unwrap(),
+            Some(b"kept".to_vec())
+        );
+    }
+
+    #[test]
+    fn scan_sorts_keys_and_rejects_invalid_writes() {
+        let mut f = fixture();
+        let mut txn = f.manager.begin().unwrap();
+        f.table.insert(&mut f.manager, &mut txn, b"z", b"last").unwrap();
+        f.table.insert(&mut f.manager, &mut txn, b"a", b"first").unwrap();
+        assert!(matches!(
+            f.table.insert(&mut f.manager, &mut txn, b"a", b"duplicate"),
+            Err(StorageError::DuplicateKey(_))
+        ));
+        assert!(f.table.insert(&mut f.manager, &mut txn, b"", b"value").is_err());
+        assert!(f.table.update(&mut f.manager, &mut txn, b"a", &[0; PAGE_SIZE]).is_err());
+        assert_eq!(
+            f.table.scan(&f.manager, &txn).unwrap(),
+            vec![
+                (b"a".to_vec(), b"first".to_vec()),
+                (b"z".to_vec(), b"last".to_vec()),
+            ]
+        );
+    }
+
+    #[test]
+    fn missing_writer_status_is_reported_instead_of_guessing() {
+        let mut f = fixture();
+        let mut txn = f.manager.begin().unwrap();
+        f.table.insert(&mut f.manager, &mut txn, b"key", b"value").unwrap();
+        f.table.commit(&mut f.manager, &mut txn).unwrap();
+        assert_eq!(f.manager.table().vacuum_below(Xid(txn.xid.0 + 1)), 1);
+        let reader = f.manager.begin_read_only();
+        assert!(matches!(
+            f.table.get(&f.manager, &reader, b"key"),
+            Err(StorageError::Corrupt(_))
+        ));
     }
 
     #[test]
@@ -420,7 +539,10 @@ mod tests {
         let mut a = fixture();
         let mut b = fixture();
         let mut txn = a.manager.begin().unwrap();
-        assert!(a.table.insert(&mut b.manager, &mut txn, b"key", b"x").is_err());
+        assert!(a
+            .table
+            .insert(&mut b.manager, &mut txn, b"key", b"x")
+            .is_err());
         assert!(b.manager.commit(&mut txn).is_err());
         assert!(Version::decode(b"bad").is_err());
         assert!(a.table.scan(&a.manager, &txn).unwrap().is_empty());

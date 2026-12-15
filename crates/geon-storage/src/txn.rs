@@ -132,7 +132,9 @@ impl TransactionManager {
 
     pub(crate) fn check_txn(&self, txn: &Transaction) -> Result<()> {
         if txn.manager_id != self.id {
-            return Err(StorageError::Invalid("transaction belongs to another manager".into()));
+            return Err(StorageError::Invalid(
+                "transaction belongs to another manager".into(),
+            ));
         }
         if !txn.is_active() {
             return Err(StorageError::Invalid(format!("{} is not active", txn.xid)));
@@ -142,7 +144,9 @@ impl TransactionManager {
 
     pub(crate) fn check_buffer(&self, buffer: &Arc<BufferPool>) -> Result<()> {
         if !Arc::ptr_eq(&self.buffer, buffer) {
-            return Err(StorageError::Invalid("buffer belongs to another manager".into()));
+            return Err(StorageError::Invalid(
+                "buffer belongs to another manager".into(),
+            ));
         }
         Ok(())
     }

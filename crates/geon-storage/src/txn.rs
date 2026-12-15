@@ -12,7 +12,7 @@ use crate::buffer::{BufferPool, PageId};
 use crate::error::{Result, StorageError};
 use crate::heap::SlotId;
 use crate::heapfile::{HeapFile, RowId};
-use crate::mvcc::{CommitStamp, Snapshot, TransactionTable, Xid};
+use crate::mvcc::{CommitStamp, Snapshot, TransactionTable, TxnStatus, Xid};
 use crate::page::Page;
 use crate::wal::{LogKind, LogRecord, Lsn, Wal};
 
@@ -33,6 +33,7 @@ pub struct Transaction {
     changes: Vec<PageChange>,
     inserted_rows: Vec<RowId>,
     deleted_rows: Vec<RowId>,
+    locked_rows: Vec<RowId>,
     start_lsn: Lsn,
     state: TxnState,
 }
@@ -80,13 +81,37 @@ pub struct TransactionManager {
     wal: Arc<Wal>,
     table: TransactionTable,
     buffer: Arc<BufferPool>,
+    row_owners: BTreeMap<RowId, Xid>,
+    last_writer: BTreeMap<RowId, CommitStamp>,
 }
 
 impl TransactionManager {
+    /// Opens a single transaction manager for a recovered WAL and buffer pool.
     pub fn new(wal: Arc<Wal>, buffer: Arc<BufferPool>) -> Result<Self> {
-        let table = TransactionTable::from_log(&wal.read_all()?)?;
+        let records = wal.read_all()?;
+        let table = TransactionTable::from_log(&records)?;
+        let mut last_writer: BTreeMap<RowId, CommitStamp> = BTreeMap::new();
+        for record in &records {
+            if !matches!(record.kind, LogKind::Insert | LogKind::Delete) {
+                continue;
+            }
+            if let (Some(row), Some(TxnStatus::Committed(stamp))) =
+                (row_from_record(record), table.status(Xid(record.xid)))
+            {
+                last_writer
+                    .entry(row)
+                    .and_modify(|current| *current = (*current).max(stamp))
+                    .or_insert(stamp);
+            }
+        }
         buffer.set_durability_mark(wal.clone());
-        Ok(Self { wal, table, buffer })
+        Ok(Self {
+            wal,
+            table,
+            buffer,
+            row_owners: BTreeMap::new(),
+            last_writer,
+        })
     }
 
     pub fn wal(&self) -> &Arc<Wal> {
@@ -114,6 +139,7 @@ impl TransactionManager {
             changes: Vec::new(),
             inserted_rows: Vec::new(),
             deleted_rows: Vec::new(),
+            locked_rows: Vec::new(),
             start_lsn,
             state: TxnState::Active,
         })
@@ -129,6 +155,7 @@ impl TransactionManager {
             changes: Vec::new(),
             inserted_rows: Vec::new(),
             deleted_rows: Vec::new(),
+            locked_rows: Vec::new(),
             start_lsn: Lsn::INVALID,
             state: TxnState::Active,
         }
@@ -194,7 +221,45 @@ impl TransactionManager {
         Ok(lsn)
     }
 
+    pub(crate) fn check_row_write(&self, txn: &Transaction, row: RowId) -> Result<()> {
+        txn.ensure_writable()?;
+        if self.row_owners.get(&row).is_some_and(|owner| *owner != txn.xid) {
+            return Err(StorageError::Conflict(format!("row {row} has another writer")));
+        }
+        if self
+            .last_writer
+            .get(&row)
+            .is_some_and(|stamp| *stamp > txn.snapshot.stamp)
+        {
+            return Err(StorageError::Conflict(format!(
+                "row {row} changed after the transaction snapshot"
+            )));
+        }
+        Ok(())
+    }
+
+    fn lock_row(&mut self, txn: &mut Transaction, row: RowId) -> Result<()> {
+        self.check_row_write(txn, row)?;
+        if let std::collections::btree_map::Entry::Vacant(entry) = self.row_owners.entry(row) {
+            entry.insert(txn.xid);
+            txn.locked_rows.push(row);
+        }
+        Ok(())
+    }
+
+    fn release_rows(&mut self, txn: &Transaction, stamp: Option<CommitStamp>) {
+        for row in &txn.locked_rows {
+            if self.row_owners.get(row) == Some(&txn.xid) {
+                self.row_owners.remove(row);
+                if let Some(stamp) = stamp {
+                    self.last_writer.insert(*row, stamp);
+                }
+            }
+        }
+    }
+
     pub(crate) fn record_insert(&mut self, txn: &mut Transaction, row: RowId) -> Result<()> {
+        self.lock_row(txn, row)?;
         self.wal.append(LogRecord::new(
             txn.xid.0,
             LogKind::Insert,
@@ -206,7 +271,7 @@ impl TransactionManager {
     }
 
     pub(crate) fn record_delete(&mut self, txn: &mut Transaction, row: RowId) -> Result<Lsn> {
-        txn.ensure_writable()?;
+        self.lock_row(txn, row)?;
         let lsn = self.wal.append(LogRecord::new(
             txn.xid.0,
             LogKind::Delete,
@@ -247,6 +312,7 @@ impl TransactionManager {
         self.buffer.flush_all()?;
         let stamp = self.table.commit(txn.xid)?;
         txn.state = TxnState::Committed(stamp);
+        self.release_rows(txn, Some(stamp));
         Ok(stamp)
     }
 
@@ -316,6 +382,7 @@ impl TransactionManager {
             }
         }
         self.buffer.flush_all()?;
+        self.release_rows(txn, None);
         Ok(undone)
     }
 
@@ -339,6 +406,12 @@ impl TransactionManager {
         self.buffer.flush_all()?;
         Ok(lsn)
     }
+}
+
+fn row_from_record(record: &LogRecord) -> Option<RowId> {
+    let page = record.page?;
+    let slot = u16::from_le_bytes(record.payload.as_slice().try_into().ok()?);
+    Some(RowId::new(PageId(page), SlotId(slot)))
 }
 
 /// Outcome of replaying the log against the page store.
@@ -438,25 +511,20 @@ pub fn recover_with_heap(
     }
 
     if let Some(heap) = heap {
-        let row_for = |record: &LogRecord| {
-            let page = record.page?;
-            let slot = u16::from_le_bytes(record.payload.as_slice().try_into().ok()?);
-            Some(RowId::new(PageId(page), SlotId(slot)))
-        };
         let committed_rows: Vec<RowId> = records
             .iter()
             .filter(|r| r.kind == LogKind::Insert && committed.contains(&r.xid))
-            .filter_map(row_for)
+            .filter_map(row_from_record)
             .collect();
         let committed_deletes: Vec<RowId> = records
             .iter()
             .filter(|r| r.kind == LogKind::Delete && committed.contains(&r.xid))
-            .filter_map(row_for)
+            .filter_map(row_from_record)
             .collect();
         let other_deletes: Vec<RowId> = records
             .iter()
             .filter(|r| r.kind == LogKind::Delete && !committed.contains(&r.xid))
-            .filter_map(row_for)
+            .filter_map(row_from_record)
             .collect();
         heap.mark_rows_committed(buffer, &committed_rows)?;
         heap.finalize_deletes(buffer, &committed_deletes)?;

@@ -159,6 +159,7 @@ impl HeapFile {
                 "page {row} is not in this heap"
             )));
         }
+        txn_mgr.check_row_write(txn, row)?;
         let mut guard = buffer.pin(row.page)?;
         if guard.page().is_deleted(row.slot)? {
             return Ok(false);
@@ -597,6 +598,69 @@ mod tests {
             guard.page().slot_flags(row.slot).unwrap() & SLOT_UNCOMMITTED != 0,
             "compaction must not silently commit a row"
         );
+    }
+
+    #[test]
+    fn uncommitted_insert_cannot_be_deleted_by_another_transaction() {
+        let mut f = fixture("write-conflict-insert", 32);
+        let mut owner = f.mgr.begin().unwrap();
+        let row = f
+            .heap
+            .insert(&mut owner, &mut f.mgr, &f.buffer, b"pending")
+            .unwrap();
+        let mut older = f.mgr.begin().unwrap();
+        assert!(matches!(
+            f.heap.delete(&mut older, &mut f.mgr, &f.buffer, row),
+            Err(StorageError::Conflict(_))
+        ));
+        f.mgr.commit_in(&mut owner, &f.heap).unwrap();
+        assert!(matches!(
+            f.heap.delete(&mut older, &mut f.mgr, &f.buffer, row),
+            Err(StorageError::Conflict(_))
+        ));
+        let mut fresh = f.mgr.begin().unwrap();
+        assert!(f.heap.delete(&mut fresh, &mut f.mgr, &f.buffer, row).unwrap());
+        f.mgr.commit_in(&mut fresh, &f.heap).unwrap();
+    }
+
+    #[test]
+    fn abort_releases_row_write_lock() {
+        let mut f = fixture("write-conflict-abort", 32);
+        let mut first = f.mgr.begin().unwrap();
+        let row = f
+            .heap
+            .insert(&mut first, &mut f.mgr, &f.buffer, b"committed")
+            .unwrap();
+        f.mgr.commit_in(&mut first, &f.heap).unwrap();
+        let mut deleting = f.mgr.begin().unwrap();
+        let mut other = f.mgr.begin().unwrap();
+        f.heap.delete(&mut deleting, &mut f.mgr, &f.buffer, row).unwrap();
+        assert!(matches!(
+            f.heap.delete(&mut other, &mut f.mgr, &f.buffer, row),
+            Err(StorageError::Conflict(_))
+        ));
+        f.mgr.abort(&mut deleting).unwrap();
+        assert!(f.heap.delete(&mut other, &mut f.mgr, &f.buffer, row).unwrap());
+        f.mgr.commit_in(&mut other, &f.heap).unwrap();
+    }
+
+    #[test]
+    fn stale_transaction_cannot_overwrite_a_newer_committed_delete() {
+        let mut f = fixture("write-conflict-snapshot", 32);
+        let mut first = f.mgr.begin().unwrap();
+        let row = f
+            .heap
+            .insert(&mut first, &mut f.mgr, &f.buffer, b"committed")
+            .unwrap();
+        f.mgr.commit_in(&mut first, &f.heap).unwrap();
+        let mut older = f.mgr.begin().unwrap();
+        let mut newer = f.mgr.begin().unwrap();
+        f.heap.delete(&mut newer, &mut f.mgr, &f.buffer, row).unwrap();
+        f.mgr.commit_in(&mut newer, &f.heap).unwrap();
+        assert!(matches!(
+            f.heap.delete(&mut older, &mut f.mgr, &f.buffer, row),
+            Err(StorageError::Conflict(_))
+        ));
     }
 
     #[test]

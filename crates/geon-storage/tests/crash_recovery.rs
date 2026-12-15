@@ -305,6 +305,58 @@ fn randomized_kill_points_never_resurrect_uncommitted_rows() {
 }
 
 #[test]
+fn committing_one_transaction_does_not_commit_another() {
+    let path = wal_path("overlapping-commit");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut heap = HeapFile::new();
+
+    let mut loser = mgr.begin().unwrap();
+    heap.insert(&mut loser, &mut mgr, &buffer, b"loser")
+        .unwrap();
+    let mut winner = mgr.begin().unwrap();
+    heap.insert(&mut winner, &mut mgr, &buffer, b"winner")
+        .unwrap();
+    mgr.commit_in(&mut winner, &heap).unwrap();
+
+    let buffer2 = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let recovered_heap = reopen(&*pager).unwrap();
+    recover_with_heap(&buffer2, &wal, Some(&recovered_heap)).unwrap();
+    let rows = recovered_heap.scan(&buffer2).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].1, b"winner");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn recovery_preserves_committed_rows_before_marker_cleanup() {
+    let path = wal_path("commit-before-markers");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone());
+    let mut heap = HeapFile::new();
+
+    let mut loser = mgr.begin().unwrap();
+    heap.insert(&mut loser, &mut mgr, &buffer, b"loser")
+        .unwrap();
+    let mut winner = mgr.begin().unwrap();
+    heap.insert(&mut winner, &mut mgr, &buffer, b"winner")
+        .unwrap();
+    mgr.commit(&mut winner).unwrap();
+
+    let buffer2 = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let recovered_heap = reopen(&*pager).unwrap();
+    recover_with_heap(&buffer2, &wal, Some(&recovered_heap)).unwrap();
+    let rows = recovered_heap.scan(&buffer2).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].1, b"winner");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
 fn recovery_is_idempotent() {
     let path = wal_path("idempotent");
     let pager = Arc::new(MemoryPager::new());

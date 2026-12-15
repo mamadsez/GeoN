@@ -88,7 +88,12 @@ jobs:
             exit 1
           }
       - name: Lints
-        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+        run: |
+          set -o pipefail
+          cargo clippy --locked --workspace --all-targets -- -D warnings 2>&1 | tee /tmp/clippy.log || {
+            python3 scripts/ci_failure_report.py /tmp/clippy.log
+            exit 1
+          }
 
   test:
     name: test (workspace)

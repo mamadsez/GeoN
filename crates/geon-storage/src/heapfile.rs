@@ -103,7 +103,9 @@ impl HeapFile {
                     .expect("space was checked before inserting");
                 let after = guard.page().clone();
                 txn_mgr.record_change(txn, &mut guard, &before, &after)?;
-                return Ok(RowId::new(id, slot));
+                let row = RowId::new(id, slot);
+                txn_mgr.record_insert(txn, row)?;
+                return Ok(row);
             }
             cursor = self.next_page.get(&id).copied().flatten();
         }
@@ -122,7 +124,9 @@ impl HeapFile {
             })?;
         let after = guard.page().clone();
         txn_mgr.record_change(txn, &mut guard, &before, &after)?;
-        Ok(RowId::new(id, slot))
+        let row = RowId::new(id, slot);
+        txn_mgr.record_insert(txn, row)?;
+        Ok(row)
     }
 
     pub fn get(&self, buffer: &Arc<BufferPool>, row: RowId) -> Result<Option<Vec<u8>>> {
@@ -236,19 +240,21 @@ impl HeapFile {
         Ok(total)
     }
 
-    /// Clears the uncommitted marker from every row. Called when a transaction
-    /// commits: its rows become visible to any snapshot and must not be undone.
-    pub fn mark_committed(&self, buffer: &Arc<BufferPool>) -> Result<usize> {
+    /// Clears the uncommitted marker from the specified rows.
+    pub fn mark_rows_committed(&self, buffer: &Arc<BufferPool>, rows: &[RowId]) -> Result<usize> {
         let mut cleared = 0;
-        let mut cursor = self.first_page;
-        while let Some(id) = cursor {
-            let mut guard = buffer.pin(id)?;
-            let changed = guard.page_mut().clear_flag_everywhere(SLOT_UNCOMMITTED);
-            if changed > 0 {
-                cleared += changed;
+        for row in rows {
+            if !self.next_page.contains_key(&row.page) {
+                continue;
             }
-            drop(guard);
-            cursor = self.next_page.get(&id).copied().flatten();
+            let mut guard = buffer.pin(row.page)?;
+            let flags = guard.page().slot_flags(row.slot)?;
+            if flags & SLOT_UNCOMMITTED != 0 {
+                guard
+                    .page_mut()
+                    .set_slot_flags(row.slot, flags & !SLOT_UNCOMMITTED)?;
+                cleared += 1;
+            }
         }
         Ok(cleared)
     }

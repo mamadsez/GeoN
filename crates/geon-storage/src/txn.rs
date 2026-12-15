@@ -10,7 +10,8 @@ use std::sync::Arc;
 
 use crate::buffer::{BufferPool, PageId};
 use crate::error::{Result, StorageError};
-use crate::heapfile::HeapFile;
+use crate::heap::SlotId;
+use crate::heapfile::{HeapFile, RowId};
 use crate::mvcc::{CommitStamp, Snapshot, TransactionTable, Xid};
 use crate::page::Page;
 use crate::wal::{LogKind, LogRecord, Lsn, Wal};
@@ -30,6 +31,7 @@ pub struct Transaction {
     pub idempotency_key: Option<String>,
     pub read_only: bool,
     changes: Vec<PageChange>,
+    inserted_rows: Vec<RowId>,
     start_lsn: Lsn,
     state: TxnState,
 }
@@ -103,6 +105,7 @@ impl TransactionManager {
             idempotency_key: None,
             read_only: false,
             changes: Vec::new(),
+            inserted_rows: Vec::new(),
             start_lsn,
             state: TxnState::Active,
         })
@@ -116,6 +119,7 @@ impl TransactionManager {
             idempotency_key: None,
             read_only: true,
             changes: Vec::new(),
+            inserted_rows: Vec::new(),
             start_lsn: Lsn::INVALID,
             state: TxnState::Active,
         }
@@ -185,16 +189,22 @@ impl TransactionManager {
         Ok(lsn)
     }
 
-    /// Commits a transaction.
-    ///
-    /// The row-level marker is the commit point: rows written by a transaction
-    /// carry `SLOT_UNCOMMITTED` until this runs, and recovery deletes whatever
-    /// still carries it. Clearing it here, after the log is durable and the pages
-    /// are flushed, is what makes a commit atomic at row granularity.
+    pub(crate) fn record_insert(&mut self, txn: &mut Transaction, row: RowId) -> Result<()> {
+        self.wal.append(LogRecord::new(
+            txn.xid.0,
+            LogKind::Insert,
+            Some(row.page.0),
+            row.slot.0.to_le_bytes().to_vec(),
+        ))?;
+        txn.inserted_rows.push(row);
+        Ok(())
+    }
+
+    /// Commits a transaction and clears its inserted row markers.
     pub fn commit_in(&mut self, txn: &mut Transaction, heap: &HeapFile) -> Result<CommitStamp> {
         let stamp = self.commit(txn)?;
         if !txn.read_only {
-            heap.mark_committed(&self.buffer)?;
+            heap.mark_rows_committed(&self.buffer, &txn.inserted_rows)?;
             self.buffer.flush_all()?;
         }
         Ok(stamp)
@@ -303,8 +313,7 @@ pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
 ///
 /// Whole-page undo cannot remove a loser's rows when they share a page with
 /// committed work: restoring the old image would erase the committed rows too.
-/// Given the heap, recovery clears the uncommitted marker from winners' rows and
-/// deletes only the losers' rows, so no committed data is touched.
+/// Given the heap, recovery uses insert records to identify committed rows.
 pub fn recover_with_heap(
     buffer: &Arc<BufferPool>,
     wal: &Wal,
@@ -369,15 +378,18 @@ pub fn recover_with_heap(
     }
 
     if let Some(heap) = heap {
-        // Row-level undo. Markers are the only reliable way to tell a loser's row
-        // from a winner's once pages have been rewritten by both.
-        if losers.is_empty() {
-            heap.mark_committed(buffer)?;
-            report.rows_kept = heap.live_rows(buffer)?;
-        } else {
-            report.rows_undone = heap.undo_uncommitted(buffer)?;
-            report.rows_kept = heap.live_rows(buffer)?;
-        }
+        let committed_rows: Vec<RowId> = records
+            .iter()
+            .filter(|r| r.kind == LogKind::Insert && committed.contains(&r.xid))
+            .filter_map(|r| {
+                let page = r.page?;
+                let slot = u16::from_le_bytes(r.payload.as_slice().try_into().ok()?);
+                Some(RowId::new(PageId(page), SlotId(slot)))
+            })
+            .collect();
+        heap.mark_rows_committed(buffer, &committed_rows)?;
+        report.rows_undone = heap.undo_uncommitted(buffer)?;
+        report.rows_kept = heap.live_rows(buffer)?;
     } else {
         for r in records.iter().rev() {
             if r.kind != LogKind::PageImage || !losers.contains(&r.xid) {

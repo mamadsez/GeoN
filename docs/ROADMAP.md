@@ -50,7 +50,7 @@ proving it.
 
 | Item | Status | Notes |
 |---|---|---|
-| Rust workspace + CI | ✅ | kernel, fmt, clippy, test, release, e2e, licenses, write-back — all green |
+| Rust workspace + CI | ✅ | kernel, fmt, clippy, test, release, e2e, licenses, benchmark report |
 | Arrow + DataFusion integration | ✅ | DataFusion 56.0 / Arrow + Parquet 60.2 |
 | Parquet / GeoParquet read | ✅ | geo metadata (1.0/1.1), WKB decode, three-state CRS |
 | GeoJSON read | ✅ | FeatureCollection / Feature / bare geometry |
@@ -63,7 +63,7 @@ proving it.
 | Table functions | ✅ | `read_geoparquet(...)`, `read_geojson(...)` as real DataFusion UDTFs |
 | Correctness gate | ✅ | 11 Shapely cross-checks on 20 000 points in CI |
 | Benchmark framework | ✅ | hand-rolled `Instant` benches (no Criterion, per ADR-0009) + per-commit results in `benchmarks/results/` |
-| Dependency license audit | ✅ | `cargo deny` on every push; report committed to `docs/reports/` |
+| Dependency license audit | ✅ | `cargo deny` on every push; report uploaded as a CI artifact |
 
 **Verified by the Phase 1 exit criterion:** the `end-to-end GeoParquet` job builds
 the release binary, generates a GeoParquet fixture, queries it through SQL, and

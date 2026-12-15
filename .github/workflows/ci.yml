@@ -11,7 +11,7 @@ env:
   RUST_BACKTRACE: 1
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   # Fast, dependency-free kernel build. This is the crate that must never break
@@ -202,22 +202,17 @@ jobs:
           name: e2e-results
           path: /tmp/verify.log
 
-  write-back:
-    name: publish results
-    # Runs only when everything passed, so the committed numbers always describe a
-    # green commit. `needs` includes e2e because a benchmark of a build that
-    # cannot answer a spatial query would be meaningless.
+  benchmark:
+    name: benchmark report
     needs: [kernel, storage, test, clippy, e2e, build-release, licenses]
     if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.ref_name)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
       - uses: Swatinem/rust-cache@v2
       - name: Capture environment
         run: |
-          mkdir -p benchmarks/results
+          mkdir -p /tmp/geon-benchmark
           python3 - <<'PY'
           import json, os, platform, subprocess
 
@@ -245,37 +240,16 @@ jobs:
               "commit": sh("git rev-parse HEAD"),
               "commit_short": sh("git rev-parse --short HEAD"),
           }
-          with open("benchmarks/results/env.json", "w") as f:
+          with open("/tmp/geon-benchmark/env.json", "w") as f:
               json.dump(data, f, indent=2)
           print(json.dumps(data, indent=2))
           PY
       - name: Kernel benchmark results
-        # The bench harness prints its own table (no libtest harness: see
-        # [[bench]] harness = false), so stdout is the report. It is written to a
-        # per-commit file so numbers are never silently overwritten.
         run: |
-          cargo bench --locked -p geon-core > benchmarks/results/kernel-$(git rev-parse --short HEAD).txt 2>&1
-          grep -E '^n=|speedup|B/entry' benchmarks/results/kernel-$(git rev-parse --short HEAD).txt || true
-      - name: Commit results
-        run: |
-          git config user.name "geon-ci"
-          git config user.email "ci@geon.invalid"
-          git add benchmarks/results
-          if git diff --cached --quiet; then
-            echo "no result changes"
-            exit 0
-          fi
-          git commit -m "chore(ci): record results for $(git rev-parse --short HEAD) [skip ci]"
-          # Another commit may have landed while this job ran; rebase onto it
-          # rather than failing the job over a non-fast-forward push. Result files
-          # are per-commit, so a rebase cannot conflict with source changes.
-          for attempt in 1 2 3; do
-            if git push; then
-              echo "results published"
-              exit 0
-            fi
-            echo "push attempt $attempt rejected, pulling and retrying"
-            git pull --rebase --autostash -q || true
-          done
-          echo "could not publish results after 3 attempts" >&2
-          exit 1
+          cargo bench --locked -p geon-core > /tmp/geon-benchmark/kernel.txt 2>&1
+          grep -E '^n=|speedup|B/entry' /tmp/geon-benchmark/kernel.txt || true
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-report
+          path: /tmp/geon-benchmark/

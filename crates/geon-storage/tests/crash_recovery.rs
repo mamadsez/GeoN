@@ -449,7 +449,7 @@ fn aborting_inserts_preserves_concurrent_committed_rows() {
 }
 
 #[test]
-fn abort_rejects_unsafe_physical_undo_on_a_shared_page() {
+fn abort_restores_a_deleted_row_on_a_shared_page() {
     let path = wal_path("abort-delete-conflict");
     let pager = Arc::new(MemoryPager::new());
     let buffer = Arc::new(BufferPool::new(pager, 32, 2));
@@ -467,13 +467,11 @@ fn abort_rejects_unsafe_physical_undo_on_a_shared_page() {
     heap.insert(&mut winner, &mut mgr, &buffer, b"winner")
         .unwrap();
     mgr.commit_in(&mut winner, &heap).unwrap();
-    assert!(matches!(
-        mgr.abort(&mut deleting),
-        Err(geon_storage::StorageError::Conflict(_))
-    ));
+    assert_eq!(mgr.abort(&mut deleting).unwrap(), 1);
     let rows = heap.scan(&buffer).unwrap();
-    assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].1, b"winner");
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].1, b"first");
+    assert_eq!(rows[1].1, b"winner");
     std::fs::remove_file(&path).ok();
 }
 
@@ -500,6 +498,127 @@ fn aborted_delete_stays_undone_after_recovery() {
     let rows = recovered_heap.scan(&recovered_buffer).unwrap();
     assert_eq!(rows.len(), 1);
     assert_eq!(rows[0].1, b"kept");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn recovery_undoes_uncommitted_update_on_a_shared_page() {
+    let path = wal_path("update-shared-page");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+    let mut heap = HeapFile::new();
+    let mut first = mgr.begin().unwrap();
+    let original = heap
+        .insert(&mut first, &mut mgr, &buffer, b"original")
+        .unwrap();
+    mgr.commit_in(&mut first, &heap).unwrap();
+    let mut loser = mgr.begin().unwrap();
+    heap.update(&mut loser, &mut mgr, &buffer, original, b"replacement")
+        .unwrap();
+    let mut winner = mgr.begin().unwrap();
+    heap.insert(&mut winner, &mut mgr, &buffer, b"winner")
+        .unwrap();
+    mgr.commit_in(&mut winner, &heap).unwrap();
+
+    let recovered_buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let recovered_heap = reopen(&*pager).unwrap();
+    recover_with_heap(&recovered_buffer, &wal, Some(&recovered_heap)).unwrap();
+    let rows = recovered_heap.scan(&recovered_buffer).unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].1, b"original");
+    assert_eq!(rows[1].1, b"winner");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn committed_update_survives_recovery() {
+    let path = wal_path("committed-update");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+    let mut heap = HeapFile::new();
+    let mut first = mgr.begin().unwrap();
+    let original = heap
+        .insert(&mut first, &mut mgr, &buffer, b"original")
+        .unwrap();
+    mgr.commit_in(&mut first, &heap).unwrap();
+    let mut updater = mgr.begin().unwrap();
+    heap.update(&mut updater, &mut mgr, &buffer, original, b"replacement")
+        .unwrap();
+    mgr.commit_in(&mut updater, &heap).unwrap();
+
+    let recovered_buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let recovered_heap = reopen(&*pager).unwrap();
+    recover_with_heap(&recovered_buffer, &wal, Some(&recovered_heap)).unwrap();
+    let rows = recovered_heap.scan(&recovered_buffer).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].1, b"replacement");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn recovery_restores_pending_deletes_after_vacuum() {
+    let path = wal_path("pending-delete-vacuum");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+    let mut heap = HeapFile::new();
+    let mut first = mgr.begin().unwrap();
+    let row = heap
+        .insert(&mut first, &mut mgr, &buffer, b"retained")
+        .unwrap();
+    mgr.commit_in(&mut first, &heap).unwrap();
+    let mut loser = mgr.begin().unwrap();
+    heap.delete(&mut loser, &mut mgr, &buffer, row).unwrap();
+    heap.vacuum(&buffer, |_, _, _| Ok(())).unwrap();
+    let mut winner = mgr.begin().unwrap();
+    heap.insert(&mut winner, &mut mgr, &buffer, b"winner")
+        .unwrap();
+    mgr.commit_in(&mut winner, &heap).unwrap();
+
+    let recovered_buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let recovered_heap = reopen(&*pager).unwrap();
+    recover_with_heap(&recovered_buffer, &wal, Some(&recovered_heap)).unwrap();
+    let rows = recovered_heap.scan(&recovered_buffer).unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].1, b"retained");
+    assert_eq!(rows[1].1, b"winner");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
+fn recovery_finishes_an_interrupted_abort_of_a_delete() {
+    let path = wal_path("interrupted-abort-delete");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+    let mut heap = HeapFile::new();
+    let mut first = mgr.begin().unwrap();
+    let row = heap
+        .insert(&mut first, &mut mgr, &buffer, b"retained")
+        .unwrap();
+    mgr.commit_in(&mut first, &heap).unwrap();
+    let mut loser = mgr.begin().unwrap();
+    heap.delete(&mut loser, &mut mgr, &buffer, row).unwrap();
+    let mut winner = mgr.begin().unwrap();
+    heap.insert(&mut winner, &mut mgr, &buffer, b"winner")
+        .unwrap();
+    mgr.commit_in(&mut winner, &heap).unwrap();
+    wal.append_durable(LogRecord::new(loser.xid.0, LogKind::Abort, None, vec![]))
+        .unwrap();
+
+    let recovered_buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let recovered_heap = reopen(&*pager).unwrap();
+    recover_with_heap(&recovered_buffer, &wal, Some(&recovered_heap)).unwrap();
+    let rows = recovered_heap.scan(&recovered_buffer).unwrap();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].1, b"retained");
+    assert_eq!(rows[1].1, b"winner");
     std::fs::remove_file(&path).ok();
 }
 

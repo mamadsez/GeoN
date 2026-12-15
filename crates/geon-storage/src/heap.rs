@@ -12,11 +12,12 @@
 use crate::error::{Result, StorageError};
 use crate::page::{Page, PageType, HEADER_SIZE, PAGE_SIZE};
 
-const SLOT_SIZE: usize = 6;
+pub(crate) const SLOT_SIZE: usize = 6;
 pub const SLOT_DELETED: u8 = 1;
 /// Set while the row's writer has not committed. Recovery uses this to find the
 /// rows of a loser without touching rows belonging to anyone else.
 pub const SLOT_UNCOMMITTED: u8 = 1 << 1;
+pub(crate) const SLOT_PENDING_DELETE: u8 = 1 << 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SlotId(pub u16);
@@ -136,6 +137,48 @@ impl Page {
         Ok(true)
     }
 
+    pub(crate) fn delete_pending(&mut self, slot: SlotId) -> Result<bool> {
+        let (off, len, flags) = self.find_slot(slot.0 as usize)?;
+        if flags & SLOT_DELETED != 0 {
+            return Ok(false);
+        }
+        self.write_slot(
+            slot.0 as usize,
+            off,
+            len,
+            flags | SLOT_DELETED | SLOT_PENDING_DELETE,
+        );
+        Ok(true)
+    }
+
+    pub(crate) fn undo_pending_delete(&mut self, slot: SlotId) -> Result<bool> {
+        let (off, len, flags) = self.find_slot(slot.0 as usize)?;
+        if flags & SLOT_PENDING_DELETE == 0 {
+            return Ok(false);
+        }
+        if off == 0 {
+            return Err(StorageError::Corrupt(
+                "pending delete lost its row bytes".into(),
+            ));
+        }
+        self.write_slot(
+            slot.0 as usize,
+            off,
+            len,
+            flags & !(SLOT_DELETED | SLOT_PENDING_DELETE),
+        );
+        Ok(true)
+    }
+
+    pub(crate) fn finalize_delete(&mut self, slot: SlotId) -> Result<bool> {
+        let (off, len, flags) = self.find_slot(slot.0 as usize)?;
+        if flags & SLOT_PENDING_DELETE == 0 {
+            return Ok(false);
+        }
+        self.write_slot(slot.0 as usize, off, len, flags & !SLOT_PENDING_DELETE);
+        Ok(true)
+    }
+
     pub fn is_deleted(&self, slot: SlotId) -> Result<bool> {
         Ok(self.find_slot(slot.0 as usize)?.2 & SLOT_DELETED != 0)
     }
@@ -174,7 +217,7 @@ impl Page {
         let mut live: Vec<(usize, Vec<u8>, u8)> = Vec::new();
         for i in 0..slots {
             let (off, len, flags) = self.find_slot(i)?;
-            if flags & SLOT_DELETED == 0 && off != 0 {
+            if off != 0 && (flags & SLOT_DELETED == 0 || flags & SLOT_PENDING_DELETE != 0) {
                 let rel = off - HEADER_SIZE;
                 live.push((i, self.payload()[rel..rel + len].to_vec(), flags));
             }

@@ -32,6 +32,7 @@ pub struct Transaction {
     pub read_only: bool,
     changes: Vec<PageChange>,
     inserted_rows: Vec<RowId>,
+    deleted_rows: Vec<RowId>,
     start_lsn: Lsn,
     state: TxnState,
 }
@@ -112,6 +113,7 @@ impl TransactionManager {
             read_only: false,
             changes: Vec::new(),
             inserted_rows: Vec::new(),
+            deleted_rows: Vec::new(),
             start_lsn,
             state: TxnState::Active,
         })
@@ -126,6 +128,7 @@ impl TransactionManager {
             read_only: true,
             changes: Vec::new(),
             inserted_rows: Vec::new(),
+            deleted_rows: Vec::new(),
             start_lsn: Lsn::INVALID,
             state: TxnState::Active,
         }
@@ -202,11 +205,24 @@ impl TransactionManager {
         Ok(())
     }
 
-    /// Commits a transaction and clears its inserted row markers.
+    pub(crate) fn record_delete(&mut self, txn: &mut Transaction, row: RowId) -> Result<Lsn> {
+        txn.ensure_writable()?;
+        let lsn = self.wal.append(LogRecord::new(
+            txn.xid.0,
+            LogKind::Delete,
+            Some(row.page.0),
+            row.slot.0.to_le_bytes().to_vec(),
+        ))?;
+        txn.deleted_rows.push(row);
+        Ok(lsn)
+    }
+
+    /// Commits a transaction and finalizes its row markers.
     pub fn commit_in(&mut self, txn: &mut Transaction, heap: &HeapFile) -> Result<CommitStamp> {
         let stamp = self.commit(txn)?;
         if !txn.read_only {
             heap.mark_rows_committed(&self.buffer, &txn.inserted_rows)?;
+            heap.finalize_deletes(&self.buffer, &txn.deleted_rows)?;
             self.buffer.flush_all()?;
         }
         Ok(stamp)
@@ -244,8 +260,8 @@ impl TransactionManager {
             return Ok(0);
         }
 
-        let inserts_only = txn.changes.len() == txn.inserted_rows.len();
-        if !inserts_only {
+        let logical = txn.changes.len() == txn.inserted_rows.len() + txn.deleted_rows.len();
+        if !logical {
             let mut last = BTreeMap::new();
             for change in &txn.changes {
                 let before = Page::from_bytes(&change.before)?;
@@ -277,7 +293,13 @@ impl TransactionManager {
         txn.state = TxnState::Aborted;
 
         let mut undone = 0;
-        if inserts_only {
+        if logical {
+            for row in txn.deleted_rows.iter().rev() {
+                let mut guard = self.buffer.pin(row.page)?;
+                if guard.page_mut().undo_pending_delete(row.slot)? {
+                    undone += 1;
+                }
+            }
             for row in txn.inserted_rows.iter().rev() {
                 let mut guard = self.buffer.pin(row.page)?;
                 if guard.page_mut().delete_record(row.slot)? {
@@ -325,7 +347,7 @@ pub struct RecoveryReport {
     pub records_replayed: usize,
     pub pages_redone: usize,
     pub pages_undone: usize,
-    /// Rows deleted by row-level undo.
+    /// Row changes undone during recovery.
     pub rows_undone: usize,
     /// Rows left in the table after recovery.
     pub rows_kept: usize,
@@ -351,7 +373,7 @@ pub fn recover(buffer: &Arc<BufferPool>, wal: &Wal) -> Result<RecoveryReport> {
 ///
 /// Whole-page undo cannot remove a loser's rows when they share a page with
 /// committed work: restoring the old image would erase the committed rows too.
-/// Given the heap, recovery uses insert records to identify committed rows.
+/// Given the heap, recovery uses row records to distinguish committed changes.
 pub fn recover_with_heap(
     buffer: &Arc<BufferPool>,
     wal: &Wal,
@@ -416,17 +438,30 @@ pub fn recover_with_heap(
     }
 
     if let Some(heap) = heap {
+        let row_for = |record: &LogRecord| {
+            let page = record.page?;
+            let slot = u16::from_le_bytes(record.payload.as_slice().try_into().ok()?);
+            Some(RowId::new(PageId(page), SlotId(slot)))
+        };
         let committed_rows: Vec<RowId> = records
             .iter()
             .filter(|r| r.kind == LogKind::Insert && committed.contains(&r.xid))
-            .filter_map(|r| {
-                let page = r.page?;
-                let slot = u16::from_le_bytes(r.payload.as_slice().try_into().ok()?);
-                Some(RowId::new(PageId(page), SlotId(slot)))
-            })
+            .filter_map(row_for)
+            .collect();
+        let committed_deletes: Vec<RowId> = records
+            .iter()
+            .filter(|r| r.kind == LogKind::Delete && committed.contains(&r.xid))
+            .filter_map(row_for)
+            .collect();
+        let other_deletes: Vec<RowId> = records
+            .iter()
+            .filter(|r| r.kind == LogKind::Delete && !committed.contains(&r.xid))
+            .filter_map(row_for)
             .collect();
         heap.mark_rows_committed(buffer, &committed_rows)?;
-        report.rows_undone = heap.undo_uncommitted(buffer)?;
+        heap.finalize_deletes(buffer, &committed_deletes)?;
+        report.rows_undone += heap.undo_deletes(buffer, &other_deletes)?;
+        report.rows_undone += heap.undo_uncommitted(buffer)?;
         report.rows_kept = heap.live_rows(buffer)?;
     } else {
         for r in records.iter().rev() {

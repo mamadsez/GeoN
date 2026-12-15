@@ -10,8 +10,8 @@ use std::sync::Arc;
 
 use crate::buffer::{BufferPool, PageId};
 use crate::error::{Result, StorageError};
-use crate::heap::{SlotId, SLOT_UNCOMMITTED};
-use crate::page::{Page, PageType};
+use crate::heap::{SlotId, SLOT_SIZE, SLOT_UNCOMMITTED};
+use crate::page::{Page, PageType, HEADER_SIZE, PAGE_SIZE};
 use crate::txn::{Transaction, TransactionManager};
 
 /// Stable physical address of a row.
@@ -93,6 +93,12 @@ impl HeapFile {
         bytes: &[u8],
     ) -> Result<RowId> {
         txn.ensure_writable()?;
+        if bytes.len() > PAGE_SIZE - HEADER_SIZE - SLOT_SIZE {
+            return Err(StorageError::Invalid(format!(
+                "record of {} bytes does not fit an empty page",
+                bytes.len()
+            )));
+        }
         let mut cursor = self.first_page;
         while let Some(id) = cursor {
             let mut guard = buffer.pin(id)?;
@@ -158,13 +164,15 @@ impl HeapFile {
             return Ok(false);
         }
         let before = guard.page().clone();
-        let removed = guard.page_mut().delete_record(row.slot)?;
+        let lsn = txn_mgr.record_delete(txn, row)?;
+        guard.page_mut().set_lsn(lsn.0);
+        let removed = guard.page_mut().delete_pending(row.slot)?;
         let after = guard.page().clone();
         txn_mgr.record_change(txn, &mut guard, &before, &after)?;
         Ok(removed)
     }
 
-    /// Rewrites a row in place when it still fits; returns the row's new address.
+    /// Replaces a row and returns its new address.
     pub fn update(
         &mut self,
         txn: &mut Transaction,
@@ -174,24 +182,15 @@ impl HeapFile {
         bytes: &[u8],
     ) -> Result<RowId> {
         txn.ensure_writable()?;
-        let current = self.get(buffer, row)?;
-        let current = match current {
-            Some(c) => c,
-            None => return Err(StorageError::Invalid(format!("row {row} was deleted"))),
-        };
-        if bytes.len() <= current.len() {
-            let mut guard = buffer.pin(row.page)?;
-            let before = guard.page().clone();
-            guard.page_mut().delete_record(row.slot)?;
-            let slot = guard
-                .page_mut()
-                .insert_record(bytes)?
-                .ok_or_else(|| StorageError::Invalid("update could not reinsert the row".into()))?;
-            let after = guard.page().clone();
-            txn_mgr.record_change(txn, &mut guard, &before, &after)?;
-            return Ok(RowId::new(row.page, slot));
+        if bytes.len() > PAGE_SIZE - HEADER_SIZE - SLOT_SIZE {
+            return Err(StorageError::Invalid(format!(
+                "record of {} bytes does not fit an empty page",
+                bytes.len()
+            )));
         }
-        self.delete(txn, txn_mgr, buffer, row)?;
+        if !self.delete(txn, txn_mgr, buffer, row)? {
+            return Err(StorageError::Invalid(format!("row {row} was deleted")));
+        }
         self.insert(txn, txn_mgr, buffer, bytes)
     }
 
@@ -260,6 +259,38 @@ impl HeapFile {
             }
         }
         Ok(cleared)
+    }
+
+    pub(crate) fn finalize_deletes(
+        &self,
+        buffer: &Arc<BufferPool>,
+        rows: &[RowId],
+    ) -> Result<usize> {
+        let mut finalized = 0;
+        for row in rows {
+            if !self.next_page.contains_key(&row.page) {
+                continue;
+            }
+            let mut guard = buffer.pin(row.page)?;
+            if guard.page_mut().finalize_delete(row.slot)? {
+                finalized += 1;
+            }
+        }
+        Ok(finalized)
+    }
+
+    pub(crate) fn undo_deletes(&self, buffer: &Arc<BufferPool>, rows: &[RowId]) -> Result<usize> {
+        let mut restored = 0;
+        for row in rows {
+            if !self.next_page.contains_key(&row.page) {
+                continue;
+            }
+            let mut guard = buffer.pin(row.page)?;
+            if guard.page_mut().undo_pending_delete(row.slot)? {
+                restored += 1;
+            }
+        }
+        Ok(restored)
     }
 
     /// Removes every row still marked uncommitted.
@@ -566,6 +597,22 @@ mod tests {
             guard.page().slot_flags(row.slot).unwrap() & SLOT_UNCOMMITTED != 0,
             "compaction must not silently commit a row"
         );
+    }
+
+    #[test]
+    fn oversized_update_leaves_the_original_row_unchanged() {
+        let mut f = fixture("oversized-update", 32);
+        let mut txn = f.mgr.begin().unwrap();
+        let row = f
+            .heap
+            .insert(&mut txn, &mut f.mgr, &f.buffer, b"original")
+            .unwrap();
+        let too_large = vec![0; PAGE_SIZE];
+        assert!(f
+            .heap
+            .update(&mut txn, &mut f.mgr, &f.buffer, row, &too_large)
+            .is_err());
+        assert_eq!(f.heap.get(&f.buffer, row).unwrap().unwrap(), b"original");
     }
 
     #[test]

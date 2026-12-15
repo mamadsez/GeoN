@@ -130,7 +130,7 @@ impl Page {
     /// Marks a slot deleted. Bytes are reclaimed only by `compact`.
     pub fn delete_record(&mut self, slot: SlotId) -> Result<bool> {
         let (off, len, flags) = self.find_slot(slot.0 as usize)?;
-        if flags & SLOT_DELETED != 0 {
+        if off == 0 || flags & SLOT_DELETED != 0 {
             return Ok(false);
         }
         self.write_slot(slot.0 as usize, off, len, flags | SLOT_DELETED);
@@ -139,7 +139,7 @@ impl Page {
 
     pub(crate) fn delete_pending(&mut self, slot: SlotId) -> Result<bool> {
         let (off, len, flags) = self.find_slot(slot.0 as usize)?;
-        if flags & SLOT_DELETED != 0 {
+        if off == 0 || flags & SLOT_DELETED != 0 {
             return Ok(false);
         }
         self.write_slot(
@@ -180,7 +180,8 @@ impl Page {
     }
 
     pub fn is_deleted(&self, slot: SlotId) -> Result<bool> {
-        Ok(self.find_slot(slot.0 as usize)?.2 & SLOT_DELETED != 0)
+        let (off, _, flags) = self.find_slot(slot.0 as usize)?;
+        Ok(off == 0 || flags & SLOT_DELETED != 0)
     }
 
     pub fn slot_flags(&self, slot: SlotId) -> Result<u8> {
@@ -215,11 +216,19 @@ impl Page {
     pub fn compact(&mut self) -> Result<usize> {
         let slots = self.count() as usize;
         let mut live: Vec<(usize, Vec<u8>, u8)> = Vec::new();
+        let mut tombstones = Vec::new();
         for i in 0..slots {
             let (off, len, flags) = self.find_slot(i)?;
+            if off == 0 && flags & SLOT_PENDING_DELETE != 0 {
+                return Err(StorageError::Corrupt(
+                    "pending delete lost its row bytes".into(),
+                ));
+            }
             if off != 0 && (flags & SLOT_DELETED == 0 || flags & SLOT_PENDING_DELETE != 0) {
                 let rel = off - HEADER_SIZE;
                 live.push((i, self.payload()[rel..rel + len].to_vec(), flags));
+            } else {
+                tombstones.push(i);
             }
         }
         let mut high = PAGE_SIZE;
@@ -231,6 +240,9 @@ impl Page {
         let mut rebuilt = Page::with_type(PageType::Heap);
         rebuilt.set_lsn(self.lsn());
         rebuilt.set_count(slots as u64);
+        for slot in tombstones {
+            rebuilt.write_slot(slot, 0, 0, SLOT_DELETED);
+        }
         for (slot, off, len, flags) in &placements {
             rebuilt.write_slot(*slot, *off, *len, *flags);
         }
@@ -329,6 +341,8 @@ mod tests {
         p.compact().unwrap();
         assert_eq!(p.read_record(a).unwrap(), Some(&b"one"[..]));
         assert_eq!(p.read_record(b).unwrap(), None);
+        assert!(p.is_deleted(b).unwrap());
+        assert!(!p.delete_record(b).unwrap());
         assert_eq!(p.read_record(c).unwrap(), Some(&b"three"[..]));
         assert_eq!(p.count(), 3, "slots must not shift");
     }

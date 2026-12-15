@@ -623,6 +623,38 @@ fn recovery_finishes_an_interrupted_abort_of_a_delete() {
 }
 
 #[test]
+fn committed_delete_remains_deleted_after_compaction_and_recovery() {
+    let path = wal_path("delete-compacted");
+    let pager = Arc::new(MemoryPager::new());
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+    let mut heap = HeapFile::new();
+    let mut writer = mgr.begin().unwrap();
+    let row = heap
+        .insert(&mut writer, &mut mgr, &buffer, b"removed")
+        .unwrap();
+    mgr.commit_in(&mut writer, &heap).unwrap();
+    let mut deleting = mgr.begin().unwrap();
+    heap.delete(&mut deleting, &mut mgr, &buffer, row).unwrap();
+    mgr.commit_in(&mut deleting, &heap).unwrap();
+    heap.vacuum(&buffer, |_, _, _| Ok(())).unwrap();
+    let mut another = mgr.begin().unwrap();
+    assert!(!heap.delete(&mut another, &mut mgr, &buffer, row).unwrap());
+    heap.insert(&mut another, &mut mgr, &buffer, b"winner")
+        .unwrap();
+    mgr.commit_in(&mut another, &heap).unwrap();
+
+    let recovered_buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let recovered_heap = reopen(&*pager).unwrap();
+    recover_with_heap(&recovered_buffer, &wal, Some(&recovered_heap)).unwrap();
+    let rows = recovered_heap.scan(&recovered_buffer).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].1, b"winner");
+    std::fs::remove_file(&path).ok();
+}
+
+#[test]
 fn recovery_is_idempotent() {
     let path = wal_path("idempotent");
     let pager = Arc::new(MemoryPager::new());

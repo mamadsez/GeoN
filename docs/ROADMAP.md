@@ -1,8 +1,8 @@
 # GeoN — Roadmap
 
 > Status: **Phase 0 complete; Phase 1 prototype verified end to end.** Phase 2
-> storage engine is in progress. Insert-recovery and workspace tests pass in CI,
-> but transaction isolation and recovery for updates and deletes remain incomplete.
+> storage engine is in progress. Targeted insert, update and delete recovery tests
+> pass in CI, but snapshot isolation and comprehensive crash recovery remain incomplete.
 > This document tracks *what is planned*; `PROJECT_MASTER.md` §E tracks *what exists*.
 
 ## Phase overview

@@ -619,7 +619,10 @@ mod tests {
             Err(StorageError::Conflict(_))
         ));
         let mut fresh = f.mgr.begin().unwrap();
-        assert!(f.heap.delete(&mut fresh, &mut f.mgr, &f.buffer, row).unwrap());
+        assert!(f
+            .heap
+            .delete(&mut fresh, &mut f.mgr, &f.buffer, row)
+            .unwrap());
         f.mgr.commit_in(&mut fresh, &f.heap).unwrap();
     }
 
@@ -634,13 +637,18 @@ mod tests {
         f.mgr.commit_in(&mut first, &f.heap).unwrap();
         let mut deleting = f.mgr.begin().unwrap();
         let mut other = f.mgr.begin().unwrap();
-        f.heap.delete(&mut deleting, &mut f.mgr, &f.buffer, row).unwrap();
+        f.heap
+            .delete(&mut deleting, &mut f.mgr, &f.buffer, row)
+            .unwrap();
         assert!(matches!(
             f.heap.delete(&mut other, &mut f.mgr, &f.buffer, row),
             Err(StorageError::Conflict(_))
         ));
         f.mgr.abort(&mut deleting).unwrap();
-        assert!(f.heap.delete(&mut other, &mut f.mgr, &f.buffer, row).unwrap());
+        assert!(f
+            .heap
+            .delete(&mut other, &mut f.mgr, &f.buffer, row)
+            .unwrap());
         f.mgr.commit_in(&mut other, &f.heap).unwrap();
     }
 
@@ -655,7 +663,9 @@ mod tests {
         f.mgr.commit_in(&mut first, &f.heap).unwrap();
         let mut older = f.mgr.begin().unwrap();
         let mut newer = f.mgr.begin().unwrap();
-        f.heap.delete(&mut newer, &mut f.mgr, &f.buffer, row).unwrap();
+        f.heap
+            .delete(&mut newer, &mut f.mgr, &f.buffer, row)
+            .unwrap();
         f.mgr.commit_in(&mut newer, &f.heap).unwrap();
         assert!(matches!(
             f.heap.delete(&mut older, &mut f.mgr, &f.buffer, row),

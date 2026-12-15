@@ -223,8 +223,14 @@ impl TransactionManager {
 
     pub(crate) fn check_row_write(&self, txn: &Transaction, row: RowId) -> Result<()> {
         txn.ensure_writable()?;
-        if self.row_owners.get(&row).is_some_and(|owner| *owner != txn.xid) {
-            return Err(StorageError::Conflict(format!("row {row} has another writer")));
+        if self
+            .row_owners
+            .get(&row)
+            .is_some_and(|owner| *owner != txn.xid)
+        {
+            return Err(StorageError::Conflict(format!(
+                "row {row} has another writer"
+            )));
         }
         if self
             .last_writer

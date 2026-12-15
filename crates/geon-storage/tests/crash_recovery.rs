@@ -457,7 +457,9 @@ fn abort_rejects_unsafe_physical_undo_on_a_shared_page() {
     let mut mgr = TransactionManager::new(wal, buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
     let mut first = mgr.begin().unwrap();
-    let row = heap.insert(&mut first, &mut mgr, &buffer, b"first").unwrap();
+    let row = heap
+        .insert(&mut first, &mut mgr, &buffer, b"first")
+        .unwrap();
     mgr.commit_in(&mut first, &heap).unwrap();
     let mut deleting = mgr.begin().unwrap();
     heap.delete(&mut deleting, &mut mgr, &buffer, row).unwrap();
@@ -484,7 +486,9 @@ fn aborted_delete_stays_undone_after_recovery() {
     let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
     let mut writer = mgr.begin().unwrap();
-    let row = heap.insert(&mut writer, &mut mgr, &buffer, b"kept").unwrap();
+    let row = heap
+        .insert(&mut writer, &mut mgr, &buffer, b"kept")
+        .unwrap();
     mgr.commit_in(&mut writer, &heap).unwrap();
     let mut deleting = mgr.begin().unwrap();
     heap.delete(&mut deleting, &mut mgr, &buffer, row).unwrap();

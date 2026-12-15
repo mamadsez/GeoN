@@ -60,6 +60,18 @@ impl Transaction {
     pub fn is_active(&self) -> bool {
         self.state == TxnState::Active
     }
+
+    pub(crate) fn ensure_writable(&self) -> Result<()> {
+        if self.state != TxnState::Active {
+            return Err(StorageError::Invalid(format!("{} is not active", self.xid)));
+        }
+        if self.read_only {
+            return Err(StorageError::Invalid(
+                "read-only transaction cannot write".into(),
+            ));
+        }
+        Ok(())
+    }
 }
 
 /// Owns the WAL, the transaction table and the buffer pool lifetime rules.
@@ -136,11 +148,7 @@ impl TransactionManager {
         before: &Page,
         after: &Page,
     ) -> Result<Lsn> {
-        if txn.read_only {
-            return Err(StorageError::Invalid(
-                "read-only transaction cannot write".into(),
-            ));
-        }
+        txn.ensure_writable()?;
         let lsn = self.wal.next_lsn();
         let mut stamped = after.clone();
         stamped.set_lsn(lsn.0);

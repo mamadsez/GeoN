@@ -92,6 +92,7 @@ impl HeapFile {
         buffer: &Arc<BufferPool>,
         bytes: &[u8],
     ) -> Result<RowId> {
+        txn.ensure_writable()?;
         let mut cursor = self.first_page;
         while let Some(id) = cursor {
             let mut guard = buffer.pin(id)?;
@@ -146,6 +147,7 @@ impl HeapFile {
         buffer: &Arc<BufferPool>,
         row: RowId,
     ) -> Result<bool> {
+        txn.ensure_writable()?;
         if !self.next_page.contains_key(&row.page) {
             return Err(StorageError::Invalid(format!(
                 "page {row} is not in this heap"
@@ -171,6 +173,7 @@ impl HeapFile {
         row: RowId,
         bytes: &[u8],
     ) -> Result<RowId> {
+        txn.ensure_writable()?;
         let current = self.get(buffer, row)?;
         let current = match current {
             Some(c) => c,
@@ -563,6 +566,37 @@ mod tests {
             guard.page().slot_flags(row.slot).unwrap() & SLOT_UNCOMMITTED != 0,
             "compaction must not silently commit a row"
         );
+    }
+
+    #[test]
+    fn rejected_writes_do_not_change_heap_contents() {
+        let mut f = fixture("invalid-writes", 32);
+        let mut writer = f.mgr.begin().unwrap();
+        let row = f
+            .heap
+            .insert(&mut writer, &mut f.mgr, &f.buffer, b"original")
+            .unwrap();
+        f.mgr.commit_in(&mut writer, &f.heap).unwrap();
+        assert!(f
+            .heap
+            .insert(&mut writer, &mut f.mgr, &f.buffer, b"unexpected")
+            .is_err());
+        assert!(f
+            .heap
+            .delete(&mut writer, &mut f.mgr, &f.buffer, row)
+            .is_err());
+        let mut reader = f.mgr.begin_read_only();
+        assert!(f
+            .heap
+            .update(&mut reader, &mut f.mgr, &f.buffer, row, b"unexpected")
+            .is_err());
+        assert!(f
+            .heap
+            .insert(&mut reader, &mut f.mgr, &f.buffer, b"unexpected")
+            .is_err());
+        let rows = f.heap.scan(&f.buffer).unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].1, b"original");
     }
 
     #[test]

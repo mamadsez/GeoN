@@ -439,7 +439,7 @@ fn every_truncation_point_yields_a_consistent_table() {
     let mut durable = 0;
     for i in 0..30 {
         let mut txn = mgr.begin().expect("begin");
-        heap.insert(&mut txn, &mut mgr, &buffer, &vec![i as u8; 48])
+        heap.insert(&mut txn, &mut mgr, &buffer, &[i as u8; 48])
             .expect("insert");
         mgr.commit_in(&mut txn, &heap).expect("commit");
         durable += 1;

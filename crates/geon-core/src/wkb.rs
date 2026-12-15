@@ -734,7 +734,7 @@ mod tests {
     #[test]
     fn cost_units_grows_with_vertices() {
         let small = probe_wkb(&linestring_wkb(&[(0.0, 0.0), (1.0, 1.0)])).unwrap();
-        let big = probe_wkb(&linestring_wkb(&vec![(0.0, 0.0); 100])).unwrap();
+        let big = probe_wkb(&linestring_wkb(&[(0.0, 0.0); 100])).unwrap();
         assert!(big.cost_units() > small.cost_units());
     }
 

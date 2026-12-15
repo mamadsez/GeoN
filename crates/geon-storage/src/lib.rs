@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 pub mod buffer;
+pub mod catalog;
 pub mod checksum;
 pub mod error;
 pub mod heap;
@@ -20,6 +21,7 @@ pub mod txn;
 pub mod wal;
 
 pub use buffer::{BufferPool, PageId};
+pub use catalog::{Catalog, TableMetadata};
 pub use error::{Result, StorageError};
 pub use heapfile::{HeapFile, RowId};
 pub use mvcc::{CommitStamp, Snapshot, TxnStatus, Xid};

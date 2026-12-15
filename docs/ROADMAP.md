@@ -12,7 +12,7 @@
 | 0 | Research & architecture | ✅ DONE | Docs + ADRs + workspace + tech evaluation |
 | 1 | Analytical foundation | ✅ DONE (prototype scope) | Runnable Ubuntu binary: SQL, GeoParquet, spatial query, benchmark |
 | 2 | Transactional foundation | 🚧 IN PROGRESS | WAL+MVCC+B-Tree+R-Tree, crash recovery, P99 targets |
-| 3 | Coordination & shared storage | ⬜ NOT STARTED | Catalog, manifests, snapshots, ingest, compaction, scheduler |
+| 3 | Coordination & shared storage | 🚧 IN PROGRESS | Catalog, manifests, snapshots, ingest, compaction, scheduler |
 | 4 | Advanced spatial | ⬜ NOT STARTED | Spatial joins, indexes, GeoArrow execution, PROJ |
 | 5 | Distributed | ⬜ NOT STARTED | Object storage, workers, distributed joins |
 | 6 | Ecosystem & production | ⬜ NOT STARTED | SDKs, QGIS/DuckDB/Spark, migration, packaging |
@@ -93,16 +93,16 @@ read-whole-file-into-memory table functions).
 | 2.9 | ARIES recovery | Zero data loss across randomized kills |
 | 2.10 | `CREATE TABLE` / `INSERT` / `UPDATE` / `DELETE` via SQL | DDL persisted; transactional semantics correct |
 
-**Gate to Phase 3:** all Phase 2 acceptance tests green in CI, plus a published
+**Gate to declaring Phase 2 complete:** all Phase 2 acceptance tests green in CI, plus a published
 OLTP benchmark report vs PostgreSQL (honest, reproducible, with gaps documented).
 
 ---
 
-## Phase 3 — Coordination and Unified Storage ⬜
+## Phase 3 — Coordination and Unified Storage 🚧
 
 | # | Work item | Acceptance |
 |---|---|---|
-| 3.1 | Persistent catalog (db/schema/table/index, spatial metadata) | Survives restart; concurrent DDL serialized correctly |
+| 3.1 | Persistent catalog (db/schema/table/index, spatial metadata; table metadata prototype implemented) | Survives restart; concurrent DDL serialized correctly |
 | 3.2 | Manifests + snapshots | Snapshot isolation across engines; older snapshot readable after new publish |
 | 3.3 | Ingestion coordinator (staging, statistics, segmentizer) | 500M-row ingest while 50 sessions run: < 5% latency regression |
 | 3.4 | Atomic publication | Kill at any stage leaves a consistent catalog (test harness) |
@@ -112,6 +112,10 @@ OLTP benchmark report vs PostgreSQL (honest, reproducible, with gaps documented)
 | 3.8 | CDC / change feed | Downstream consumer receives ordered committed changes |
 | 3.9 | Consistency levels (`latest_transactional`, `snapshot(ts)`, …) | Each level verified by tests |
 | 3.10 | Server mode + PG wire + Arrow Flight SQL | `psql` connects; QGIS can browse layers |
+
+The catalog currently persists table names, IDs and optional SRIDs through a
+single handle and its clones. Independent writers, columns, indexes, SQL DDL,
+and transactional integration are not implemented.
 
 ---
 

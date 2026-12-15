@@ -5,7 +5,7 @@
 //! appended and fsynced. That ordering is the write-ahead rule, and it is why a
 //! crash mid-transaction leaves undo information rather than corruption.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use crate::buffer::{BufferPool, PageId};
@@ -226,30 +226,66 @@ impl TransactionManager {
         Ok(stamp)
     }
 
-    /// Aborts, writing the original page images back through the buffer pool.
+    /// Aborts a transaction without overwriting newer changes on shared pages.
     pub fn abort(&mut self, txn: &mut Transaction) -> Result<usize> {
+        if txn.state != TxnState::Active {
+            return Err(StorageError::Invalid(format!("{} is not active", txn.xid)));
+        }
         if txn.read_only {
             txn.state = TxnState::Aborted;
             return Ok(0);
         }
-        if matches!(txn.state, TxnState::Committed(_)) {
-            return Err(StorageError::Invalid(
-                "cannot abort a committed transaction".into(),
-            ));
+
+        let inserts_only = txn.changes.len() == txn.inserted_rows.len();
+        if !inserts_only {
+            let mut last = BTreeMap::new();
+            for change in &txn.changes {
+                let before = Page::from_bytes(&change.before)?;
+                let after = Page::from_bytes(&change.after)?;
+                if last
+                    .insert(change.page, after.lsn())
+                    .is_some_and(|previous| before.lsn() != previous)
+                {
+                    return Err(StorageError::Conflict(format!(
+                        "cannot safely undo interleaved changes on {}",
+                        change.page
+                    )));
+                }
+            }
+            for (page, lsn) in last {
+                if self.buffer.pin(page)?.page().lsn() != lsn {
+                    return Err(StorageError::Conflict(format!(
+                        "cannot safely undo newer changes on {page}"
+                    )));
+                }
+            }
         }
-        let mut undone = 0;
-        for change in txn.changes.iter().rev() {
-            let mut guard = self.buffer.pin(change.page)?;
-            let restored = Page::from_bytes(&change.before)?;
-            *guard.page_mut() = restored;
-            undone += 1;
-        }
+
         let abort_lsn = self
             .wal
             .append(LogRecord::new(txn.xid.0, LogKind::Abort, None, vec![]))?;
         self.wal.flush_to(abort_lsn)?;
         self.table.abort(txn.xid)?;
         txn.state = TxnState::Aborted;
+
+        let mut undone = 0;
+        if inserts_only {
+            for row in txn.inserted_rows.iter().rev() {
+                let mut guard = self.buffer.pin(row.page)?;
+                if guard.page_mut().delete_record(row.slot)? {
+                    undone += 1;
+                }
+            }
+        } else {
+            for change in txn.changes.iter().rev() {
+                let mut guard = self.buffer.pin(change.page)?;
+                let mut restored = Page::from_bytes(&change.before)?;
+                restored.set_lsn(abort_lsn.0);
+                *guard.page_mut() = restored;
+                undone += 1;
+            }
+        }
+        self.buffer.flush_all()?;
         Ok(undone)
     }
 

@@ -58,7 +58,9 @@ impl Catalog {
     pub fn open(directory: impl AsRef<Path>) -> Result<Self> {
         let directory = directory.as_ref().to_path_buf();
         if !directory.is_dir() {
-            return Err(StorageError::Invalid("catalog directory does not exist".into()));
+            return Err(StorageError::Invalid(
+                "catalog directory does not exist".into(),
+            ));
         }
         let state = load(&directory)?;
         Ok(Self {
@@ -80,7 +82,9 @@ impl Catalog {
         }
         let key = (schema.to_owned(), name.to_owned());
         if inner.state.tables.contains_key(&key) {
-            return Err(StorageError::Conflict(format!("table {schema}.{name} already exists")));
+            return Err(StorageError::Conflict(format!(
+                "table {schema}.{name} already exists"
+            )));
         }
         let mut next = inner.state.clone();
         let table = TableMetadata {
@@ -105,7 +109,11 @@ impl Catalog {
             return Err(StorageError::Closed);
         }
         let mut next = inner.state.clone();
-        if next.tables.remove(&(schema.to_owned(), name.to_owned())).is_none() {
+        if next
+            .tables
+            .remove(&(schema.to_owned(), name.to_owned()))
+            .is_none()
+        {
             return Ok(false);
         }
         self.publish(&mut inner, next)?;
@@ -226,14 +234,17 @@ fn decode(bytes: &[u8]) -> Result<State> {
             let len = u16::from_le_bytes(take(body, &mut pos, 2)?.try_into().unwrap()) as usize;
             let value = std::str::from_utf8(take(body, &mut pos, len)?)
                 .map_err(|_| StorageError::Corrupt("catalog name is not UTF-8".into()))?;
-            validate_name(value).map_err(|_| StorageError::Corrupt("invalid catalog name".into()))?;
+            validate_name(value)
+                .map_err(|_| StorageError::Corrupt("invalid catalog name".into()))?;
             Ok(value.to_owned())
         };
         let schema = read_name()?;
         let name = read_name()?;
         let srid = match take(body, &mut pos, 1)?[0] {
             0 => None,
-            1 => Some(i32::from_le_bytes(take(body, &mut pos, 4)?.try_into().unwrap())),
+            1 => Some(i32::from_le_bytes(
+                take(body, &mut pos, 4)?.try_into().unwrap(),
+            )),
             _ => return Err(StorageError::Corrupt("invalid catalog SRID".into())),
         };
         if id == 0 || id >= next_id || !ids.insert(id) {
@@ -275,7 +286,10 @@ fn persist(directory: &Path, state: &State) -> Result<()> {
     let id = TEMP_ID.fetch_add(1, Ordering::Relaxed);
     let temp = directory.join(format!(".catalog-{}-{id}.tmp", std::process::id()));
     let result = (|| -> std::io::Result<()> {
-        let mut file = OpenOptions::new().write(true).create_new(true).open(&temp)?;
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temp)?;
         file.write_all(&bytes)?;
         file.sync_all()?;
         fs::rename(&temp, directory.join("catalog.bin"))?;
@@ -309,7 +323,10 @@ mod tests {
         drop(catalog);
         let catalog = Catalog::open(&dir).unwrap();
         assert!(catalog.table("public", "roads").unwrap().is_none());
-        assert_eq!(catalog.table("public", "places").unwrap().unwrap().srid, None);
+        assert_eq!(
+            catalog.table("public", "places").unwrap().unwrap().srid,
+            None
+        );
         assert!(catalog.create_table("public", "roads", None).unwrap().id > first.id);
         fs::remove_dir_all(dir).unwrap();
     }
@@ -345,7 +362,13 @@ mod tests {
         let table = catalog.create_table("public", "roads", Some(3857)).unwrap();
         fs::write(dir.join(".catalog-abandoned.tmp"), b"partial").unwrap();
         drop(catalog);
-        assert_eq!(Catalog::open(&dir).unwrap().table("public", "roads").unwrap(), Some(table));
+        assert_eq!(
+            Catalog::open(&dir)
+                .unwrap()
+                .table("public", "roads")
+                .unwrap(),
+            Some(table)
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 

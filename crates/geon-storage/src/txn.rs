@@ -179,28 +179,10 @@ impl TransactionManager {
         after: &Page,
     ) -> Result<Lsn> {
         txn.ensure_writable()?;
-        let lsn = self.wal.next_lsn();
-        let mut stamped = after.clone();
-        stamped.set_lsn(lsn.0);
-
-        let b = before.to_disk();
-        let a = stamped.to_disk();
-        let mut payload = Vec::with_capacity(crate::page::PAGE_SIZE * 2);
-        payload.extend_from_slice(&b);
-        payload.extend_from_slice(&a);
-
-        let lsn = self.wal.append(LogRecord::new(
-            txn.xid.0,
-            LogKind::PageImage,
-            Some(page.0),
-            payload,
-        ))?;
-
-        txn.changes.push(PageChange {
-            page,
-            before: b.to_vec(),
-            after: a.to_vec(),
-        });
+        let (lsn, before, after) = self
+            .wal
+            .append_page_image(txn.xid.0, page.0, before, after)?;
+        txn.changes.push(PageChange { page, before, after });
         Ok(lsn)
     }
 

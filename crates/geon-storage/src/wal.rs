@@ -18,6 +18,7 @@ use std::sync::{Arc, Condvar, Mutex};
 
 use crate::checksum::crc32c;
 use crate::error::{Result, StorageError};
+use crate::page::{Page, PAGE_SIZE};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub struct Lsn(pub u64);
@@ -189,6 +190,21 @@ struct WalState {
     flushing: bool,
 }
 
+impl WalState {
+    fn append(&mut self, mut record: LogRecord) -> Result<Lsn> {
+        let lsn = Lsn(self.next_lsn);
+        let next_lsn = self
+            .next_lsn
+            .checked_add(1)
+            .ok_or_else(|| StorageError::Invalid("log sequence exhausted".into()))?;
+        record.lsn = lsn;
+        let bytes = record.encode()?;
+        self.buffer.extend_from_slice(&bytes);
+        self.next_lsn = next_lsn;
+        Ok(lsn)
+    }
+}
+
 /// Write-ahead log.
 ///
 /// Appends are buffered; `commit` performs the fsync. Callers that must wait for
@@ -235,14 +251,28 @@ impl Wal {
     }
 
     /// Appends a record, returning its lsn. Not durable until `flush_to`.
-    pub fn append(&self, mut rec: LogRecord) -> Result<Lsn> {
+    pub fn append(&self, rec: LogRecord) -> Result<Lsn> {
         let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
-        let lsn = Lsn(st.next_lsn);
-        rec.lsn = lsn;
-        let bytes = rec.encode()?;
-        st.buffer.extend_from_slice(&bytes);
-        st.next_lsn += 1;
-        Ok(lsn)
+        st.append(rec)
+    }
+
+    pub(crate) fn append_page_image(
+        &self,
+        xid: u64,
+        page: u64,
+        before: &Page,
+        after: &Page,
+    ) -> Result<(Lsn, Vec<u8>, Vec<u8>)> {
+        let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        let mut stamped = after.clone();
+        stamped.set_lsn(st.next_lsn);
+        let before = before.to_disk();
+        let after = stamped.to_disk();
+        let mut payload = Vec::with_capacity(PAGE_SIZE * 2);
+        payload.extend_from_slice(&before);
+        payload.extend_from_slice(&after);
+        let lsn = st.append(LogRecord::new(xid, LogKind::PageImage, Some(page), payload))?;
+        Ok((lsn, before.to_vec(), after.to_vec()))
     }
 
     /// Appends and makes durable in one call.
@@ -604,6 +634,42 @@ mod tests {
         assert_eq!(rec.committed, vec![1]);
         assert_eq!(rec.lost, vec![2], "xid 2 never committed");
         assert_eq!(rec.records, 5);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn page_images_keep_their_assigned_lsn_under_concurrent_appends() {
+        let path = temp_wal("concurrent-page-lsn");
+        let wal = Arc::new(Wal::open(&path).unwrap());
+        let barrier = Arc::new(std::sync::Barrier::new(8));
+        let threads: Vec<_> = (0..8u64)
+            .map(|id| {
+                let wal = wal.clone();
+                let barrier = barrier.clone();
+                std::thread::spawn(move || {
+                    let page = Page::with_type(crate::page::PageType::Heap);
+                    barrier.wait();
+                    for _ in 0..30 {
+                        if id % 2 == 0 {
+                            wal.append_page_image(id, id, &page, &page).unwrap();
+                        } else {
+                            wal.append(LogRecord::new(id, LogKind::Begin, None, vec![]))
+                                .unwrap();
+                        }
+                    }
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().unwrap();
+        }
+        wal.flush_to(Lsn(wal.next_lsn().0 - 1)).unwrap();
+        let records = wal.read_all().unwrap();
+        assert_eq!(records.len(), 240);
+        for record in records.iter().filter(|r| r.kind == LogKind::PageImage) {
+            let image = Page::from_disk(&record.payload[PAGE_SIZE..]).unwrap();
+            assert_eq!(image.lsn(), record.lsn.0);
+        }
         std::fs::remove_file(&path).ok();
     }
 

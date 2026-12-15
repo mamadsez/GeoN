@@ -126,7 +126,10 @@ impl VersionedTable {
         txn: &Transaction,
         key: &[u8],
     ) -> Result<Option<Vec<u8>>> {
-        Ok(self.visible(manager, txn)?.remove(key).and_then(|c| c.value))
+        Ok(self
+            .visible(manager, txn)?
+            .remove(key)
+            .and_then(|c| c.value))
     }
 
     /// Returns all visible key-value pairs in key order.
@@ -201,12 +204,9 @@ impl VersionedTable {
         manager.check_buffer(&self.buffer)?;
         let mut visible: BTreeMap<Vec<u8>, Candidate> = BTreeMap::new();
         for version in self.versions()? {
-            let status = manager
-                .table()
-                .status(version.xid)
-                .ok_or_else(|| {
-                    StorageError::Corrupt(format!("missing status for {}", version.xid))
-                })?;
+            let status = manager.table().status(version.xid).ok_or_else(|| {
+                StorageError::Corrupt(format!("missing status for {}", version.xid))
+            })?;
             let rank = match status {
                 TxnStatus::InProgress if version.xid == txn.xid && !txn.read_only => {
                     (1, 0, version.sequence)
@@ -503,14 +503,24 @@ mod tests {
     fn scan_sorts_keys_and_rejects_invalid_writes() {
         let mut f = fixture();
         let mut txn = f.manager.begin().unwrap();
-        f.table.insert(&mut f.manager, &mut txn, b"z", b"last").unwrap();
-        f.table.insert(&mut f.manager, &mut txn, b"a", b"first").unwrap();
+        f.table
+            .insert(&mut f.manager, &mut txn, b"z", b"last")
+            .unwrap();
+        f.table
+            .insert(&mut f.manager, &mut txn, b"a", b"first")
+            .unwrap();
         assert!(matches!(
             f.table.insert(&mut f.manager, &mut txn, b"a", b"duplicate"),
             Err(StorageError::DuplicateKey(_))
         ));
-        assert!(f.table.insert(&mut f.manager, &mut txn, b"", b"value").is_err());
-        assert!(f.table.update(&mut f.manager, &mut txn, b"a", &[0; PAGE_SIZE]).is_err());
+        assert!(f
+            .table
+            .insert(&mut f.manager, &mut txn, b"", b"value")
+            .is_err());
+        assert!(f
+            .table
+            .update(&mut f.manager, &mut txn, b"a", &[0; PAGE_SIZE])
+            .is_err());
         assert_eq!(
             f.table.scan(&f.manager, &txn).unwrap(),
             vec![
@@ -524,7 +534,9 @@ mod tests {
     fn missing_writer_status_is_reported_instead_of_guessing() {
         let mut f = fixture();
         let mut txn = f.manager.begin().unwrap();
-        f.table.insert(&mut f.manager, &mut txn, b"key", b"value").unwrap();
+        f.table
+            .insert(&mut f.manager, &mut txn, b"key", b"value")
+            .unwrap();
         f.table.commit(&mut f.manager, &mut txn).unwrap();
         assert_eq!(f.manager.table().vacuum_below(Xid(txn.xid.0 + 1)), 1);
         let reader = f.manager.begin_read_only();

@@ -93,10 +93,16 @@ read-whole-file-into-memory table functions).
 | 2.9 | ARIES recovery | Zero data loss across randomized kills |
 | 2.10 | `CREATE TABLE` / `INSERT` / `UPDATE` / `DELETE` via SQL | DDL persisted; transactional semantics correct |
 
-Row write conflicts are checked by one transaction manager, but reads are not yet
-snapshot-isolated. Callers must recover before accepting writes and must not open
-multiple independent managers against the same WAL. This is not a complete lock
-manager or a multi-process concurrency guarantee.
+Row write conflicts are checked by one transaction manager. The experimental
+`VersionedTable` provides snapshot reads and same-key write conflict checks only
+for its dedicated key-value heap; ordinary heap reads and SQL do not have that
+isolation. It scans all versions and is not a performance implementation. Callers
+must recover before accepting writes and must not open independent managers on
+the same WAL. Versions depend on retained transaction statuses: do not truncate
+the WAL or vacuum those statuses while versions may reference them. Multiple
+heaps in one transaction, crash/error windows, and inter-process concurrency are
+not comprehensively validated. This is not a complete lock manager, checkpoint,
+or ARIES implementation.
 
 **Gate to declaring Phase 2 complete:** all Phase 2 acceptance tests green in CI, plus a published
 OLTP benchmark report vs PostgreSQL (honest, reproducible, with gaps documented).

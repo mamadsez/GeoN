@@ -268,8 +268,11 @@ impl TransactionTable {
             .map(|(x, _)| *x)
     }
 
-    /// Forgets transactions below the vacuum horizon. Their stamps remain
-    /// comparable; only the bookkeeping is reclaimed.
+    /// Forgets completed transactions below the vacuum horizon.
+    ///
+    /// The caller must first ensure that no persisted version or live snapshot
+    /// still needs these statuses. In particular, `VersionedTable` cannot use
+    /// this operation until its referencing versions have been reclaimed.
     pub fn vacuum_below(&self, horizon: Xid) -> usize {
         let mut state = match self.state.lock() {
             Ok(s) => s,

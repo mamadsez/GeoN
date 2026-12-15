@@ -384,6 +384,10 @@ impl Wal {
     }
 
     /// Truncates the log after a checkpoint has made every record redundant.
+    ///
+    /// Not safe for transaction-managed heaps: transaction identities, commit
+    /// stamps and version statuses currently exist only in this log. There is
+    /// no checkpoint implementation that preserves those metadata yet.
     pub fn truncate(&self) -> Result<()> {
         let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
         st.file

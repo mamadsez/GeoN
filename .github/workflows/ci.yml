@@ -69,10 +69,13 @@ jobs:
             exit 1
           }
 
-      - name: Crash-recovery suite in release mode
-        # The crash harness runs thousands of kill points; debug builds are slow
-        # enough to time out, and the invariants are timing independent.
-        run: cargo test --locked --release -p geon-storage --test crash_recovery -- --nocapture
+      - name: Recovery and fault-injection suites in release mode
+        # Includes pager snapshots, selected I/O failures, and process exits/kills.
+        # None of these tests simulate device power loss.
+        run: >-
+          cargo test --locked --release -p geon-storage
+          --test crash_recovery --test recovery_gate --test recovery_process
+          --test txn_failures -- --nocapture
 
   clippy:
     name: clippy

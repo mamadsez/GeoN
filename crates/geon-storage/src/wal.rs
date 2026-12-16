@@ -1,4 +1,4 @@
-//! Write-ahead log with group commit.
+//! Write-ahead log with opportunistic batching.
 //!
 //! Record format (little-endian, length-prefixed so recovery can resynchronize):
 //!
@@ -188,10 +188,14 @@ struct WalState {
     buffer: Vec<u8>,
     queue: Vec<Lsn>,
     flushing: bool,
+    poisoned: bool,
 }
 
 impl WalState {
     fn append(&mut self, mut record: LogRecord) -> Result<Lsn> {
+        if self.poisoned {
+            return Err(StorageError::Closed);
+        }
         let lsn = Lsn(self.next_lsn);
         let next_lsn = self
             .next_lsn
@@ -207,9 +211,14 @@ impl WalState {
 
 /// Write-ahead log.
 ///
-/// Appends are buffered; `commit` performs the fsync. Callers that must wait for
-/// durability call `flush_to(lsn)`; concurrent callers share a single fsync through
-/// the group-commit queue instead of each paying for one.
+/// Appends are buffered; callers wait for durability with `flush_to(lsn)`.
+/// A flush writes all records buffered so far. The mutex is held during I/O, so
+/// this is serialized and is not a proven group-commit latency implementation.
+///
+/// A write or sync failure leaves the outcome uncertain and closes this handle.
+/// Drop the transaction manager and buffer pool, reopen the WAL and perform
+/// recovery before using the database again. Do not retry the failed commit on
+/// the same handle: a complete commit record may already be present on disk.
 pub struct Wal {
     state: Mutex<WalState>,
     cond: Condvar,
@@ -241,6 +250,7 @@ impl Wal {
                 buffer: Vec::with_capacity(64 * 1024),
                 queue: Vec::new(),
                 flushing: false,
+                poisoned: false,
             }),
             cond: Condvar::new(),
         })
@@ -288,16 +298,26 @@ impl Wal {
 
     /// Blocks until every record with lsn <= target is on stable storage.
     ///
-    /// One caller performs the write and fsync while the rest wait on the same
-    /// condvar, so a burst of concurrent commits costs one device flush rather
-    /// than one per committer.
+    /// A flush includes all records appended before it acquired the lock. I/O
+    /// holds the WAL mutex and may block both appenders and other flushers.
     pub fn flush_to(&self, target: Lsn) -> Result<()> {
         let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        if st.poisoned {
+            return Err(StorageError::Closed);
+        }
+        if target.0 >= st.next_lsn {
+            return Err(StorageError::Invalid(
+                "flush target has not been appended".into(),
+            ));
+        }
         if st.durable >= target.0 {
             return Ok(());
         }
         st.queue.push(target);
         loop {
+            if st.poisoned {
+                return Err(StorageError::Closed);
+            }
             if st.durable >= target.0 {
                 return Ok(());
             }
@@ -311,7 +331,7 @@ impl Wal {
             // may advance to the highest lsn that exists — not just to the lsn
             // this caller is waiting for.
             let highest = st.next_lsn.saturating_sub(1);
-            let batch: Vec<Lsn> = std::mem::take(&mut st.queue);
+            st.queue.clear();
             let bytes = std::mem::take(&mut st.buffer);
 
             let result = st
@@ -327,8 +347,10 @@ impl Wal {
                     self.cond.notify_all();
                 }
                 Err(e) => {
-                    st.queue = batch;
-                    st.buffer = bytes;
+                    // A partial write or failed fsync may have reached disk.
+                    // Retrying the whole batch could append a duplicate after a
+                    // torn record, making later committed records unrecoverable.
+                    st.poisoned = true;
                     st.flushing = false;
                     self.cond.notify_all();
                     return Err(StorageError::Io(format!("wal commit: {e}")));
@@ -340,16 +362,20 @@ impl Wal {
     /// Fsyncs without changing the durability watermark; used by checkpointing.
     pub fn sync(&self) -> Result<()> {
         let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        if st.poisoned {
+            return Err(StorageError::Closed);
+        }
         let bytes = std::mem::take(&mut st.buffer);
-        st.file
+        let result = st
+            .file
             .seek(SeekFrom::End(0))
-            .map_err(|e| StorageError::Io(format!("seek wal end: {e}")))?;
-        st.file
-            .write_all(&bytes)
-            .map_err(|e| StorageError::Io(format!("wal write: {e}")))?;
-        st.file
-            .sync_data()
-            .map_err(|e| StorageError::Io(format!("wal fsync: {e}")))?;
+            .and_then(|_| st.file.write_all(&bytes))
+            .and_then(|_| st.file.sync_data());
+        if let Err(error) = result {
+            st.poisoned = true;
+            self.cond.notify_all();
+            return Err(StorageError::Io(format!("wal sync: {error}")));
+        }
         Ok(())
     }
 
@@ -363,13 +389,15 @@ impl Wal {
     }
 
     /// Reads every intact record from the start of the log.
-    /// Reads every intact record from the start of the log.
     ///
     /// Reads through the log's own handle rather than reopening the path: a
     /// second handle has its own file position and, on the platforms this
     /// targets, its own view of recently written bytes.
     pub fn read_all(&self) -> Result<Vec<LogRecord>> {
         let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        if st.poisoned {
+            return Err(StorageError::Closed);
+        }
         st.file
             .seek(SeekFrom::Start(0))
             .map_err(|e| StorageError::Io(format!("seek wal: {e}")))?;
@@ -391,6 +419,9 @@ impl Wal {
     /// also protected, even before they reach the file.
     pub fn truncate(&self) -> Result<()> {
         let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        if st.poisoned {
+            return Err(StorageError::Closed);
+        }
         let len = st
             .file
             .metadata()
@@ -707,6 +738,86 @@ mod tests {
         }
         let all = wal.read_all().unwrap();
         assert_eq!(all.len(), 16);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn rejects_flush_target_that_was_never_appended() {
+        let path = temp_wal("future-target");
+        let wal = Wal::open(&path).unwrap();
+        assert!(matches!(
+            wal.flush_to(Lsn(1)),
+            Err(StorageError::Invalid(_))
+        ));
+        let lsn = wal
+            .append(LogRecord::new(1, LogKind::Begin, None, vec![]))
+            .unwrap();
+        assert!(matches!(
+            wal.flush_to(Lsn(lsn.0 + 1)),
+            Err(StorageError::Invalid(_))
+        ));
+        wal.flush_to(lsn).unwrap();
+        assert_eq!(wal.read_all().unwrap().len(), 1);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn failed_flush_closes_handle_and_reopen_discards_torn_tail() {
+        let path = temp_wal("flush-failure");
+        let wal = Wal::open(&path).unwrap();
+        wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![]))
+            .unwrap();
+        let pending = wal
+            .append(LogRecord::new(2, LogKind::Begin, None, vec![]))
+            .unwrap();
+        {
+            let mut state = wal.state.lock().unwrap();
+            // Model a write that persisted only a prefix, then fails.
+            let prefix = state.buffer[..10].to_vec();
+            state.file.seek(SeekFrom::End(0)).unwrap();
+            state.file.write_all(&prefix).unwrap();
+            state.file.sync_data().unwrap();
+            // Replacing the handle with a read-only one makes the next write fail.
+            state.file = File::open(&path).unwrap();
+        }
+        assert!(matches!(wal.flush_to(pending), Err(StorageError::Io(_))));
+        assert!(matches!(
+            wal.append(LogRecord::new(3, LogKind::Begin, None, vec![])),
+            Err(StorageError::Closed)
+        ));
+        assert!(matches!(wal.flush_to(pending), Err(StorageError::Closed)));
+        assert!(matches!(wal.sync(), Err(StorageError::Closed)));
+        assert!(matches!(wal.read_all(), Err(StorageError::Closed)));
+        assert!(matches!(wal.truncate(), Err(StorageError::Closed)));
+        drop(wal);
+        let recovered = Wal::open(&path).unwrap();
+        let records = recovered.read_all().unwrap();
+        assert_eq!(records.len(), 1);
+        assert_eq!(records[0].xid, 1);
+        assert_eq!(recovered.next_lsn(), pending);
+        recovered
+            .append_durable(LogRecord::new(4, LogKind::Begin, None, vec![]))
+            .unwrap();
+        assert_eq!(recovered.read_all().unwrap().len(), 2);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn failed_sync_closes_handle_instead_of_losing_buffer_silently() {
+        let path = temp_wal("sync-failure");
+        let wal = Wal::open(&path).unwrap();
+        let pending = wal
+            .append(LogRecord::new(1, LogKind::Begin, None, vec![]))
+            .unwrap();
+        wal.state.lock().unwrap().file = File::open(&path).unwrap();
+        assert!(matches!(wal.sync(), Err(StorageError::Io(_))));
+        assert!(matches!(wal.flush_to(pending), Err(StorageError::Closed)));
+        assert!(matches!(
+            wal.append(LogRecord::new(2, LogKind::Begin, None, vec![])),
+            Err(StorageError::Closed)
+        ));
+        drop(wal);
+        assert!(Wal::open(&path).unwrap().read_all().unwrap().is_empty());
         std::fs::remove_file(&path).ok();
     }
 

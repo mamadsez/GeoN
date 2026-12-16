@@ -6,7 +6,7 @@
 //! crash mid-transaction leaves undo information rather than corruption.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 
 use crate::buffer::{BufferPool, PageId};
@@ -46,6 +46,8 @@ pub struct Transaction {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TxnState {
     Active,
+    /// A commit or abort was logged but its final outcome requires recovery.
+    InDoubt,
     Committed(CommitStamp),
     Aborted,
 }
@@ -93,6 +95,7 @@ impl Transaction {
 /// Owns the WAL, the transaction table and the buffer pool lifetime rules.
 pub struct TransactionManager {
     id: u64,
+    closed: AtomicBool,
     wal: Arc<Wal>,
     table: TransactionTable,
     buffer: Arc<BufferPool>,
@@ -122,6 +125,7 @@ impl TransactionManager {
         buffer.set_durability_mark(wal.clone());
         Ok(Self {
             id: NEXT_MANAGER_ID.fetch_add(1, Ordering::Relaxed),
+            closed: AtomicBool::new(false),
             wal,
             table,
             buffer,
@@ -130,7 +134,19 @@ impl TransactionManager {
         })
     }
 
+    fn ensure_open(&self) -> Result<()> {
+        if self.closed.load(Ordering::Acquire) {
+            return Err(StorageError::Closed);
+        }
+        Ok(())
+    }
+
+    fn set_closed(&self, closed: bool) {
+        self.closed.store(closed, Ordering::Release);
+    }
+
     pub(crate) fn check_txn(&self, txn: &Transaction) -> Result<()> {
+        self.ensure_open()?;
         if txn.manager_id != self.id {
             return Err(StorageError::Invalid(
                 "transaction belongs to another manager".into(),
@@ -143,6 +159,7 @@ impl TransactionManager {
     }
 
     pub(crate) fn check_buffer(&self, buffer: &Arc<BufferPool>) -> Result<()> {
+        self.ensure_open()?;
         if !Arc::ptr_eq(&self.buffer, buffer) {
             return Err(StorageError::Invalid(
                 "buffer belongs to another manager".into(),
@@ -159,18 +176,28 @@ impl TransactionManager {
         &self.table
     }
 
-    pub fn snapshot(&self) -> Snapshot {
-        self.table.read_snapshot()
+    pub fn snapshot(&self) -> Result<Snapshot> {
+        self.ensure_open()?;
+        Ok(self.table.read_snapshot())
     }
 
     pub fn begin(&self) -> Result<Transaction> {
+        self.ensure_open()?;
         let xid = self.table.begin();
-        let start_lsn = self
+        let start_lsn = match self
             .wal
-            .append(LogRecord::new(xid.0, LogKind::Begin, None, vec![]))?;
+            .append(LogRecord::new(xid.0, LogKind::Begin, None, vec![]))
+        {
+            Ok(lsn) => lsn,
+            Err(error) => {
+                self.set_closed(true);
+                let _ = self.table.abort(xid);
+                return Err(error);
+            }
+        };
         Ok(Transaction {
             xid,
-            snapshot: Snapshot::new(self.snapshot().stamp, xid),
+            snapshot: Snapshot::new(self.snapshot()?.stamp, xid),
             idempotency_key: None,
             read_only: false,
             changes: Vec::new(),
@@ -185,8 +212,9 @@ impl TransactionManager {
     }
 
     /// Begins a transaction that only reads; no WAL record is written.
-    pub fn begin_read_only(&self) -> Transaction {
-        Transaction {
+    pub fn begin_read_only(&self) -> Result<Transaction> {
+        self.ensure_open()?;
+        Ok(Transaction {
             xid: Xid::BOOTSTRAP,
             snapshot: self.table.read_snapshot(),
             idempotency_key: None,
@@ -199,7 +227,7 @@ impl TransactionManager {
             version_seq: 0,
             start_lsn: Lsn::INVALID,
             state: TxnState::Active,
-        }
+        })
     }
 
     /// Marks a page image as belonging to `txn` and logs it.
@@ -318,34 +346,56 @@ impl TransactionManager {
     }
 
     /// Commits a transaction and finalizes its row markers.
+    ///
+    /// An error after the commit is appended leaves `txn` in doubt and closes
+    /// this manager. Discard the manager and buffer pool, reopen, then recover;
+    /// do not retry or abort the same transaction.
     pub fn commit_in(&mut self, txn: &mut Transaction, heap: &HeapFile) -> Result<CommitStamp> {
-        let stamp = self.commit(txn)?;
-        if !txn.read_only {
-            heap.mark_rows_committed(&self.buffer, &txn.inserted_rows)?;
-            heap.finalize_deletes(&self.buffer, &txn.deleted_rows)?;
-            self.buffer.flush_all()?;
-        }
-        Ok(stamp)
+        self.commit_impl(txn, Some(heap))
     }
 
+    /// Commits without finalizing heap row markers; use `commit_in` for heap rows.
+    /// Errors after appending the commit require reopening and recovery.
     pub fn commit(&mut self, txn: &mut Transaction) -> Result<CommitStamp> {
+        self.commit_impl(txn, None)
+    }
+
+    fn commit_impl(
+        &mut self,
+        txn: &mut Transaction,
+        heap: Option<&HeapFile>,
+    ) -> Result<CommitStamp> {
         self.check_txn(txn)?;
         if txn.read_only {
             txn.state = TxnState::Committed(txn.snapshot.stamp);
             return Ok(txn.snapshot.stamp);
         }
-        // Durability is achieved only when the log record *and* the data pages it
-        // describes are on disk. Flushing the log first satisfies write-ahead;
-        // flushing the pool afterwards makes the commit visible to recovery, which
-        // replays page images from the log rather than from a transaction table.
         let commit_lsn =
-            self.wal
-                .append(LogRecord::new(txn.xid.0, LogKind::Commit, None, vec![]))?;
+            match self
+                .wal
+                .append(LogRecord::new(txn.xid.0, LogKind::Commit, None, vec![]))
+            {
+                Ok(lsn) => lsn,
+                Err(error) => {
+                    self.set_closed(true);
+                    return Err(error);
+                }
+            };
+        txn.state = TxnState::InDoubt;
+        self.set_closed(true);
+        // From this point an error has an uncertain outcome. Keep the manager
+        // closed and the transaction in doubt until a new instance recovers.
         self.wal.flush_to(commit_lsn)?;
         self.buffer.flush_all()?;
         let stamp = self.table.commit(txn.xid)?;
+        if let Some(heap) = heap {
+            heap.mark_rows_committed(&self.buffer, &txn.inserted_rows)?;
+            heap.finalize_deletes(&self.buffer, &txn.deleted_rows)?;
+            self.buffer.flush_all()?;
+        }
         txn.state = TxnState::Committed(stamp);
         self.release_rows(txn, Some(stamp));
+        self.set_closed(false);
         Ok(stamp)
     }
 
@@ -382,12 +432,21 @@ impl TransactionManager {
             }
         }
 
-        let abort_lsn = self
-            .wal
-            .append(LogRecord::new(txn.xid.0, LogKind::Abort, None, vec![]))?;
+        let abort_lsn =
+            match self
+                .wal
+                .append(LogRecord::new(txn.xid.0, LogKind::Abort, None, vec![]))
+            {
+                Ok(lsn) => lsn,
+                Err(error) => {
+                    self.set_closed(true);
+                    return Err(error);
+                }
+            };
+        txn.state = TxnState::InDoubt;
+        self.set_closed(true);
         self.wal.flush_to(abort_lsn)?;
         self.table.abort(txn.xid)?;
-        txn.state = TxnState::Aborted;
 
         let mut undone = 0;
         if logical {
@@ -414,12 +473,15 @@ impl TransactionManager {
         }
         self.buffer.flush_all()?;
         self.release_rows(txn, None);
+        txn.state = TxnState::Aborted;
+        self.set_closed(false);
         Ok(undone)
     }
 
     /// Flushes the log up to `lsn`, satisfying the write-ahead rule before the
     /// buffer pool is allowed to persist pages.
     pub fn checkpoint(&mut self) -> Result<Lsn> {
+        self.ensure_open()?;
         let active: Vec<u64> = self
             .table
             .oldest_in_progress()
@@ -430,12 +492,18 @@ impl TransactionManager {
         for x in &active {
             payload.extend_from_slice(&x.to_le_bytes());
         }
-        let lsn = self
-            .wal
-            .append(LogRecord::new(0, LogKind::Checkpoint, None, payload))?;
-        self.wal.flush_to(lsn)?;
-        self.buffer.flush_all()?;
-        Ok(lsn)
+        let result = (|| -> Result<Lsn> {
+            let lsn = self
+                .wal
+                .append(LogRecord::new(0, LogKind::Checkpoint, None, payload))?;
+            self.wal.flush_to(lsn)?;
+            self.buffer.flush_all()?;
+            Ok(lsn)
+        })();
+        if result.is_err() {
+            self.set_closed(true);
+        }
+        result
     }
 }
 

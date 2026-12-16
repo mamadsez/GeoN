@@ -712,7 +712,7 @@ mod tests {
             .heap
             .delete(&mut writer, &mut f.mgr, &f.buffer, row)
             .is_err());
-        let mut reader = f.mgr.begin_read_only();
+        let mut reader = f.mgr.begin_read_only().unwrap();
         assert!(f
             .heap
             .update(&mut reader, &mut f.mgr, &f.buffer, row, b"unexpected")

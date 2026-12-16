@@ -100,10 +100,14 @@ isolation. It scans all versions and is not a performance implementation. Caller
 must recover before accepting writes and must not open independent managers on
 the same WAL. Versions depend on retained transaction statuses: WAL truncation
 is rejected until a durable metadata checkpoint exists, and callers must not
-vacuum statuses while versions may reference them. A WAL write/sync error closes
-the handle with an uncertain outcome; callers must discard the manager and
-buffer pool, reopen, and recover rather than retrying on the same handle. WAL
-I/O is serialized, and group-commit latency is not established. Multiple
+vacuum statuses while versions may reference them. Errors after commit/abort
+logging leave the transaction `InDoubt` and close the manager; checkpoint I/O
+errors also close it. Callers must discard the manager and buffer pool, reopen,
+and recover rather than retrying on the same handle. `snapshot` and
+`begin_read_only` return errors on a closed manager. Tests inject page write and
+sync failures around commit, row finalization, abort, and checkpoint; these do
+not cover every mutation or power-loss window. WAL I/O is serialized, and
+group-commit latency is not established. Multiple
 heaps in one transaction, crash/error windows, and inter-process concurrency are
 not comprehensively validated. This is not a complete lock manager, checkpoint,
 or ARIES implementation.

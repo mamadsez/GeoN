@@ -376,7 +376,7 @@ fn restart_preserves_transaction_identity_and_commit_order() {
     let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
     let mut heap = reopen(&*pager).unwrap();
     let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
-    assert!(mgr.snapshot().stamp >= first_stamp);
+    assert!(mgr.snapshot().unwrap().stamp >= first_stamp);
     let mut loser = mgr.begin().unwrap();
     assert!(loser.xid > first_xid);
     heap.insert(&mut loser, &mut mgr, &buffer, b"loser")
@@ -409,7 +409,7 @@ fn read_only_commit_keeps_the_original_snapshot() {
     let buffer = Arc::new(BufferPool::new(pager, 32, 2));
     let wal = Arc::new(Wal::open(&path).unwrap());
     let mut mgr = TransactionManager::new(wal, buffer).unwrap();
-    let mut reader = mgr.begin_read_only();
+    let mut reader = mgr.begin_read_only().unwrap();
     let stamp = reader.snapshot.stamp;
     let mut writer = mgr.begin().unwrap();
     assert!(mgr.commit(&mut writer).unwrap() > stamp);

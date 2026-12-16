@@ -332,7 +332,7 @@ mod tests {
             .insert(&mut f.manager, &mut seed, b"key", b"old")
             .unwrap();
         f.table.commit(&mut f.manager, &mut seed).unwrap();
-        let reader = f.manager.begin_read_only();
+        let reader = f.manager.begin_read_only().unwrap();
 
         let mut writer = f.manager.begin().unwrap();
         f.table
@@ -347,7 +347,7 @@ mod tests {
             Some(b"old".to_vec())
         );
         f.table.commit(&mut f.manager, &mut writer).unwrap();
-        let middle = f.manager.begin_read_only();
+        let middle = f.manager.begin_read_only().unwrap();
         assert_eq!(
             f.table.get(&f.manager, &reader, b"key").unwrap(),
             Some(b"old".to_vec())
@@ -362,7 +362,7 @@ mod tests {
             .delete(&mut f.manager, &mut deleting, b"key")
             .unwrap();
         f.table.commit(&mut f.manager, &mut deleting).unwrap();
-        let newest = f.manager.begin_read_only();
+        let newest = f.manager.begin_read_only().unwrap();
         assert_eq!(
             f.table.get(&f.manager, &reader, b"key").unwrap(),
             Some(b"old".to_vec())
@@ -424,7 +424,7 @@ mod tests {
             Some(b"three".to_vec())
         );
         f.manager.abort(&mut txn).unwrap();
-        let reader = f.manager.begin_read_only();
+        let reader = f.manager.begin_read_only().unwrap();
         assert_eq!(f.table.get(&f.manager, &reader, b"key").unwrap(), None);
     }
 
@@ -449,7 +449,7 @@ mod tests {
             Some(b"latest".to_vec())
         );
         f.table.commit(&mut f.manager, &mut txn).unwrap();
-        let reader = f.manager.begin_read_only();
+        let reader = f.manager.begin_read_only().unwrap();
         assert_eq!(
             f.table.get(&f.manager, &reader, b"key").unwrap(),
             Some(b"latest".to_vec())
@@ -492,7 +492,7 @@ mod tests {
         }
         let table = VersionedTable::from_heap(heap, buffer);
         table.recover(&manager).unwrap();
-        let reader = manager.begin_read_only();
+        let reader = manager.begin_read_only().unwrap();
         assert_eq!(
             table.get(&manager, &reader, b"key").unwrap(),
             Some(b"old".to_vec())
@@ -543,7 +543,7 @@ mod tests {
             .unwrap();
         f.table.commit(&mut f.manager, &mut txn).unwrap();
         assert_eq!(f.manager.table().vacuum_below(Xid(txn.xid.0 + 1)), 1);
-        let reader = f.manager.begin_read_only();
+        let reader = f.manager.begin_read_only().unwrap();
         assert!(matches!(
             f.table.get(&f.manager, &reader, b"key"),
             Err(StorageError::Corrupt(_))

@@ -259,3 +259,65 @@ fn failed_delete_commit_and_abort_recover_opposite_outcomes() {
         let _ = std::fs::remove_file(path);
     }
 }
+
+#[test]
+fn commit_rejects_missing_or_wrong_heap_before_logging() {
+    let mut f = Fixture::new();
+    let mut txn = f.manager.begin().unwrap();
+    f.heap
+        .insert(&mut txn, &mut f.manager, &f.buffer, b"kept")
+        .unwrap();
+    let wrong_heap = HeapFile::new();
+    assert!(matches!(
+        f.manager.commit(&mut txn),
+        Err(StorageError::Invalid(_))
+    ));
+    assert!(matches!(
+        f.manager.commit_in(&mut txn, &wrong_heap),
+        Err(StorageError::Invalid(_))
+    ));
+    assert_eq!(txn.state(), TxnState::Active);
+    f.manager.commit_in(&mut txn, &f.heap).unwrap();
+    assert_eq!(f.heap.scan(&f.buffer).unwrap().len(), 1);
+    let records = f.wal.read_all().unwrap();
+    assert_eq!(
+        records.iter().filter(|r| r.kind == LogKind::Commit).count(),
+        1
+    );
+    let path = f.path.clone();
+    drop(f);
+    let _ = std::fs::remove_file(path);
+}
+
+#[test]
+fn multi_heap_commit_is_rejected_and_can_be_aborted() {
+    let mut f = Fixture::new();
+    let mut other = HeapFile::new();
+    let mut txn = f.manager.begin().unwrap();
+    f.heap
+        .insert(&mut txn, &mut f.manager, &f.buffer, b"first")
+        .unwrap();
+    other
+        .insert(&mut txn, &mut f.manager, &f.buffer, b"second")
+        .unwrap();
+    assert!(matches!(
+        f.manager.commit_in(&mut txn, &f.heap),
+        Err(StorageError::Invalid(_))
+    ));
+    assert!(matches!(
+        f.manager.commit_in(&mut txn, &other),
+        Err(StorageError::Invalid(_))
+    ));
+    assert_eq!(txn.state(), TxnState::Active);
+    f.manager.abort(&mut txn).unwrap();
+    assert!(f.heap.scan(&f.buffer).unwrap().is_empty());
+    assert!(other.scan(&f.buffer).unwrap().is_empty());
+    let records = f.wal.read_all().unwrap();
+    assert_eq!(
+        records.iter().filter(|r| r.kind == LogKind::Commit).count(),
+        0
+    );
+    let path = f.path.clone();
+    drop(f);
+    let _ = std::fs::remove_file(path);
+}

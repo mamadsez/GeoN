@@ -344,7 +344,13 @@ fn recovery_preserves_committed_rows_before_marker_cleanup() {
     let mut winner = mgr.begin().unwrap();
     heap.insert(&mut winner, &mut mgr, &buffer, b"winner")
         .unwrap();
-    mgr.commit(&mut winner).unwrap();
+    // Simulate a crash after the commit record is durable but before heap
+    // markers are finalized, rather than exposing an unsafe commit API.
+    let lsn = wal
+        .append(LogRecord::new(winner.xid.0, LogKind::Commit, None, vec![]))
+        .unwrap();
+    wal.flush_to(lsn).unwrap();
+    buffer.flush_all().unwrap();
 
     let buffer2 = Arc::new(BufferPool::new(pager.clone(), 32, 2));
     let recovered_heap = reopen(&*pager).unwrap();

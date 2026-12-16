@@ -107,9 +107,10 @@ and recover rather than retrying on the same handle. `snapshot` and
 `begin_read_only` return errors on a closed manager. Tests inject page write and
 sync failures around commit, row finalization, abort, and checkpoint; these do
 not cover every mutation or power-loss window. WAL I/O is serialized, and
-group-commit latency is not established. Multiple
-heaps in one transaction, crash/error windows, and inter-process concurrency are
-not comprehensively validated. This is not a complete lock manager, checkpoint,
+group-commit latency is not established. Commits involving heap rows require
+`commit_in` and are rejected if any row belongs to a different heap; multi-heap
+transactions remain unsupported. Other crash/error windows and inter-process
+concurrency are not comprehensively validated. This is not a complete lock manager, checkpoint,
 or ARIES implementation.
 
 **Gate to declaring Phase 2 complete:** all Phase 2 acceptance tests green in CI, plus a published

@@ -354,8 +354,8 @@ impl TransactionManager {
         self.commit_impl(txn, Some(heap))
     }
 
-    /// Commits without finalizing heap row markers; use `commit_in` for heap rows.
-    /// Errors after appending the commit require reopening and recovery.
+    /// Commits transactions without heap row changes. Use `commit_in` for heap
+    /// rows. Errors after appending the commit require reopening and recovery.
     pub fn commit(&mut self, txn: &mut Transaction) -> Result<CommitStamp> {
         self.commit_impl(txn, None)
     }
@@ -369,6 +369,24 @@ impl TransactionManager {
         if txn.read_only {
             txn.state = TxnState::Committed(txn.snapshot.stamp);
             return Ok(txn.snapshot.stamp);
+        }
+        let has_heap_rows = !txn.inserted_rows.is_empty() || !txn.deleted_rows.is_empty();
+        match heap {
+            None if has_heap_rows => {
+                return Err(StorageError::Invalid("heap rows require commit_in".into()));
+            }
+            Some(heap)
+                if txn
+                    .inserted_rows
+                    .iter()
+                    .chain(&txn.deleted_rows)
+                    .any(|row| !heap.owns_page(row.page)) =>
+            {
+                return Err(StorageError::Invalid(
+                    "transaction has rows outside the supplied heap".into(),
+                ));
+            }
+            _ => {}
         }
         let commit_lsn =
             match self

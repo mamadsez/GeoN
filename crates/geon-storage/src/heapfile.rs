@@ -65,6 +65,10 @@ impl HeapFile {
         self.first_page
     }
 
+    pub(crate) fn owns_page(&self, page: PageId) -> bool {
+        self.next_page.contains_key(&page)
+    }
+
     /// Appends a new page to the chain.
     fn extend(&mut self, buffer: &Arc<BufferPool>) -> Result<PageId> {
         let guard = buffer.pin_new(PageType::Heap)?;

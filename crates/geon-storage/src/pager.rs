@@ -24,6 +24,18 @@ pub trait Pager: Send + Sync {
     fn sync(&self) -> Result<()>;
 }
 
+/// Persists the directory entry of a newly created or reopened storage file.
+/// The caller must ensure that the directory itself was durably created.
+pub(crate) fn sync_parent_directory(path: &Path) -> Result<()> {
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    File::open(parent)
+        .and_then(|directory| directory.sync_all())
+        .map_err(|e| StorageError::Io(format!("sync parent directory {}: {e}", parent.display())))
+}
+
 /// Pager over a single file of fixed-size pages.
 ///
 /// Writes go straight through to the OS. Durability is `sync`'s job and the WAL's
@@ -44,6 +56,9 @@ impl FilePager {
             .truncate(false)
             .open(&path)
             .map_err(|e| StorageError::Io(format!("open {}: {e}", path.display())))?;
+        file.sync_all()
+            .map_err(|e| StorageError::Io(format!("sync file {}: {e}", path.display())))?;
+        sync_parent_directory(&path)?;
         Ok(Self {
             file: Mutex::new(file),
             path,
@@ -198,6 +213,18 @@ mod tests {
 
     fn filled(v: u8) -> [u8; PAGE_SIZE] {
         [v; PAGE_SIZE]
+    }
+
+    #[test]
+    fn parent_sync_handles_bare_paths_and_reports_missing_directories() {
+        sync_parent_directory(Path::new("data.pages")).unwrap();
+        let missing = temp_path("missing-parent")
+            .join("absent")
+            .join("data.pages");
+        assert!(matches!(
+            sync_parent_directory(&missing),
+            Err(StorageError::Io(_))
+        ));
     }
 
     #[test]

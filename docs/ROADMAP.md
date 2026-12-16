@@ -117,7 +117,8 @@ page-image or row logging closes the manager, and an update that fails after its
 delete cannot commit as a partial delete. Tests cover selected failure paths;
 they do not cover every mutation or power-loss window. File-backed tests also
 exercise selected process exits and a forced kill, but not power loss or all
-possible crash points. WAL I/O is serialized, and
+possible crash points. File-backed WAL and pager open sync the file and its
+parent directory; callers must durably create the directory itself. WAL I/O is serialized, and
 group-commit latency is not established. Commits involving heap rows require
 `commit_in` and are rejected if any row belongs to a different heap; multi-heap
 transactions remain unsupported. Other crash/error windows and inter-process

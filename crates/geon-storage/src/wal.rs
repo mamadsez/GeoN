@@ -254,6 +254,9 @@ impl Wal {
             .truncate(false)
             .open(&path)
             .map_err(|e| StorageError::Io(format!("open wal {}: {e}", path.display())))?;
+        file.sync_all()
+            .map_err(|e| StorageError::Io(format!("sync wal {}: {e}", path.display())))?;
+        crate::pager::sync_parent_directory(&path)?;
         let (valid_len, next_lsn) = scan_valid_prefix(&mut file)?;
         let file_len = file
             .metadata()

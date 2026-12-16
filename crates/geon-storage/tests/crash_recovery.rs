@@ -1,10 +1,9 @@
 //! Crash-recovery tests.
 //!
 //! The harness does not kill a process; it snapshots the pager at an arbitrary
-//! point, then replays recovery against that snapshot. A process kill and a
-//! pager snapshot fail the same way from the storage engine's point of view —
-//! some prefix of the log is durable, some suffix is not, and pages may be torn.
-//! This runs thousands of kill points per test in seconds instead of hours.
+//! point, then replays recovery against that snapshot. This exercises selected
+//! persisted page and log states; it is not equivalent to killing a process or
+//! simulating torn writes and storage-device power loss.
 
 use std::sync::Arc;
 

@@ -98,8 +98,9 @@ Row write conflicts are checked by one transaction manager. The experimental
 for its dedicated key-value heap; ordinary heap reads and SQL do not have that
 isolation. It scans all versions and is not a performance implementation. Callers
 must recover before accepting writes and must not open independent managers on
-the same WAL. Versions depend on retained transaction statuses: do not truncate
-the WAL or vacuum those statuses while versions may reference them. Multiple
+the same WAL. Versions depend on retained transaction statuses: WAL truncation
+is rejected until a durable metadata checkpoint exists, and callers must not
+vacuum statuses while versions may reference them. Multiple
 heaps in one transaction, crash/error windows, and inter-process concurrency are
 not comprehensively validated. This is not a complete lock manager, checkpoint,
 or ARIES implementation.

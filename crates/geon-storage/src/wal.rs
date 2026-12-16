@@ -383,20 +383,30 @@ impl Wal {
         Ok(decode_records(&buf).into_iter().map(|(r, _)| r).collect())
     }
 
-    /// Truncates the log after a checkpoint has made every record redundant.
+    /// Refuses to truncate a nonempty log until durable checkpoint metadata exists.
     ///
-    /// Not safe for transaction-managed heaps: transaction identities, commit
-    /// stamps and version statuses currently exist only in this log. There is
-    /// no checkpoint implementation that preserves those metadata yet.
+    /// Transaction identities, commit stamps, version statuses and the next
+    /// LSN currently depend on retaining the WAL. The current checkpoint is
+    /// only a marker and does not preserve that metadata. Buffered records are
+    /// also protected, even before they reach the file.
     pub fn truncate(&self) -> Result<()> {
         let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
+        let len = st
+            .file
+            .metadata()
+            .map_err(|e| StorageError::Io(format!("stat wal: {e}")))?
+            .len();
+        if len != 0 || !st.buffer.is_empty() || st.next_lsn != 1 {
+            return Err(StorageError::Conflict(
+                "cannot truncate WAL without durable checkpoint metadata".into(),
+            ));
+        }
         st.file
             .set_len(0)
             .map_err(|e| StorageError::Io(format!("truncate wal: {e}")))?;
-        st.file.seek(SeekFrom::Start(0)).ok();
-        // The file is now empty, so no lsn is durable. Keeping the old watermark
-        // would make the next flush_to() return without writing.
-        st.durable = 0;
+        st.file
+            .seek(SeekFrom::Start(0))
+            .map_err(|e| StorageError::Io(format!("seek wal: {e}")))?;
         Ok(())
     }
 }
@@ -701,18 +711,21 @@ mod tests {
     }
 
     #[test]
-    fn truncate_resets_the_file_not_the_sequence() {
+    fn truncate_refuses_buffered_and_durable_records() {
         let path = temp_wal("truncate");
         let wal = Wal::open(&path).unwrap();
-        wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![]))
-            .unwrap();
-        let before = wal.next_lsn();
         wal.truncate().unwrap();
-        assert_eq!(wal.read_all().unwrap().len(), 0);
         let lsn = wal
-            .append(LogRecord::new(2, LogKind::Begin, None, vec![]))
+            .append(LogRecord::new(1, LogKind::Begin, None, vec![]))
             .unwrap();
-        assert_eq!(lsn, before);
+        assert!(matches!(wal.truncate(), Err(StorageError::Conflict(_))));
+        wal.flush_to(lsn).unwrap();
+        assert!(matches!(wal.truncate(), Err(StorageError::Conflict(_))));
+        assert_eq!(wal.read_all().unwrap().len(), 1);
+        drop(wal);
+        let reopened = Wal::open(&path).unwrap();
+        assert_eq!(reopened.read_all().unwrap().len(), 1);
+        assert_eq!(reopened.next_lsn(), Lsn(lsn.0 + 1));
         std::fs::remove_file(&path).ok();
     }
 

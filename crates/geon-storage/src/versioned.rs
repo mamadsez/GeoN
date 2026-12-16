@@ -473,6 +473,10 @@ mod tests {
             .insert(&mut f.manager, &mut winner, b"other", b"kept")
             .unwrap();
         f.table.commit(&mut f.manager, &mut winner).unwrap();
+        assert!(matches!(
+            f.manager.wal().truncate(),
+            Err(StorageError::Conflict(_))
+        ));
 
         let snapshot = f.pager.snapshot();
         let pager = Arc::new(MemoryPager::with_pages(snapshot));

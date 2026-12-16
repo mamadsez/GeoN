@@ -96,7 +96,9 @@ read-whole-file-into-memory table functions).
 Row write conflicts are checked by one transaction manager. The experimental
 `VersionedTable` provides snapshot reads and same-key write conflict checks only
 for its dedicated key-value heap; ordinary heap reads and SQL do not have that
-isolation. It scans all versions and is not a performance implementation. A
+isolation. Deterministic interleaved histories are checked against a reference
+model, but this is not proof of full snapshot isolation. It scans all versions
+and is not a performance implementation. A
 manager opened on a nonempty WAL rejects transactions and snapshots until
 `recover_heaps` succeeds with all referenced heaps. Recovery currently accepts
 only matched logical-row/page-image records and rejects unsupported layouts;

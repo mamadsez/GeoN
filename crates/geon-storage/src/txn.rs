@@ -249,6 +249,7 @@ impl TransactionManager {
         if self.closed.load(Ordering::Acquire) {
             return Err(StorageError::Closed);
         }
+        self.wal.check_healthy()?;
         if self.recovery_required {
             return Err(StorageError::Conflict(
                 "recovery required before accessing transactions".into(),

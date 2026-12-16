@@ -362,3 +362,33 @@ fn failed_recovery_closes_manager_until_reopened() {
     assert_eq!(recover_rows(&path, pages), vec![b"durable".to_vec()]);
     let _ = std::fs::remove_file(path);
 }
+
+#[test]
+fn detected_wal_corruption_blocks_reads_and_writes_on_manager() {
+    let mut f = Fixture::new();
+    let mut txn = f.manager.begin().unwrap();
+    f.heap
+        .insert(&mut txn, &mut f.manager, &f.buffer, b"safe")
+        .unwrap();
+    f.manager.commit_in(&mut txn, &f.heap).unwrap();
+    let reader = f.manager.begin_read_only().unwrap();
+    let mut bytes = std::fs::read(&f.path).unwrap();
+    bytes[16] ^= 0x40;
+    std::fs::write(&f.path, &bytes).unwrap();
+    assert!(matches!(f.wal.read_all(), Err(StorageError::Corrupt(_))));
+    assert!(matches!(f.manager.begin(), Err(StorageError::Closed)));
+    assert!(matches!(
+        f.manager.begin_read_only(),
+        Err(StorageError::Closed)
+    ));
+    assert!(matches!(f.manager.snapshot(), Err(StorageError::Closed)));
+    let mut reader = reader;
+    assert!(matches!(
+        f.manager.commit(&mut reader),
+        Err(StorageError::Closed)
+    ));
+    assert_eq!(std::fs::read(&f.path).unwrap(), bytes);
+    let path = f.path.clone();
+    drop(f);
+    let _ = std::fs::remove_file(path);
+}

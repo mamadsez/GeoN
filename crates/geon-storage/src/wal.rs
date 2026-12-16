@@ -8,8 +8,8 @@
 //!
 //! `len` counts the bytes after the `len` field. `crc32c` covers `lsn..end`.
 //! Every record carries its own lsn, so a torn tail is detectable without a
-//! separate index: the first record whose length or checksum disagrees with the
-//! file ends the valid prefix.
+//! separate index. Default open rejects incomplete tails and complete corrupt
+//! records without changing the file; tail repair is explicitly opt-in.
 
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -121,9 +121,12 @@ impl LogRecord {
         // `len` counts everything after the len field, including the checksum
         // itself. Omitting it here wrote four bytes more than the record
         // declared, so every decode read a shifted window.
-        let body_len = 4 + 8 + 8 + 1 + 8 + self.payload.len();
-        let mut buf = Vec::with_capacity(4 + 4 + body_len);
-        buf.extend_from_slice(&(body_len as u32).to_le_bytes());
+        let body_len = (HEADER_LEN - 4)
+            .checked_add(self.payload.len())
+            .and_then(|len| u32::try_from(len).ok())
+            .ok_or_else(|| StorageError::Encode("wal record too large".into()))?;
+        let mut buf = Vec::with_capacity(4 + body_len as usize);
+        buf.extend_from_slice(&body_len.to_le_bytes());
         buf.extend_from_slice(&0u32.to_le_bytes());
         buf.extend_from_slice(&self.lsn.0.to_le_bytes());
         buf.extend_from_slice(&self.xid.to_le_bytes());
@@ -227,8 +230,23 @@ pub struct Wal {
 }
 
 impl Wal {
+    /// Opens a WAL without modifying an incomplete or corrupt tail.
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
-        let path = path.as_ref().to_path_buf();
+        Self::open_inner(path.as_ref(), false)
+    }
+
+    /// Explicitly discards an incomplete final record before opening the WAL.
+    ///
+    /// A corrupt length field is indistinguishable from a torn append. This
+    /// operation can therefore discard committed records; preserve a backup and
+    /// use it only when the caller has decided that truncation is acceptable.
+    /// A complete but corrupt record is always rejected, even in repair mode.
+    pub fn open_with_tail_repair(path: impl AsRef<Path>) -> Result<Self> {
+        Self::open_inner(path.as_ref(), true)
+    }
+
+    fn open_inner(path: &Path, repair_tail: bool) -> Result<Self> {
+        let path = path.to_path_buf();
         let mut file = OpenOptions::new()
             .read(true)
             .write(true)
@@ -237,9 +255,19 @@ impl Wal {
             .open(&path)
             .map_err(|e| StorageError::Io(format!("open wal {}: {e}", path.display())))?;
         let (valid_len, next_lsn) = scan_valid_prefix(&mut file)?;
-        if file.metadata().map(|m| m.len()).unwrap_or(0) > valid_len {
+        let file_len = file
+            .metadata()
+            .map_err(|e| StorageError::Io(format!("stat wal: {e}")))?
+            .len();
+        if file_len > valid_len {
+            if !repair_tail {
+                return Err(StorageError::Corrupt(
+                    "incomplete WAL tail; explicit repair required".into(),
+                ));
+            }
             file.set_len(valid_len)
-                .map_err(|e| StorageError::Io(format!("truncate torn wal tail: {e}")))?;
+                .and_then(|_| file.sync_data())
+                .map_err(|e| StorageError::Io(format!("repair WAL tail: {e}")))?;
         }
         file.seek(SeekFrom::End(0))
             .map_err(|e| StorageError::Io(format!("seek wal end: {e}")))?;
@@ -285,6 +313,14 @@ impl Wal {
             self.manager_claimed.store(false, Ordering::Release);
         }
         result
+    }
+
+    pub(crate) fn check_healthy(&self) -> Result<()> {
+        let state = self.state.lock().map_err(|_| StorageError::Closed)?;
+        if state.poisoned {
+            return Err(StorageError::Closed);
+        }
+        Ok(())
     }
 
     pub(crate) fn release_manager(&self) {
@@ -435,17 +471,30 @@ impl Wal {
         if st.poisoned {
             return Err(StorageError::Closed);
         }
-        st.file
-            .seek(SeekFrom::Start(0))
-            .map_err(|e| StorageError::Io(format!("seek wal: {e}")))?;
-        let mut buf = Vec::new();
-        st.file
-            .read_to_end(&mut buf)
-            .map_err(|e| StorageError::Io(format!("read wal: {e}")))?;
-        st.file
-            .seek(SeekFrom::End(0))
-            .map_err(|e| StorageError::Io(format!("seek wal end: {e}")))?;
-        Ok(decode_records(&buf).into_iter().map(|(r, _)| r).collect())
+        let result = (|| -> Result<Vec<LogRecord>> {
+            st.file
+                .seek(SeekFrom::Start(0))
+                .map_err(|e| StorageError::Io(format!("seek wal: {e}")))?;
+            let mut buf = Vec::new();
+            st.file
+                .read_to_end(&mut buf)
+                .map_err(|e| StorageError::Io(format!("read wal: {e}")))?;
+            st.file
+                .seek(SeekFrom::End(0))
+                .map_err(|e| StorageError::Io(format!("seek wal end: {e}")))?;
+            let (records, valid_len) = decode_prefix_checked(&buf)?;
+            if valid_len != buf.len() {
+                return Err(StorageError::Corrupt(
+                    "incomplete WAL tail while open".into(),
+                ));
+            }
+            Ok(records)
+        })();
+        if result.is_err() {
+            st.poisoned = true;
+            self.cond.notify_all();
+        }
+        result
     }
 
     /// Refuses to truncate a nonempty log until durable checkpoint metadata exists.
@@ -481,8 +530,9 @@ impl Wal {
 
 /// Decodes as many whole records as the buffer contains.
 ///
-/// A record that fails to decode ends the prefix rather than raising: that is the
-/// torn tail a crash leaves behind, and recovery's job is to discard it.
+/// This best-effort utility stops at the first invalid record. It does not
+/// distinguish corruption from a torn tail and must not be used to decide
+/// whether it is safe to truncate a WAL.
 pub fn decode_records(buf: &[u8]) -> Vec<(LogRecord, usize)> {
     let mut out = Vec::new();
     let mut pos = 0usize;
@@ -505,22 +555,62 @@ pub fn decode_records(buf: &[u8]) -> Vec<(LogRecord, usize)> {
     out
 }
 
+// A short final record may be a torn append. A complete record that fails
+// validation must never be silently discarded: it may precede durable commits.
+fn decode_prefix_checked(buf: &[u8]) -> Result<(Vec<LogRecord>, usize)> {
+    let mut records = Vec::new();
+    let mut pos = 0usize;
+    let mut next_lsn = 1u64;
+    while pos < buf.len() {
+        if buf.len() - pos < 4 {
+            break;
+        }
+        let body_len = u32::from_le_bytes(buf[pos..pos + 4].try_into().unwrap()) as usize;
+        if body_len < HEADER_LEN - 4 {
+            return Err(StorageError::Corrupt(format!(
+                "invalid WAL record length at byte {pos}"
+            )));
+        }
+        let total = body_len
+            .checked_add(4)
+            .ok_or_else(|| StorageError::Corrupt("invalid WAL length".into()))?;
+        if total > buf.len() - pos {
+            break;
+        }
+        let (record, used) = LogRecord::decode(&buf[pos..pos + total])?;
+        if record.lsn.0 != next_lsn {
+            return Err(StorageError::Corrupt(format!(
+                "invalid WAL sequence at byte {pos}"
+            )));
+        }
+        if !record.kind.has_payload() && !record.payload.is_empty() {
+            return Err(StorageError::Corrupt(format!(
+                "invalid WAL payload at byte {pos}"
+            )));
+        }
+        next_lsn = next_lsn
+            .checked_add(1)
+            .ok_or_else(|| StorageError::Corrupt("WAL sequence exhausted".into()))?;
+        records.push(record);
+        pos += used;
+    }
+    Ok((records, pos))
+}
+
 fn scan_valid_prefix(file: &mut File) -> Result<(u64, u64)> {
     let mut buf = Vec::new();
     file.seek(SeekFrom::Start(0))
         .map_err(|e| StorageError::Io(format!("seek wal: {e}")))?;
     file.read_to_end(&mut buf)
         .map_err(|e| StorageError::Io(format!("read wal: {e}")))?;
-
-    let records = decode_records(&buf);
-    let next_lsn = records.last().map(|(r, _)| r.lsn.0 + 1).unwrap_or(1);
-
-    let valid_len = match records.last() {
-        Some((_, start)) => {
-            let body_len = u32::from_le_bytes(buf[*start..*start + 4].try_into().unwrap()) as usize;
-            *start + 4 + body_len
-        }
-        None => 0,
+    let (records, valid_len) = decode_prefix_checked(&buf)?;
+    let next_lsn = match records.last() {
+        Some(record) => record
+            .lsn
+            .0
+            .checked_add(1)
+            .ok_or_else(|| StorageError::Corrupt("WAL sequence exhausted".into()))?,
+        None => 1,
     };
     Ok((valid_len as u64, next_lsn))
 }
@@ -673,6 +763,76 @@ mod tests {
     }
 
     #[test]
+    fn complete_corrupt_record_is_not_silently_truncated() {
+        for corrupt_record in [0, 1, 2] {
+            let path = temp_wal(&format!("full-corrupt-{corrupt_record}"));
+            let wal = Wal::open(&path).unwrap();
+            for xid in 1..=3 {
+                wal.append_durable(LogRecord::new(xid, LogKind::Begin, None, vec![]))
+                    .unwrap();
+            }
+            drop(wal);
+            let mut bytes = std::fs::read(&path).unwrap();
+            bytes[corrupt_record * HEADER_LEN + 16] ^= 0x80;
+            std::fs::write(&path, &bytes).unwrap();
+            assert!(matches!(Wal::open(&path), Err(StorageError::Corrupt(_))));
+            assert!(matches!(
+                Wal::open_with_tail_repair(&path),
+                Err(StorageError::Corrupt(_))
+            ));
+            assert_eq!(std::fs::read(&path).unwrap(), bytes);
+            std::fs::remove_file(path).ok();
+        }
+    }
+
+    #[test]
+    fn suspicious_length_is_not_discarded_by_default_open() {
+        let path = temp_wal("corrupt-length");
+        let wal = Wal::open(&path).unwrap();
+        for xid in 1..=3 {
+            wal.append_durable(LogRecord::new(xid, LogKind::Begin, None, vec![]))
+                .unwrap();
+        }
+        drop(wal);
+        let mut bytes = std::fs::read(&path).unwrap();
+        bytes[HEADER_LEN..HEADER_LEN + 4].copy_from_slice(&u32::MAX.to_le_bytes());
+        std::fs::write(&path, &bytes).unwrap();
+        assert!(matches!(Wal::open(&path), Err(StorageError::Corrupt(_))));
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        std::fs::remove_file(path).ok();
+    }
+
+    #[test]
+    fn corruption_detected_while_open_closes_the_handle() {
+        let path = temp_wal("live-corruption");
+        let wal = Wal::open(&path).unwrap();
+        wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![]))
+            .unwrap();
+        let mut bytes = std::fs::read(&path).unwrap();
+        bytes[16] ^= 0x40;
+        std::fs::write(&path, &bytes).unwrap();
+        assert!(matches!(wal.read_all(), Err(StorageError::Corrupt(_))));
+        assert!(matches!(
+            wal.append(LogRecord::new(2, LogKind::Begin, None, vec![])),
+            Err(StorageError::Closed)
+        ));
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        std::fs::remove_file(path).ok();
+    }
+
+    #[test]
+    fn rejects_valid_checksum_with_nonconsecutive_lsn() {
+        let path = temp_wal("invalid-sequence");
+        let mut record = LogRecord::new(1, LogKind::Begin, None, vec![]);
+        record.lsn = Lsn(2);
+        let bytes = record.encode().unwrap();
+        std::fs::write(&path, &bytes).unwrap();
+        assert!(matches!(Wal::open(&path), Err(StorageError::Corrupt(_))));
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+        std::fs::remove_file(path).ok();
+    }
+
+    #[test]
     fn torn_tail_is_discarded_on_reopen() {
         let path = temp_wal("torn");
         let last = {
@@ -686,7 +846,10 @@ mod tests {
             let mut f = OpenOptions::new().append(true).open(&path).unwrap();
             f.write_all(&[0xDE, 0xAD, 0xBE, 0xEF, 0x01, 0x02]).unwrap();
         }
-        let wal = Wal::open(&path).unwrap();
+        let before = std::fs::read(&path).unwrap();
+        assert!(matches!(Wal::open(&path), Err(StorageError::Corrupt(_))));
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        let wal = Wal::open_with_tail_repair(&path).unwrap();
         let all = wal.read_all().unwrap();
         assert_eq!(all.len(), 2, "torn bytes must not become records");
         let next = wal
@@ -841,7 +1004,8 @@ mod tests {
         assert!(matches!(wal.read_all(), Err(StorageError::Closed)));
         assert!(matches!(wal.truncate(), Err(StorageError::Closed)));
         drop(wal);
-        let recovered = Wal::open(&path).unwrap();
+        assert!(matches!(Wal::open(&path), Err(StorageError::Corrupt(_))));
+        let recovered = Wal::open_with_tail_repair(&path).unwrap();
         let records = recovered.read_all().unwrap();
         assert_eq!(records.len(), 1);
         assert_eq!(records[0].xid, 1);

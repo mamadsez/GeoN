@@ -230,9 +230,15 @@ fn torn_record_write_is_detected() {
     raw[last] ^= 0xFF;
     std::fs::write(&path, &raw).expect("write");
 
-    let wal2 = Wal::open(&path).expect("reopen");
-    let records = wal2.read_all().expect("read_all");
-    assert!(records.is_empty(), "corrupt tail must not be trusted");
+    assert!(matches!(
+        Wal::open(&path),
+        Err(geon_storage::StorageError::Corrupt(_))
+    ));
+    assert_eq!(
+        std::fs::read(&path).unwrap(),
+        raw,
+        "corrupt bytes must be preserved"
+    );
     std::fs::remove_file(&path).ok();
 }
 
@@ -759,7 +765,7 @@ fn every_truncation_point_yields_a_consistent_table() {
 
         let fresh_pager = Arc::new(MemoryPager::with_pages(pager.snapshot()));
         let buffer2 = Arc::new(BufferPool::new(fresh_pager, 256, 4));
-        let cut_wal = Wal::open(&base).expect("open cut wal");
+        let cut_wal = Wal::open_with_tail_repair(&base).expect("open cut wal");
         recover(&buffer2, &cut_wal).expect("recover must not panic on a torn log");
 
         let recovered_heap = reopen(&*pager).expect("reopen heap");

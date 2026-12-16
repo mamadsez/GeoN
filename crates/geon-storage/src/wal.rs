@@ -803,6 +803,34 @@ mod tests {
     }
 
     #[test]
+    fn failed_flush_can_have_a_complete_commit_on_disk() {
+        let path = temp_wal("uncertain-commit");
+        let wal = Wal::open(&path).unwrap();
+        wal.append_durable(LogRecord::new(1, LogKind::Begin, None, vec![]))
+            .unwrap();
+        let commit = wal
+            .append(LogRecord::new(1, LogKind::Commit, None, vec![]))
+            .unwrap();
+        {
+            let mut state = wal.state.lock().unwrap();
+            let bytes = state.buffer.clone();
+            state.file.seek(SeekFrom::End(0)).unwrap();
+            state.file.write_all(&bytes).unwrap();
+            state.file.sync_data().unwrap();
+            state.file = File::open(&path).unwrap();
+        }
+        assert!(matches!(wal.flush_to(commit), Err(StorageError::Io(_))));
+        assert!(matches!(wal.flush_to(commit), Err(StorageError::Closed)));
+        drop(wal);
+        let reopened = Wal::open(&path).unwrap();
+        let records = reopened.read_all().unwrap();
+        assert_eq!(records.len(), 2);
+        assert_eq!(records[1].kind, LogKind::Commit);
+        assert_eq!(records[1].lsn, commit);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
     fn failed_sync_closes_handle_instead_of_losing_buffer_silently() {
         let path = temp_wal("sync-failure");
         let wal = Wal::open(&path).unwrap();

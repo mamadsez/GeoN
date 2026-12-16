@@ -96,6 +96,7 @@ impl Transaction {
 pub struct TransactionManager {
     id: u64,
     closed: AtomicBool,
+    recovery_required: bool,
     wal: Arc<Wal>,
     table: TransactionTable,
     buffer: Arc<BufferPool>,
@@ -104,39 +105,154 @@ pub struct TransactionManager {
 }
 
 impl TransactionManager {
-    /// Opens a single transaction manager for a recovered WAL and buffer pool.
+    /// Opens a manager. A nonempty WAL requires `recover_heaps` before use.
+    /// Only one manager may own this `Wal` handle at a time. Independently
+    /// opened WAL handles and processes are not coordinated.
     pub fn new(wal: Arc<Wal>, buffer: Arc<BufferPool>) -> Result<Self> {
-        let records = wal.read_all()?;
-        let table = TransactionTable::from_log(&records)?;
-        let mut last_writer: BTreeMap<RowId, CommitStamp> = BTreeMap::new();
+        wal.claim_manager()?;
+        let result = (|| -> Result<Self> {
+            let records = wal.read_all()?;
+            let table = TransactionTable::from_log(&records)?;
+            let mut last_writer: BTreeMap<RowId, CommitStamp> = BTreeMap::new();
+            for record in &records {
+                if !matches!(record.kind, LogKind::Insert | LogKind::Delete) {
+                    continue;
+                }
+                if let (Some(row), Some(TxnStatus::Committed(stamp))) =
+                    (row_from_record(record), table.status(Xid(record.xid)))
+                {
+                    last_writer
+                        .entry(row)
+                        .and_modify(|current| *current = (*current).max(stamp))
+                        .or_insert(stamp);
+                }
+            }
+            buffer.set_durability_mark(wal.clone());
+            Ok(Self {
+                id: NEXT_MANAGER_ID.fetch_add(1, Ordering::Relaxed),
+                closed: AtomicBool::new(false),
+                recovery_required: !records.is_empty(),
+                wal: wal.clone(),
+                table,
+                buffer,
+                row_owners: BTreeMap::new(),
+                last_writer,
+            })
+        })();
+        if result.is_err() {
+            wal.release_manager();
+        }
+        result
+    }
+
+    /// Completes recovery before exposing snapshots or allowing new writes.
+    ///
+    /// Pass every heap owning a page referenced anywhere in the retained WAL.
+    /// Only matching logical heap records and page images are supported; other
+    /// layouts are rejected without opening the manager. A recovery I/O error
+    /// closes the manager: discard it and the buffer pool before retrying.
+    pub fn recover_heaps(&mut self, heaps: &[&HeapFile]) -> Result<RecoveryReport> {
+        if self.closed.load(Ordering::Acquire) {
+            return Err(StorageError::Closed);
+        }
+        if !self.recovery_required {
+            return Err(StorageError::Invalid("recovery is not pending".into()));
+        }
+        let records = self.wal.read_all()?;
+        let page_count = self.buffer.pager().page_count()?;
+        let mut images = BTreeMap::<(u64, u64), usize>::new();
+        let mut rows = BTreeMap::<(u64, u64), usize>::new();
         for record in &records {
-            if !matches!(record.kind, LogKind::Insert | LogKind::Delete) {
+            if !matches!(
+                record.kind,
+                LogKind::Insert | LogKind::Delete | LogKind::PageImage
+            ) {
                 continue;
             }
-            if let (Some(row), Some(TxnStatus::Committed(stamp))) =
-                (row_from_record(record), table.status(Xid(record.xid)))
+            let page = record
+                .page
+                .filter(|page| *page < page_count)
+                .ok_or_else(|| {
+                    StorageError::Corrupt("recovery references a missing page".into())
+                })?;
+            if self.table.status(Xid(record.xid)).is_none() {
+                return Err(StorageError::Corrupt(
+                    "recovery references an unknown transaction".into(),
+                ));
+            }
+            if heaps
+                .iter()
+                .filter(|heap| heap.owns_page(PageId(page)))
+                .count()
+                != 1
             {
-                last_writer
-                    .entry(row)
-                    .and_modify(|current| *current = (*current).max(stamp))
-                    .or_insert(stamp);
+                return Err(StorageError::Invalid(
+                    "recovery requires exactly one owning heap per logged page".into(),
+                ));
+            }
+            let key = (record.xid, page);
+            if record.kind == LogKind::PageImage {
+                if record.payload.len() != crate::page::PAGE_SIZE * 2 {
+                    return Err(StorageError::Corrupt("invalid recovery page image".into()));
+                }
+                let (before, after) = record.payload.split_at(crate::page::PAGE_SIZE);
+                Page::from_disk(before)?;
+                let after = Page::from_disk(after)?;
+                if after.lsn() != record.lsn.0 {
+                    return Err(StorageError::Corrupt("page image LSN mismatch".into()));
+                }
+                *images.entry(key).or_default() += 1;
+            } else {
+                if row_from_record(record).is_none() {
+                    return Err(StorageError::Corrupt("invalid recovery row record".into()));
+                }
+                *rows.entry(key).or_default() += 1;
             }
         }
-        buffer.set_durability_mark(wal.clone());
-        Ok(Self {
-            id: NEXT_MANAGER_ID.fetch_add(1, Ordering::Relaxed),
-            closed: AtomicBool::new(false),
-            wal,
-            table,
-            buffer,
-            row_owners: BTreeMap::new(),
-            last_writer,
-        })
+        if images != rows {
+            return Err(StorageError::Invalid(
+                "recovery requires matched logical row and page image records".into(),
+            ));
+        }
+        let result = (|| -> Result<RecoveryReport> {
+            if heaps.is_empty() {
+                return recover_with_heap(&self.buffer, &self.wal, None);
+            }
+            let mut total = RecoveryReport::default();
+            for heap in heaps {
+                let report = recover_with_heap(&self.buffer, &self.wal, Some(heap))?;
+                total.records_replayed += report.records_replayed;
+                total.pages_redone += report.pages_redone;
+                total.pages_undone += report.pages_undone;
+                total.rows_undone += report.rows_undone;
+                total.rows_kept += report.rows_kept;
+                total.committed = report.committed;
+                total.aborted = report.aborted;
+                total.losers_rolled_back = report.losers_rolled_back;
+                total.torn_tail_records_discarded = report.torn_tail_records_discarded;
+            }
+            Ok(total)
+        })();
+        match result {
+            Ok(report) => {
+                self.recovery_required = false;
+                Ok(report)
+            }
+            Err(error) => {
+                self.set_closed(true);
+                Err(error)
+            }
+        }
     }
 
     fn ensure_open(&self) -> Result<()> {
         if self.closed.load(Ordering::Acquire) {
             return Err(StorageError::Closed);
+        }
+        if self.recovery_required {
+            return Err(StorageError::Conflict(
+                "recovery required before accessing transactions".into(),
+            ));
         }
         Ok(())
     }
@@ -154,6 +270,18 @@ impl TransactionManager {
         }
         if !txn.is_active() {
             return Err(StorageError::Invalid(format!("{} is not active", txn.xid)));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn check_recovery_buffer(&self, buffer: &Arc<BufferPool>) -> Result<()> {
+        if self.closed.load(Ordering::Acquire) {
+            return Err(StorageError::Closed);
+        }
+        if !Arc::ptr_eq(&self.buffer, buffer) {
+            return Err(StorageError::Invalid(
+                "buffer belongs to another manager".into(),
+            ));
         }
         Ok(())
     }
@@ -522,6 +650,12 @@ impl TransactionManager {
             self.set_closed(true);
         }
         result
+    }
+}
+
+impl Drop for TransactionManager {
+    fn drop(&mut self) {
+        self.wal.release_manager();
     }
 }
 

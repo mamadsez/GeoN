@@ -9,7 +9,7 @@ use crate::heap::SLOT_SIZE;
 use crate::heapfile::HeapFile;
 use crate::mvcc::{CommitStamp, TxnStatus, Xid};
 use crate::page::{HEADER_SIZE, PAGE_SIZE};
-use crate::txn::{recover_with_heap, RecoveryReport, Transaction, TransactionManager};
+use crate::txn::{RecoveryReport, Transaction, TransactionManager};
 
 const MAGIC: &[u8; 4] = b"GV01";
 const VERSION_HEADER: usize = 29;
@@ -108,15 +108,21 @@ impl VersionedTable {
         Self { heap, buffer }
     }
 
-    /// Recovers the heap before accepting new transactions.
-    pub fn recover(&self, manager: &TransactionManager) -> Result<RecoveryReport> {
-        manager.check_buffer(&self.buffer)?;
-        if manager.table().oldest_in_progress().is_some() {
-            return Err(StorageError::Conflict(
-                "cannot recover with active writers".into(),
-            ));
+    /// Recovers the dedicated heap before accepting new transactions.
+    pub fn recover(&self, manager: &mut TransactionManager) -> Result<RecoveryReport> {
+        Self::recover_all(manager, &[self])
+    }
+
+    /// Recovers all versioned tables sharing a manager and its retained WAL.
+    pub fn recover_all(
+        manager: &mut TransactionManager,
+        tables: &[&Self],
+    ) -> Result<RecoveryReport> {
+        for table in tables {
+            manager.check_recovery_buffer(&table.buffer)?;
         }
-        recover_with_heap(&self.buffer, manager.wal(), Some(&self.heap))
+        let heaps: Vec<&HeapFile> = tables.iter().map(|table| &table.heap).collect();
+        manager.recover_heaps(&heaps)
     }
 
     /// Returns the value visible to a transaction's snapshot.
@@ -482,7 +488,7 @@ mod tests {
         let pager = Arc::new(MemoryPager::with_pages(snapshot));
         let buffer = Arc::new(BufferPool::new(pager.clone(), 64, 2));
         let wal = Arc::new(Wal::open(&f.path).unwrap());
-        let manager = TransactionManager::new(wal, buffer.clone()).unwrap();
+        let mut manager = TransactionManager::new(wal, buffer.clone()).unwrap();
         let mut heap = HeapFile::new();
         for id in 0..pager.page_count().unwrap() {
             let mut bytes = [0; PAGE_SIZE];
@@ -491,7 +497,7 @@ mod tests {
             heap.attach_recovered_page(crate::buffer::PageId(id));
         }
         let table = VersionedTable::from_heap(heap, buffer);
-        table.recover(&manager).unwrap();
+        table.recover(&mut manager).unwrap();
         let reader = manager.begin_read_only().unwrap();
         assert_eq!(
             table.get(&manager, &reader, b"key").unwrap(),

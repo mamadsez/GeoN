@@ -14,6 +14,7 @@
 use std::fs::{File, OpenOptions};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 
 use crate::checksum::crc32c;
@@ -220,6 +221,7 @@ impl WalState {
 /// recovery before using the database again. Do not retry the failed commit on
 /// the same handle: a complete commit record may already be present on disk.
 pub struct Wal {
+    manager_claimed: AtomicBool,
     state: Mutex<WalState>,
     cond: Condvar,
 }
@@ -242,6 +244,7 @@ impl Wal {
         file.seek(SeekFrom::End(0))
             .map_err(|e| StorageError::Io(format!("seek wal end: {e}")))?;
         Ok(Wal {
+            manager_claimed: AtomicBool::new(false),
             state: Mutex::new(WalState {
                 file,
                 path,
@@ -254,6 +257,38 @@ impl Wal {
             }),
             cond: Condvar::new(),
         })
+    }
+
+    pub(crate) fn claim_manager(&self) -> Result<()> {
+        if self
+            .manager_claimed
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .is_err()
+        {
+            return Err(StorageError::Conflict(
+                "WAL already has a transaction manager".into(),
+            ));
+        }
+        let result = (|| {
+            let state = self.state.lock().map_err(|_| StorageError::Closed)?;
+            if state.poisoned {
+                return Err(StorageError::Closed);
+            }
+            if !state.buffer.is_empty() {
+                return Err(StorageError::Conflict(
+                    "reopen WAL with buffered records before creating a manager".into(),
+                ));
+            }
+            Ok(())
+        })();
+        if result.is_err() {
+            self.manager_claimed.store(false, Ordering::Release);
+        }
+        result
+    }
+
+    pub(crate) fn release_manager(&self) {
+        self.manager_claimed.store(false, Ordering::Release);
     }
 
     pub fn path(&self) -> PathBuf {
@@ -359,7 +394,7 @@ impl Wal {
         }
     }
 
-    /// Fsyncs without changing the durability watermark; used by checkpointing.
+    /// Writes and fsyncs all appended records, advancing the durability watermark.
     pub fn sync(&self) -> Result<()> {
         let mut st = self.state.lock().map_err(|_| StorageError::Closed)?;
         if st.poisoned {
@@ -376,6 +411,8 @@ impl Wal {
             self.cond.notify_all();
             return Err(StorageError::Io(format!("wal sync: {error}")));
         }
+        st.durable = st.durable.max(st.next_lsn.saturating_sub(1));
+        self.cond.notify_all();
         Ok(())
     }
 
@@ -738,6 +775,20 @@ mod tests {
         }
         let all = wal.read_all().unwrap();
         assert_eq!(all.len(), 16);
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn sync_advances_the_durability_watermark() {
+        let path = temp_wal("sync-watermark");
+        let wal = Wal::open(&path).unwrap();
+        let lsn = wal
+            .append(LogRecord::new(1, LogKind::Begin, None, vec![]))
+            .unwrap();
+        assert_eq!(wal.durable_lsn(), Lsn::INVALID);
+        wal.sync().unwrap();
+        assert_eq!(wal.durable_lsn(), lsn);
+        assert_eq!(wal.read_all().unwrap().len(), 1);
         std::fs::remove_file(&path).ok();
     }
 

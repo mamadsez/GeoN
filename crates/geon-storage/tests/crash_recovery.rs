@@ -382,6 +382,7 @@ fn restart_preserves_transaction_identity_and_commit_order() {
     let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
     let mut heap = reopen(&*pager).unwrap();
     let mut mgr = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+    mgr.recover_heaps(&[&heap]).unwrap();
     assert!(mgr.snapshot().unwrap().stamp >= first_stamp);
     let mut loser = mgr.begin().unwrap();
     assert!(loser.xid > first_xid);

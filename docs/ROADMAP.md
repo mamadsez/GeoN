@@ -96,9 +96,13 @@ read-whole-file-into-memory table functions).
 Row write conflicts are checked by one transaction manager. The experimental
 `VersionedTable` provides snapshot reads and same-key write conflict checks only
 for its dedicated key-value heap; ordinary heap reads and SQL do not have that
-isolation. It scans all versions and is not a performance implementation. Callers
-must recover before accepting writes and must not open independent managers on
-the same WAL. Versions depend on retained transaction statuses: WAL truncation
+isolation. It scans all versions and is not a performance implementation. A
+manager opened on a nonempty WAL rejects transactions and snapshots until
+`recover_heaps` succeeds with all referenced heaps. Recovery currently accepts
+only matched logical-row/page-image records and rejects unsupported layouts;
+this is not complete ARIES. Only one manager may claim a `Wal` handle; independently
+opened handles and inter-process writers are still not coordinated. Versions
+depend on retained transaction statuses: WAL truncation
 is rejected until a durable metadata checkpoint exists, and callers must not
 vacuum statuses while versions may reference them. Errors after commit/abort
 logging leave the transaction `InDoubt` and close the manager; checkpoint I/O

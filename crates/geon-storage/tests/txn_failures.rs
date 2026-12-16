@@ -8,7 +8,7 @@ use geon_storage::buffer::{BufferPool, PageId};
 use geon_storage::heapfile::HeapFile;
 use geon_storage::page::PAGE_SIZE;
 use geon_storage::pager::{MemoryPager, Pager};
-use geon_storage::txn::{recover_with_heap, TransactionManager, TxnState};
+use geon_storage::txn::{TransactionManager, TxnState};
 use geon_storage::wal::{LogKind, Wal};
 use geon_storage::{Result, StorageError};
 
@@ -81,12 +81,12 @@ fn recover_rows(path: &std::path::Path, pages: Vec<[u8; PAGE_SIZE]>) -> Vec<Vec<
     let pager = Arc::new(MemoryPager::with_pages(pages));
     let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
     let wal = Arc::new(Wal::open(path).unwrap());
-    let manager = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+    let mut manager = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
     let mut heap = HeapFile::new();
     for page in 0..pager.page_count().unwrap() {
         heap.attach_recovered_page(PageId(page));
     }
-    recover_with_heap(&buffer, &wal, Some(&heap)).unwrap();
+    manager.recover_heaps(&[&heap]).unwrap();
     let rows = heap
         .scan(&buffer)
         .unwrap()
@@ -319,5 +319,46 @@ fn multi_heap_commit_is_rejected_and_can_be_aborted() {
     );
     let path = f.path.clone();
     drop(f);
+    let _ = std::fs::remove_file(path);
+}
+
+#[test]
+fn failed_recovery_closes_manager_until_reopened() {
+    let mut f = Fixture::new();
+    let mut txn = f.manager.begin().unwrap();
+    f.heap
+        .insert(&mut txn, &mut f.manager, &f.buffer, b"durable")
+        .unwrap();
+    f.manager.commit_in(&mut txn, &f.heap).unwrap();
+    let pages = f.pager.inner.snapshot();
+    let path = f.path.clone();
+    drop(f);
+
+    let pager = Arc::new(FaultPager {
+        inner: MemoryPager::with_pages(pages),
+        ..FaultPager::default()
+    });
+    pager.fail_sync_at.store(1, Ordering::SeqCst);
+    let buffer = Arc::new(BufferPool::new(pager.clone(), 32, 2));
+    let wal = Arc::new(Wal::open(&path).unwrap());
+    let mut manager = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+    let mut heap = HeapFile::new();
+    for page in 0..pager.page_count().unwrap() {
+        heap.attach_recovered_page(PageId(page));
+    }
+    assert!(matches!(
+        manager.recover_heaps(&[&heap]),
+        Err(StorageError::Io(_))
+    ));
+    assert!(matches!(manager.begin(), Err(StorageError::Closed)));
+    assert!(matches!(
+        manager.recover_heaps(&[&heap]),
+        Err(StorageError::Closed)
+    ));
+    let pages = pager.inner.snapshot();
+    drop(manager);
+    drop(wal);
+    drop(buffer);
+    assert_eq!(recover_rows(&path, pages), vec![b"durable".to_vec()]);
     let _ = std::fs::remove_file(path);
 }

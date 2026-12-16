@@ -126,7 +126,12 @@ OLTP benchmark report vs PostgreSQL (honest, reproducible, with gaps documented)
 
 The catalog currently persists table names, IDs and optional SRIDs through a
 single handle and its clones. Independent writers, columns, indexes, SQL DDL,
-and transactional integration are not implemented.
+and transactional integration are not implemented. The standalone manifest
+store retains generation snapshots, verifies checksums, and publishes with an
+atomic file replacement for a single handle and its clones. Segment files must
+remain immutable and retained by the caller, and independently opened writers
+are unsupported. It is not integrated with the catalog, ingest or transaction
+snapshots; it is not a multi-engine publication protocol.
 
 ---
 

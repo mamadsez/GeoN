@@ -51,12 +51,17 @@ impl ManifestStore {
     pub fn open(directory: impl AsRef<Path>) -> Result<Self> {
         let directory = directory.as_ref().to_path_buf();
         if !directory.is_dir() || !directory.join("segments").is_dir() {
-            return Err(StorageError::Invalid("manifest and segments directories must exist".into()));
+            return Err(StorageError::Invalid(
+                "manifest and segments directories must exist".into(),
+            ));
         }
         let history = load(&directory)?;
         Ok(Self {
             directory,
-            inner: Arc::new(Mutex::new(Inner { history, poisoned: false })),
+            inner: Arc::new(Mutex::new(Inner {
+                history,
+                poisoned: false,
+            })),
         })
     }
 
@@ -79,9 +84,16 @@ impl ManifestStore {
             return Err(StorageError::Closed);
         }
         if generation == 0 {
-            return Ok(Some(ManifestSnapshot { generation: 0, segments: Vec::new() }));
+            return Ok(Some(ManifestSnapshot {
+                generation: 0,
+                segments: Vec::new(),
+            }));
         }
-        Ok(inner.history.iter().find(|snapshot| snapshot.generation == generation).cloned())
+        Ok(inner
+            .history
+            .iter()
+            .find(|snapshot| snapshot.generation == generation)
+            .cloned())
     }
 
     /// Checks that all files still match the metadata in a snapshot.
@@ -112,7 +124,8 @@ impl ManifestStore {
         if expected != current {
             return Err(StorageError::Conflict("manifest generation changed".into()));
         }
-        let generation = current.checked_add(1)
+        let generation = current
+            .checked_add(1)
             .ok_or_else(|| StorageError::Invalid("manifest generation exhausted".into()))?;
         let mut seen = BTreeSet::new();
         let mut segments = Vec::with_capacity(names.len());
@@ -122,14 +135,22 @@ impl ManifestStore {
                 return Err(StorageError::Invalid("duplicate manifest segment".into()));
             }
             let segment = inspect_segment(&self.directory, name)?;
-            if inner.history.iter().flat_map(|s| &s.segments)
+            if inner
+                .history
+                .iter()
+                .flat_map(|s| &s.segments)
                 .any(|old| old.name == segment.name && old != &segment)
             {
-                return Err(StorageError::Conflict("published segment was modified".into()));
+                return Err(StorageError::Conflict(
+                    "published segment was modified".into(),
+                ));
             }
             segments.push(segment);
         }
-        let snapshot = ManifestSnapshot { generation, segments };
+        let snapshot = ManifestSnapshot {
+            generation,
+            segments,
+        };
         let mut history = inner.history.clone();
         history.push(snapshot.clone());
         let bytes = encode(&history)?;
@@ -147,8 +168,13 @@ impl ManifestStore {
 }
 
 fn validate_name(name: &str) -> Result<()> {
-    if name.is_empty() || name.len() > MAX_NAME || name == "." || name == ".."
-        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+    if name.is_empty()
+        || name.len() > MAX_NAME
+        || name == "."
+        || name == ".."
+        || !name
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
     {
         return Err(StorageError::Invalid("invalid segment name".into()));
     }
@@ -157,23 +183,36 @@ fn validate_name(name: &str) -> Result<()> {
 
 fn inspect_segment(directory: &Path, name: &str) -> Result<SegmentMetadata> {
     let path = directory.join("segments").join(name);
-    let metadata = fs::symlink_metadata(&path)
-        .map_err(|e| StorageError::Io(format!("stat segment: {e}")))?;
+    let metadata =
+        fs::symlink_metadata(&path).map_err(|e| StorageError::Io(format!("stat segment: {e}")))?;
     if !metadata.file_type().is_file() {
-        return Err(StorageError::Invalid("segment must be a regular file".into()));
+        return Err(StorageError::Invalid(
+            "segment must be a regular file".into(),
+        ));
     }
     let mut file = File::open(path).map_err(|e| StorageError::Io(format!("open segment: {e}")))?;
     let mut checksum = Crc32c::new();
     let mut size = 0u64;
     let mut buffer = [0u8; 65536];
     loop {
-        let count = file.read(&mut buffer).map_err(|e| StorageError::Io(format!("read segment: {e}")))?;
-        if count == 0 { break; }
-        size = size.checked_add(count as u64).ok_or_else(|| StorageError::Invalid("segment too large".into()))?;
+        let count = file
+            .read(&mut buffer)
+            .map_err(|e| StorageError::Io(format!("read segment: {e}")))?;
+        if count == 0 {
+            break;
+        }
+        size = size
+            .checked_add(count as u64)
+            .ok_or_else(|| StorageError::Invalid("segment too large".into()))?;
         checksum.update(&buffer[..count]);
     }
-    file.sync_all().map_err(|e| StorageError::Io(format!("sync segment: {e}")))?;
-    Ok(SegmentMetadata { name: name.to_owned(), size_bytes: size, crc32c: checksum.finish() })
+    file.sync_all()
+        .map_err(|e| StorageError::Io(format!("sync segment: {e}")))?;
+    Ok(SegmentMetadata {
+        name: name.to_owned(),
+        size_bytes: size,
+        crc32c: checksum.finish(),
+    })
 }
 
 fn encode(history: &[ManifestSnapshot]) -> Result<Vec<u8>> {
@@ -182,7 +221,8 @@ fn encode(history: &[ManifestSnapshot]) -> Result<Vec<u8>> {
     bytes.extend_from_slice(&(history.len() as u64).to_le_bytes());
     for snapshot in history {
         bytes.extend_from_slice(&snapshot.generation.to_le_bytes());
-        let count = u32::try_from(snapshot.segments.len()).map_err(|_| StorageError::Invalid("too many segments".into()))?;
+        let count = u32::try_from(snapshot.segments.len())
+            .map_err(|_| StorageError::Invalid("too many segments".into()))?;
         bytes.extend_from_slice(&count.to_le_bytes());
         for segment in &snapshot.segments {
             validate_name(&segment.name)?;
@@ -203,7 +243,9 @@ fn encode(history: &[ManifestSnapshot]) -> Result<Vec<u8>> {
 }
 
 fn take<'a>(bytes: &'a [u8], pos: &mut usize, len: usize) -> Result<&'a [u8]> {
-    let end = pos.checked_add(len).filter(|end| *end <= bytes.len())
+    let end = pos
+        .checked_add(len)
+        .filter(|end| *end <= bytes.len())
         .ok_or_else(|| StorageError::Corrupt("truncated manifest".into()))?;
     let slice = &bytes[*pos..end];
     *pos = end;
@@ -242,15 +284,23 @@ fn decode(bytes: &[u8]) -> Result<Vec<ManifestSnapshot>> {
             let len = u16::from_le_bytes(take(body, &mut pos, 2)?.try_into().unwrap()) as usize;
             let name = std::str::from_utf8(take(body, &mut pos, len)?)
                 .map_err(|_| StorageError::Corrupt("segment name is not UTF-8".into()))?;
-            validate_name(name).map_err(|_| StorageError::Corrupt("invalid segment name".into()))?;
+            validate_name(name)
+                .map_err(|_| StorageError::Corrupt("invalid segment name".into()))?;
             if !seen.insert(name.to_owned()) {
                 return Err(StorageError::Corrupt("duplicate segment name".into()));
             }
             let size_bytes = u64::from_le_bytes(take(body, &mut pos, 8)?.try_into().unwrap());
             let crc32c = u32::from_le_bytes(take(body, &mut pos, 4)?.try_into().unwrap());
-            segments.push(SegmentMetadata { name: name.to_owned(), size_bytes, crc32c });
+            segments.push(SegmentMetadata {
+                name: name.to_owned(),
+                size_bytes,
+                crc32c,
+            });
         }
-        history.push(ManifestSnapshot { generation, segments });
+        history.push(ManifestSnapshot {
+            generation,
+            segments,
+        });
     }
     if pos != body.len() {
         return Err(StorageError::Corrupt("trailing manifest data".into()));
@@ -265,23 +315,43 @@ fn load(directory: &Path) -> Result<Vec<ManifestSnapshot>> {
         Err(e) => return Err(StorageError::Io(format!("open manifest: {e}"))),
     };
     let mut bytes = Vec::new();
-    Read::by_ref(&mut file).take(MAX_SIZE + 1).read_to_end(&mut bytes)
+    Read::by_ref(&mut file)
+        .take(MAX_SIZE + 1)
+        .read_to_end(&mut bytes)
         .map_err(|e| StorageError::Io(format!("read manifest: {e}")))?;
     decode(&bytes)
 }
 
 fn persist(directory: &Path, bytes: &[u8]) -> Result<()> {
+    persist_with(directory, bytes, |_| Ok(()))
+}
+
+fn persist_with(
+    directory: &Path,
+    bytes: &[u8],
+    mut after_stage: impl FnMut(u8) -> std::io::Result<()>,
+) -> Result<()> {
     let id = TEMP_ID.fetch_add(1, Ordering::Relaxed);
     let temp = directory.join(format!(".manifest-{}-{id}.tmp", std::process::id()));
     let result = (|| -> std::io::Result<()> {
-        let mut file = OpenOptions::new().write(true).create_new(true).open(&temp)?;
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temp)?;
+        after_stage(1)?;
         file.write_all(bytes)?;
+        after_stage(2)?;
         file.sync_all()?;
+        after_stage(3)?;
         fs::rename(&temp, directory.join("manifest.bin"))?;
+        after_stage(4)?;
         File::open(directory)?.sync_all()?;
+        after_stage(5)?;
         Ok(())
     })();
-    if result.is_err() { let _ = fs::remove_file(&temp); }
+    if result.is_err() {
+        let _ = fs::remove_file(&temp);
+    }
     result.map_err(|e| StorageError::Io(format!("publish manifest: {e}")))
 }
 
@@ -293,7 +363,8 @@ mod tests {
     impl Fixture {
         fn new() -> Self {
             let id = TEMP_ID.fetch_add(1, Ordering::Relaxed);
-            let path = std::env::temp_dir().join(format!("geon-manifest-{}-{id}", std::process::id()));
+            let path =
+                std::env::temp_dir().join(format!("geon-manifest-{}-{id}", std::process::id()));
             fs::create_dir(&path).unwrap();
             fs::create_dir(path.join("segments")).unwrap();
             Self(path)
@@ -303,9 +374,13 @@ mod tests {
         }
     }
     impl Drop for Fixture {
-        fn drop(&mut self) { let _ = fs::remove_dir_all(&self.0); }
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
     }
-    fn names(names: &[&str]) -> Vec<String> { names.iter().map(|s| (*s).to_owned()).collect() }
+    fn names(names: &[&str]) -> Vec<String> {
+        names.iter().map(|s| (*s).to_owned()).collect()
+    }
 
     #[test]
     fn publishes_and_reopens_older_snapshots() {
@@ -330,11 +405,17 @@ mod tests {
         let f = Fixture::new();
         f.segment("a", b"a");
         let store = ManifestStore::open(&f.0).unwrap();
-        let threads: Vec<_> = (0..8).map(|_| {
-            let store = store.clone();
-            std::thread::spawn(move || store.publish(0, &names(&["a"])))
-        }).collect();
-        let successes = threads.into_iter().map(|t| t.join().unwrap()).filter(Result::is_ok).count();
+        let threads: Vec<_> = (0..8)
+            .map(|_| {
+                let store = store.clone();
+                std::thread::spawn(move || store.publish(0, &names(&["a"])))
+            })
+            .collect();
+        let successes = threads
+            .into_iter()
+            .map(|t| t.join().unwrap())
+            .filter(Result::is_ok)
+            .count();
         assert_eq!(successes, 1);
         assert_eq!(store.current().unwrap().generation, 1);
     }
@@ -359,8 +440,14 @@ mod tests {
         let snapshot = store.publish(0, &names(&["a"])).unwrap();
         store.verify(&snapshot).unwrap();
         f.segment("a", b"new");
-        assert!(matches!(store.verify(&snapshot), Err(StorageError::Corrupt(_))));
-        assert!(matches!(store.publish(1, &names(&["a"])), Err(StorageError::Conflict(_))));
+        assert!(matches!(
+            store.verify(&snapshot),
+            Err(StorageError::Corrupt(_))
+        ));
+        assert!(matches!(
+            store.publish(1, &names(&["a"])),
+            Err(StorageError::Conflict(_))
+        ));
         assert_eq!(store.current().unwrap(), snapshot);
     }
 
@@ -373,7 +460,71 @@ mod tests {
         let mut bytes = fs::read(&path).unwrap();
         bytes[10] ^= 1;
         fs::write(path, bytes).unwrap();
-        assert!(matches!(ManifestStore::open(&f.0), Err(StorageError::Corrupt(_))));
+        assert!(matches!(
+            ManifestStore::open(&f.0),
+            Err(StorageError::Corrupt(_))
+        ));
+    }
+
+    #[test]
+    fn publication_io_failure_closes_handle() {
+        let f = Fixture::new();
+        let store = ManifestStore::open(&f.0).unwrap();
+        fs::create_dir(f.0.join("manifest.bin")).unwrap();
+        assert!(matches!(store.publish(0, &[]), Err(StorageError::Io(_))));
+        assert!(matches!(store.current(), Err(StorageError::Closed)));
+        assert!(matches!(store.publish(0, &[]), Err(StorageError::Closed)));
+    }
+
+    // Spawn a real child that exits at the publication boundary under test.
+    // This tests process crashes, not storage-device power-loss behavior.
+    #[test]
+    fn publication_child() {
+        let Ok(directory) = std::env::var("GEON_MANIFEST_CRASH_DIR") else {
+            return;
+        };
+        let stage: u8 = std::env::var("GEON_MANIFEST_CRASH_STAGE")
+            .unwrap()
+            .parse()
+            .unwrap();
+        let directory = Path::new(&directory);
+        let mut history = load(directory).unwrap();
+        history.push(ManifestSnapshot {
+            generation: 2,
+            segments: Vec::new(),
+        });
+        let bytes = encode(&history).unwrap();
+        persist_with(directory, &bytes, |current| {
+            if current == stage {
+                std::process::exit(70);
+            }
+            Ok(())
+        })
+        .unwrap();
+        panic!("crash stage was not reached");
+    }
+
+    #[test]
+    fn interrupted_publication_recovers_an_entire_snapshot() {
+        for stage in 1..=5 {
+            let f = Fixture::new();
+            let store = ManifestStore::open(&f.0).unwrap();
+            store.publish(0, &[]).unwrap();
+            drop(store);
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "manifest::tests::publication_child"])
+                .env("GEON_MANIFEST_CRASH_DIR", &f.0)
+                .env("GEON_MANIFEST_CRASH_STAGE", stage.to_string())
+                .output()
+                .unwrap();
+            assert_eq!(output.status.code(), Some(70), "stage {stage}: {output:?}");
+            let reopened = ManifestStore::open(&f.0).unwrap();
+            assert_eq!(
+                reopened.current().unwrap().generation,
+                if stage < 4 { 1 } else { 2 }
+            );
+            assert!(reopened.snapshot(1).unwrap().is_some());
+        }
     }
 
     #[test]

@@ -109,6 +109,69 @@ impl ManifestStore {
         Ok(())
     }
 
+    /// Streams a new immutable segment to staging and atomically adds it.
+    ///
+    /// `name` must not already exist in the segment directory. Publication
+    /// requires a matching generation, including after the stream has been
+    /// written. On failure or interruption, an unreferenced staging or segment
+    /// file may remain; callers must not delete files referenced by any snapshot.
+    /// An I/O error may have an unknown publication outcome: reopen the store
+    /// and inspect its current snapshot before deciding how to proceed.
+    ///
+    /// This is a single-process, one-segment byte-stream primitive, not a
+    /// format-aware segmentizer or a transaction with the catalog.
+    pub fn ingest_segment(
+        &self,
+        expected: u64,
+        name: &str,
+        source: impl Read,
+    ) -> Result<ManifestSnapshot> {
+        self.ingest_segment_with(expected, name, source, |_| Ok(()))
+    }
+
+    fn ingest_segment_with(
+        &self,
+        expected: u64,
+        name: &str,
+        mut source: impl Read,
+        mut after_stage: impl FnMut(u8) -> std::io::Result<()>,
+    ) -> Result<ManifestSnapshot> {
+        validate_name(name)?;
+        let current = self.current()?;
+        if expected != current.generation {
+            return Err(StorageError::Conflict("manifest generation changed".into()));
+        }
+        let segments_dir = self.directory.join("segments");
+        let (temp, mut file) = create_staging_file(&segments_dir)?;
+        let result = (|| -> Result<ManifestSnapshot> {
+            let stage = |e| StorageError::Io(format!("ingest segment: {e}"));
+            after_stage(1).map_err(stage)?;
+            std::io::copy(&mut source, &mut file).map_err(stage)?;
+            file.sync_all().map_err(stage)?;
+            drop(file);
+            after_stage(2).map_err(stage)?;
+            // hard_link fails if the final name exists; unlike rename, it never
+            // replaces a file an older snapshot may reference.
+            fs::hard_link(&temp, segments_dir.join(name)).map_err(stage)?;
+            after_stage(3).map_err(stage)?;
+            fs::remove_file(&temp).map_err(stage)?;
+            after_stage(4).map_err(stage)?;
+            File::open(&segments_dir)
+                .and_then(|d| d.sync_all())
+                .map_err(stage)?;
+            after_stage(5).map_err(stage)?;
+            let mut names: Vec<String> = current.segments.into_iter().map(|s| s.name).collect();
+            names.push(name.to_owned());
+            let snapshot = self.publish(expected, &names)?;
+            after_stage(6).map_err(stage)?;
+            Ok(snapshot)
+        })();
+        if result.is_err() {
+            let _ = fs::remove_file(&temp);
+        }
+        result
+    }
+
     /// Atomically replaces the current set if its generation matches `expected`.
     ///
     /// The caller must have finished writing the segment files in `segments/`.
@@ -165,6 +228,23 @@ impl ManifestStore {
         inner.history = history;
         Ok(snapshot)
     }
+}
+
+fn create_staging_file(directory: &Path) -> Result<(PathBuf, File)> {
+    // '#' is forbidden in published segment names, so a staging file cannot
+    // accidentally be referenced by a concurrent publisher.
+    for _ in 0..1024 {
+        let id = TEMP_ID.fetch_add(1, Ordering::Relaxed);
+        let path = directory.join(format!(".stage#{}-{id}", std::process::id()));
+        match OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(file) => return Ok((path, file)),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(StorageError::Io(format!("create staging file: {error}"))),
+        }
+    }
+    Err(StorageError::Conflict(
+        "cannot allocate staging file".into(),
+    ))
 }
 
 fn validate_name(name: &str) -> Result<()> {
@@ -398,6 +478,156 @@ mod tests {
         assert_eq!(reopened.snapshot(1).unwrap(), Some(first));
         assert!(reopened.snapshot(3).unwrap().is_none());
         assert!(reopened.snapshot(0).unwrap().unwrap().segments.is_empty());
+    }
+
+    #[test]
+    fn ingest_stream_publishes_and_preserves_old_snapshots() {
+        let f = Fixture::new();
+        let store = ManifestStore::open(&f.0).unwrap();
+        let first = store.ingest_segment(0, "a", &b"alpha"[..]).unwrap();
+        let second = store.ingest_segment(1, "b", &b"beta"[..]).unwrap();
+        assert_eq!(first.segments.len(), 1);
+        assert_eq!(second.segments.len(), 2);
+        assert_eq!(fs::read(f.0.join("segments/a")).unwrap(), b"alpha");
+        assert_eq!(fs::read(f.0.join("segments/b")).unwrap(), b"beta");
+        drop(store);
+        let reopened = ManifestStore::open(&f.0).unwrap();
+        assert_eq!(reopened.snapshot(1).unwrap(), Some(first.clone()));
+        assert_eq!(reopened.current().unwrap(), second);
+        reopened.verify(&first).unwrap();
+        reopened.verify(&second).unwrap();
+    }
+
+    #[test]
+    fn ingest_rejects_stale_names_and_cleans_failed_streams() {
+        struct BrokenReader(bool);
+        impl Read for BrokenReader {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                if self.0 {
+                    return Err(std::io::Error::other("injected read failure"));
+                }
+                self.0 = true;
+                buf[0] = 42;
+                Ok(1)
+            }
+        }
+        let f = Fixture::new();
+        let store = ManifestStore::open(&f.0).unwrap();
+        assert!(store.ingest_segment(0, "bad", BrokenReader(false)).is_err());
+        assert_eq!(fs::read_dir(f.0.join("segments")).unwrap().count(), 0);
+        let snapshot = store.ingest_segment(0, "data", &b"old"[..]).unwrap();
+        assert!(matches!(
+            store.ingest_segment(0, "stale", &b"new"[..]),
+            Err(StorageError::Conflict(_))
+        ));
+        assert!(store.ingest_segment(1, "data", &b"new"[..]).is_err());
+        assert!(store.ingest_segment(1, "../bad", &b"x"[..]).is_err());
+        assert!(!f.0.join("segments/stale").exists());
+        assert_eq!(fs::read(f.0.join("segments/data")).unwrap(), b"old");
+        assert_eq!(store.current().unwrap(), snapshot);
+    }
+
+    #[test]
+    fn concurrent_ingest_never_loses_a_published_segment() {
+        use std::sync::Barrier;
+        struct SynchronizedReader {
+            barrier: Arc<Barrier>,
+            done: bool,
+        }
+        impl Read for SynchronizedReader {
+            fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+                if self.done {
+                    return Ok(0);
+                }
+                self.barrier.wait();
+                self.done = true;
+                buf[0] = b'x';
+                Ok(1)
+            }
+        }
+        let f = Fixture::new();
+        let store = ManifestStore::open(&f.0).unwrap();
+        let barrier = Arc::new(Barrier::new(2));
+        let threads: Vec<_> = ["a", "b"]
+            .into_iter()
+            .map(|name| {
+                let store = store.clone();
+                let barrier = barrier.clone();
+                std::thread::spawn(move || {
+                    store.ingest_segment(
+                        0,
+                        name,
+                        SynchronizedReader {
+                            barrier,
+                            done: false,
+                        },
+                    )
+                })
+            })
+            .collect();
+        let outcomes: Vec<_> = threads.into_iter().map(|t| t.join().unwrap()).collect();
+        assert_eq!(outcomes.iter().filter(|x| x.is_ok()).count(), 1);
+        assert_eq!(
+            outcomes
+                .iter()
+                .filter(|x| matches!(x, Err(StorageError::Conflict(_))))
+                .count(),
+            1
+        );
+        let snapshot = store.current().unwrap();
+        assert_eq!(snapshot.segments.len(), 1);
+        store.verify(&snapshot).unwrap();
+        // Both completed files may exist: an unreferenced file is intentionally retained.
+        assert!(f.0.join("segments/a").exists());
+        assert!(f.0.join("segments/b").exists());
+    }
+
+    #[test]
+    fn ingest_child() {
+        let Ok(directory) = std::env::var("GEON_INGEST_CRASH_DIR") else {
+            return;
+        };
+        let stage: u8 = std::env::var("GEON_INGEST_CRASH_STAGE")
+            .unwrap()
+            .parse()
+            .unwrap();
+        let store = ManifestStore::open(directory).unwrap();
+        store
+            .ingest_segment_with(1, "new", &b"complete"[..], |current| {
+                if current == stage {
+                    std::process::exit(71);
+                }
+                Ok(())
+            })
+            .unwrap();
+        panic!("crash stage was not reached");
+    }
+
+    #[test]
+    fn interrupted_ingest_exposes_only_complete_snapshots() {
+        for stage in 1..=6 {
+            let f = Fixture::new();
+            let store = ManifestStore::open(&f.0).unwrap();
+            store.ingest_segment(0, "old", &b"original"[..]).unwrap();
+            drop(store);
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "manifest::tests::ingest_child"])
+                .env("GEON_INGEST_CRASH_DIR", &f.0)
+                .env("GEON_INGEST_CRASH_STAGE", stage.to_string())
+                .output()
+                .unwrap();
+            assert_eq!(output.status.code(), Some(71), "stage {stage}: {output:?}");
+            let reopened = ManifestStore::open(&f.0).unwrap();
+            let current = reopened.current().unwrap();
+            assert_eq!(current.generation, if stage < 6 { 1 } else { 2 });
+            reopened.verify(&current).unwrap();
+            reopened
+                .verify(&reopened.snapshot(1).unwrap().unwrap())
+                .unwrap();
+            if stage >= 3 {
+                assert_eq!(fs::read(f.0.join("segments/new")).unwrap(), b"complete");
+            }
+        }
     }
 
     #[test]

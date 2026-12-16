@@ -132,7 +132,12 @@ store retains generation snapshots, verifies checksums, and publishes with an
 atomic file replacement for a single handle and its clones. Segment files must
 remain immutable and retained by the caller, and independently opened writers
 are unsupported. It is not integrated with the catalog, ingest or transaction
-snapshots; it is not a multi-engine publication protocol.
+snapshots; it is not a multi-engine publication protocol. A byte-stream ingest
+primitive stages and syncs one immutable segment, installs it without replacing
+an existing name, then publishes it with a generation check. Process-interruption
+tests cover its stages; orphan cleanup, data-format validation, statistics,
+segmentization, catalog integration and workload/performance gates remain open.
+It is not a full ingest coordinator.
 
 ---
 

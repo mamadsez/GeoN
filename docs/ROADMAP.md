@@ -112,8 +112,10 @@ logging leave the transaction `InDoubt` and close the manager; checkpoint I/O
 errors also close it. Callers must discard the manager and buffer pool, reopen,
 and recover rather than retrying on the same handle. `snapshot` and
 `begin_read_only` return errors on a closed manager. Tests inject page write and
-sync failures around commit, row finalization, abort, and checkpoint; these do
-not cover every mutation or power-loss window. WAL I/O is serialized, and
+sync failures around commit, row finalization, abort, and checkpoint. Failed
+page-image or row logging closes the manager, and an update that fails after its
+delete cannot commit as a partial delete. Tests cover selected failure paths;
+they do not cover every mutation or power-loss window. WAL I/O is serialized, and
 group-commit latency is not established. Commits involving heap rows require
 `commit_in` and are rejected if any row belongs to a different heap; multi-heap
 transactions remain unsupported. Other crash/error windows and inter-process

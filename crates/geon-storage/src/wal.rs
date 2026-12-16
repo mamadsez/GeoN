@@ -452,6 +452,11 @@ impl Wal {
         Ok(())
     }
 
+    #[cfg(test)]
+    pub(crate) fn force_next_lsn_for_test(&self, lsn: u64) {
+        self.state.lock().expect("wal lock").next_lsn = lsn;
+    }
+
     pub fn next_lsn(&self) -> Lsn {
         Lsn(self.state.lock().expect("wal lock").next_lsn)
     }

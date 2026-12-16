@@ -9,7 +9,7 @@ use geon_storage::heapfile::HeapFile;
 use geon_storage::page::PAGE_SIZE;
 use geon_storage::pager::{MemoryPager, Pager};
 use geon_storage::txn::{TransactionManager, TxnState};
-use geon_storage::wal::{LogKind, Wal};
+use geon_storage::wal::{LogKind, Lsn, Wal};
 use geon_storage::{Result, StorageError};
 
 static TEST_ID: AtomicUsize = AtomicUsize::new(0);
@@ -18,6 +18,7 @@ static TEST_ID: AtomicUsize = AtomicUsize::new(0);
 struct FaultPager {
     inner: MemoryPager,
     fail_write: AtomicBool,
+    fail_append: AtomicBool,
     fail_sync_at: AtomicUsize,
     sync_count: AtomicUsize,
 }
@@ -36,6 +37,9 @@ impl Pager for FaultPager {
         self.inner.page_count()
     }
     fn append_page(&self, buf: &[u8; PAGE_SIZE]) -> Result<u64> {
+        if self.fail_append.swap(false, Ordering::SeqCst) {
+            return Err(StorageError::Io("injected page append failure".into()));
+        }
         self.inner.append_page(buf)
     }
     fn sync(&self) -> Result<()> {
@@ -391,4 +395,45 @@ fn detected_wal_corruption_blocks_reads_and_writes_on_manager() {
     let path = f.path.clone();
     drop(f);
     let _ = std::fs::remove_file(path);
+}
+
+#[test]
+fn failed_update_after_delete_cannot_commit_partial_change() {
+    for persist_loser in [false, true] {
+        let mut f = Fixture::new();
+        let original = vec![7u8; 6000];
+        let mut seed = f.manager.begin().unwrap();
+        let row = f
+            .heap
+            .insert(&mut seed, &mut f.manager, &f.buffer, &original)
+            .unwrap();
+        f.manager.commit_in(&mut seed, &f.heap).unwrap();
+        let mut txn = f.manager.begin().unwrap();
+        f.pager.fail_append.store(true, Ordering::SeqCst);
+        assert!(matches!(
+            f.heap
+                .update(&mut txn, &mut f.manager, &f.buffer, row, &[8u8; 6000]),
+            Err(StorageError::Io(_))
+        ));
+        assert_eq!(txn.state(), TxnState::InDoubt);
+        assert!(matches!(
+            f.manager.commit_in(&mut txn, &f.heap),
+            Err(StorageError::Closed)
+        ));
+        assert!(matches!(
+            f.manager.abort(&mut txn),
+            Err(StorageError::Closed)
+        ));
+        if persist_loser {
+            // Model a crash after WAL and pending-delete page reached disk.
+            // Production callers must discard a closed manager and buffer.
+            f.wal.flush_to(Lsn(f.wal.next_lsn().0 - 1)).unwrap();
+            f.buffer.flush_all().unwrap();
+        }
+        let pages = f.pager.inner.snapshot();
+        let path = f.path.clone();
+        drop(f);
+        assert_eq!(recover_rows(&path, pages), vec![original]);
+        let _ = std::fs::remove_file(path);
+    }
 }

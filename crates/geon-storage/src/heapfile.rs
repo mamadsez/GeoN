@@ -117,7 +117,10 @@ impl HeapFile {
                 let after = guard.page().clone();
                 txn_mgr.record_change(txn, &mut guard, &before, &after)?;
                 let row = RowId::new(id, slot);
-                txn_mgr.record_insert(txn, row)?;
+                if let Err(error) = txn_mgr.record_insert(txn, row) {
+                    *guard.page_mut() = before;
+                    return Err(error);
+                }
                 return Ok(row);
             }
             cursor = self.next_page.get(&id).copied().flatten();
@@ -138,7 +141,10 @@ impl HeapFile {
         let after = guard.page().clone();
         txn_mgr.record_change(txn, &mut guard, &before, &after)?;
         let row = RowId::new(id, slot);
-        txn_mgr.record_insert(txn, row)?;
+        if let Err(error) = txn_mgr.record_insert(txn, row) {
+            *guard.page_mut() = before;
+            return Err(error);
+        }
         Ok(row)
     }
 
@@ -202,7 +208,15 @@ impl HeapFile {
         if !self.delete(txn, txn_mgr, buffer, row)? {
             return Err(StorageError::Invalid(format!("row {row} was deleted")));
         }
-        self.insert(txn, txn_mgr, buffer, bytes)
+        match self.insert(txn, txn_mgr, buffer, bytes) {
+            Ok(row) => Ok(row),
+            Err(error) => {
+                // The delete has already been logged; never let a failed update
+                // commit as a delete without its replacement.
+                txn_mgr.invalidate_after_partial_write(txn);
+                Err(error)
+            }
+        }
     }
 
     /// Visits every live row in chain order.

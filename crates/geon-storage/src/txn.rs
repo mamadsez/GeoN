@@ -378,9 +378,15 @@ impl TransactionManager {
     ) -> Result<Lsn> {
         self.check_txn(txn)?;
         txn.ensure_writable()?;
-        let (lsn, before, after) = self
-            .wal
-            .append_page_image(txn.xid.0, page.0, before, after)?;
+        let (lsn, before, after) =
+            match self.wal.append_page_image(txn.xid.0, page.0, before, after) {
+                Ok(result) => result,
+                Err(error) => {
+                    txn.state = TxnState::InDoubt;
+                    self.set_closed(true);
+                    return Err(error);
+                }
+            };
         txn.changes.push(PageChange {
             page,
             before,
@@ -401,9 +407,23 @@ impl TransactionManager {
         before: &Page,
         after: &Page,
     ) -> Result<Lsn> {
-        let lsn = self.log_page_image(txn, guard.id(), before, after)?;
-        guard.page_mut().set_lsn(lsn.0);
-        Ok(lsn)
+        match self.log_page_image(txn, guard.id(), before, after) {
+            Ok(lsn) => {
+                guard.page_mut().set_lsn(lsn.0);
+                Ok(lsn)
+            }
+            Err(error) => {
+                *guard.page_mut() = before.clone();
+                txn.state = TxnState::InDoubt;
+                self.set_closed(true);
+                Err(error)
+            }
+        }
+    }
+
+    pub(crate) fn invalidate_after_partial_write(&self, txn: &mut Transaction) {
+        txn.state = TxnState::InDoubt;
+        self.set_closed(true);
     }
 
     pub(crate) fn check_row_write(&self, txn: &Transaction, row: RowId) -> Result<()> {
@@ -451,25 +471,41 @@ impl TransactionManager {
     }
 
     pub(crate) fn record_insert(&mut self, txn: &mut Transaction, row: RowId) -> Result<()> {
-        self.lock_row(txn, row)?;
-        self.wal.append(LogRecord::new(
-            txn.xid.0,
-            LogKind::Insert,
-            Some(row.page.0),
-            row.slot.0.to_le_bytes().to_vec(),
-        ))?;
-        txn.inserted_rows.push(row);
-        Ok(())
+        // The heap page has already changed when this method is called.
+        let result = (|| -> Result<()> {
+            self.lock_row(txn, row)?;
+            self.wal.append(LogRecord::new(
+                txn.xid.0,
+                LogKind::Insert,
+                Some(row.page.0),
+                row.slot.0.to_le_bytes().to_vec(),
+            ))?;
+            txn.inserted_rows.push(row);
+            Ok(())
+        })();
+        if result.is_err() {
+            txn.state = TxnState::InDoubt;
+            self.set_closed(true);
+        }
+        result
     }
 
     pub(crate) fn record_delete(&mut self, txn: &mut Transaction, row: RowId) -> Result<Lsn> {
+        // A lock conflict happens before the page changes and remains retryable.
         self.lock_row(txn, row)?;
-        let lsn = self.wal.append(LogRecord::new(
+        let lsn = match self.wal.append(LogRecord::new(
             txn.xid.0,
             LogKind::Delete,
             Some(row.page.0),
             row.slot.0.to_le_bytes().to_vec(),
-        ))?;
+        )) {
+            Ok(lsn) => lsn,
+            Err(error) => {
+                txn.state = TxnState::InDoubt;
+                self.set_closed(true);
+                return Err(error);
+            }
+        };
         txn.deleted_rows.push(row);
         Ok(lsn)
     }
@@ -816,4 +852,91 @@ pub fn recover_with_heap(
     report.torn_tail_records_discarded = 0;
     buffer.flush_all()?;
     Ok(report)
+}
+
+#[cfg(test)]
+mod mutation_failure_tests {
+    use super::*;
+    use crate::pager::{MemoryPager, Pager};
+
+    fn path(tag: &str) -> std::path::PathBuf {
+        let path = std::env::temp_dir().join(format!(
+            "geon-mutation-error-{}-{tag}.wal",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_file(&path);
+        path
+    }
+
+    #[test]
+    fn failed_insert_logging_restores_page_and_closes_manager() {
+        for (index, next_lsn) in [u64::MAX, u64::MAX - 1].into_iter().enumerate() {
+            let path = path(&format!("insert-{index}"));
+            let pager = Arc::new(MemoryPager::new());
+            let buffer = Arc::new(BufferPool::new(pager.clone(), 16, 1));
+            let wal = Arc::new(Wal::open(&path).unwrap());
+            let mut manager = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+            let mut heap = HeapFile::new();
+            let mut txn = manager.begin().unwrap();
+            wal.sync().unwrap();
+            wal.force_next_lsn_for_test(next_lsn);
+            assert!(heap
+                .insert(&mut txn, &mut manager, &buffer, b"ghost")
+                .is_err());
+            assert_eq!(txn.state(), TxnState::InDoubt);
+            assert!(matches!(manager.begin(), Err(StorageError::Closed)));
+            assert!(heap.scan(&buffer).unwrap().is_empty());
+            buffer.flush_all().unwrap();
+            let pages = pager.snapshot();
+            drop(manager);
+            drop(buffer);
+            drop(wal);
+            let pager = Arc::new(MemoryPager::with_pages(pages));
+            let buffer = Arc::new(BufferPool::new(pager.clone(), 16, 1));
+            let wal = Arc::new(Wal::open(&path).unwrap());
+            let mut manager = TransactionManager::new(wal, buffer.clone()).unwrap();
+            let mut heap = HeapFile::new();
+            for page in 0..pager.page_count().unwrap() {
+                heap.attach_recovered_page(PageId(page));
+            }
+            manager.recover_heaps(&[&heap]).unwrap();
+            assert!(heap.scan(&buffer).unwrap().is_empty());
+            let _ = std::fs::remove_file(path);
+        }
+    }
+
+    #[test]
+    fn failed_delete_logging_keeps_original_and_requires_recovery() {
+        let path = path("delete");
+        let pager = Arc::new(MemoryPager::new());
+        let buffer = Arc::new(BufferPool::new(pager.clone(), 16, 1));
+        let wal = Arc::new(Wal::open(&path).unwrap());
+        let mut manager = TransactionManager::new(wal.clone(), buffer.clone()).unwrap();
+        let mut heap = HeapFile::new();
+        let mut seed = manager.begin().unwrap();
+        let row = heap
+            .insert(&mut seed, &mut manager, &buffer, b"original")
+            .unwrap();
+        manager.commit_in(&mut seed, &heap).unwrap();
+        let mut txn = manager.begin().unwrap();
+        wal.sync().unwrap();
+        wal.force_next_lsn_for_test(u64::MAX);
+        assert!(heap.delete(&mut txn, &mut manager, &buffer, row).is_err());
+        assert_eq!(txn.state(), TxnState::InDoubt);
+        assert!(matches!(manager.begin(), Err(StorageError::Closed)));
+        assert_eq!(heap.get(&buffer, row).unwrap(), Some(b"original".to_vec()));
+        let pages = pager.snapshot();
+        drop(manager);
+        drop(buffer);
+        drop(wal);
+        let pager = Arc::new(MemoryPager::with_pages(pages));
+        let buffer = Arc::new(BufferPool::new(pager, 16, 1));
+        let wal = Arc::new(Wal::open(&path).unwrap());
+        let mut manager = TransactionManager::new(wal, buffer.clone()).unwrap();
+        let mut heap = HeapFile::new();
+        heap.attach_recovered_page(row.page);
+        manager.recover_heaps(&[&heap]).unwrap();
+        assert_eq!(heap.get(&buffer, row).unwrap(), Some(b"original".to_vec()));
+        let _ = std::fs::remove_file(path);
+    }
 }
